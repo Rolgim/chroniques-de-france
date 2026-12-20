@@ -109,7 +109,7 @@
     badges: {},
     stats: { parties: 0, rep: 0, ok: 0, exact: 0, corrigees: 0 },
     defi: { jour: null, score: 0, n: 0 },
-    opt: { son: true, libre: false, theme: "auto" },
+    opt: { son: true, libre: false, theme: "auto", images: true },
   });
   let S = VIDE();
   function charger() {
@@ -128,6 +128,69 @@
     const t = S.opt.theme;
     if (t === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
+  }
+
+  /* ============================================================
+     Images de Wikimedia Commons
+     L'image principale d'un article de Wikipédia, avec son auteur et sa licence,
+     est demandée à l'affichage puis gardée en mémoire sur l'appareil.
+     ============================================================ */
+  const WIKI = HDF.wiki || { pers: {}, chap: {} };
+  const IMG_CLE = "chroniques-de-france-images-v1";
+  let IMG = {};
+  try { IMG = JSON.parse(localStorage.getItem(IMG_CLE) || "{}"); } catch (e) { IMG = {}; }
+  const texteSeul = (h) => {
+    const d = document.createElement("div");
+    d.innerHTML = h || "";
+    $$("style, script, .signature-talk, [style*='display:none'], [style*='display: none']", d).forEach((n) => n.remove());
+    return d.textContent.replace(/Link back to Creator infobox template|wikidata:Q\d+/gi, "").replace(/\(\s*\)/g, "").replace(/\s+/g, " ").trim();
+  };
+  const api = (base, params) => fetch(`${base}?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", ...params })}`).then((r) => r.json());
+  async function infosImages(titres) {
+    const manquants = [...new Set(titres)].filter((t) => !(t in IMG));
+    for (let k = 0; k < manquants.length; k += 50) {
+      const lot = manquants.slice(k, k + 50);
+      const r = await api("https://fr.wikipedia.org/w/api.php", { redirects: "1", prop: "pageimages", piprop: "thumbnail|name", pithumbsize: "640", pilicense: "free", titles: lot.join("|") });
+      const origine = {};
+      for (const x of [...(r.query.normalized || []), ...(r.query.redirects || [])]) origine[x.to] = x.from;
+      const res = {};
+      for (const pg of r.query.pages || []) {
+        let t = pg.title;
+        for (let g = 0; origine[t] && g < 4; g++) t = origine[t];
+        res[t] = pg.thumbnail ? { src: pg.thumbnail.source, f: pg.pageimage } : null;
+      }
+      const fichiers = Object.values(res).filter(Boolean).map((x) => "File:" + x.f);
+      if (fichiers.length) {
+        const c = await api("https://commons.wikimedia.org/w/api.php", { prop: "imageinfo", iiprop: "extmetadata", iiextmetadatafilter: "Artist|LicenseShortName", titles: fichiers.join("|") });
+        const norm = {};
+        for (const n of c.query.normalized || []) norm[n.to] = n.from;
+        const meta = {};
+        for (const pg of c.query.pages || []) {
+          const m = (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata) || {};
+          meta[norm[pg.title] || pg.title] = { a: texteSeul(m.Artist && m.Artist.value).slice(0, 80), l: (m.LicenseShortName && m.LicenseShortName.value) || "" };
+        }
+        for (const t in res) if (res[t]) Object.assign(res[t], meta["File:" + res[t].f] || {});
+      }
+      for (const t of lot) IMG[t] = t in res ? res[t] : null;
+    }
+    try { localStorage.setItem(IMG_CLE, JSON.stringify(IMG)); } catch (e) { /* stockage plein */ }
+  }
+  const credit = (x) => `${x.a ? esc(x.a) + " · " : ""}${x.l ? esc(x.l) + " · " : ""}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  const illu = (titre, alt, cls = "") => (titre && S.opt.images ? `<figure class="illu ${cls}" data-wiki="${esc(titre)}" data-alt="${esc(alt)}" hidden></figure>` : "");
+  function chargerImages() {
+    const cibles = $$("[data-wiki]");
+    if (!cibles.length || !S.opt.images) return;
+    const remplir = () => cibles.forEach((f) => {
+      const x = IMG[f.dataset.wiki];
+      if (!x || !f.isConnected) return;
+      f.innerHTML = `<img src="${esc(x.src)}" alt="${f.dataset.alt}" loading="lazy" decoding="async"><figcaption>${credit(x)}</figcaption>`;
+      f.querySelector("img").onerror = () => { f.hidden = true; };
+      f.hidden = false;
+    });
+    remplir();
+    if (cibles.some((f) => !(f.dataset.wiki in IMG)) && navigator.onLine !== false) {
+      infosImages(cibles.map((f) => f.dataset.wiki)).then(remplir).catch(() => {});
+    }
   }
 
   /* ============================================================
@@ -937,7 +1000,7 @@
   const ligneDate = (y, t, d, f = "", txt = true) =>
     `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p></div></div>`;
   const evObj = (e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] || "" });
-  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`;
+  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], `Illustration représentant ${x[0]}`, "portrait")}<p>${esc(x[3])}</p></details>`;
   const citHtml = (c, txt = false) => `<figure${txt ? ` data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"` : ""}><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}${douteuse(c) ? ` <span class="fiab debat">attribution douteuse</span>` : ""}<small>${esc(c.ctx)}</small></figcaption></figure>`;
   const docHtml = (d) => `<figure class="document"><figcaption><b>${esc(d.titre)}</b>${esc(d.src)}</figcaption><blockquote>${esc(d.txt)}</blockquote>
       <details><summary>${esc(d.q)}</summary><p><b>${esc(d.bonne)}.</b> ${esc(d.expl)}</p></details></figure>`;
@@ -1122,6 +1185,7 @@
         <h1>${esc(p.titre)}</h1>
         <p class="ere-nom">${esc(p.ere)} · chapitre ${idx + 1} sur ${P.length}</p>
       </header>
+      ${onglet === "lecon" ? illu(WIKI.chap[id], `Illustration du chapitre ${p.titre}`, "couverture") : ""}
       <div class="onglets" role="tablist">${onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === onglet}" class="${k === onglet ? "actif" : ""}" data-onglet="${k}">${l}</button>`).join("")}</div>
       ${corps}`;
   }
@@ -1223,6 +1287,7 @@
       <h2 class="groupe">Réglages</h2>
       <section class="reglages">
         <label class="option"><span><b>Sons et vibrations</b></span><input type="checkbox" id="o-son" ${S.opt.son ? "checked" : ""}></label>
+        <label class="option"><span><b>Images</b><small>Œuvres d'art et photos de lieux venues de Wikimedia Commons. Il faut une connexion pour les voir la première fois.</small></span><input type="checkbox" id="o-images" ${S.opt.images ? "checked" : ""}></label>
         <label class="option"><span><b>Mode libre</b><small>Ouvre tous les chapitres sans passer les épreuves.</small></span><input type="checkbox" id="o-libre" ${S.opt.libre ? "checked" : ""}></label>
         <label class="option"><span><b>Apparence</b></span>
           <select id="o-theme">${[["auto", "Automatique"], ["light", "Claire"], ["dark", "Sombre"]].map(([v, l]) => `<option value="${v}" ${S.opt.theme === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -1289,6 +1354,7 @@
     const pid = route === "p" ? a : null;
     a_fil = route === "fil" ? a : null;
     brancherCarte();
+    chargerImages();
     $$("[data-ere-carte]").forEach((b) => (b.onclick = () => { ereCarte = b.dataset.ereCarte; rendre(); }));
     $$("[data-jeu]").forEach((b) => (b.onclick = () => lancer(b.dataset.jeu, pid)));
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
@@ -1322,6 +1388,7 @@
 
     if (route === "profil") {
       $("#o-son").onchange = (e) => { S.opt.son = e.target.checked; sauver(); if (S.opt.son) sonOk(); };
+      $("#o-images").onchange = (e) => { S.opt.images = e.target.checked; sauver(); };
       $("#o-libre").onchange = (e) => { S.opt.libre = e.target.checked; sauver(); toast(S.opt.libre ? "Tous les chapitres sont ouverts." : "Progression par étapes rétablie."); };
       $("#o-theme").onchange = (e) => { S.opt.theme = e.target.value; sauver(); appliquerTheme(); };
       $("#exporter").onclick = () => {

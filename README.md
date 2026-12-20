@@ -26,6 +26,10 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   leurs lieux sur la carte, un fil rouge et le jeu « Légende ou histoire ? ».
 - **Fils rouges** : huit parcours thématiques qui traversent les époques (femmes, sciences, Église et État,
   langue française, colonies et outre-mer, Paris, immigration, légendes).
+- **Images** : une illustration par chapitre et le portrait d'environ 110 personnages (œuvres d'art, gisants, sceaux,
+  monnaies), tirés de Wikimedia Commons avec leur auteur et leur licence. Seuls les personnages morts avant l'invention
+  de la photographie sont illustrés. Les images sont chargées à l'ouverture d'une page, puis gardées pour le hors-ligne ;
+  on peut les désactiver dans le profil.
 - **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.
 ## Lancer en local
 
@@ -97,6 +101,9 @@ themes:    [{ id, titre, intro, etapes: [[année, titre, texte, idChapitre, "a"?
 
 Fiabilité : le 4e élément d'un événement accepte `"a"` (approximatif), `"l"` (légende) et `"d"` (débattu),
 combinables (`"al"`). `HDF.marquer(id, "ev" | "pers", titre, repère)` ajoute un repère à un élément existant.
+Les images (`js/data/18-images.js`) associent un personnage ou un chapitre au titre d'un article de Wikipédia en français :
+l'appli affiche l'image principale de l'article, avec le crédit fourni par Wikimedia Commons.
+
 Le fond de carte (`js/data/12-fond-carte.js`) est généré à partir du paquet npm `world-atlas` : ne pas le modifier à la main.
 
 ## Structure

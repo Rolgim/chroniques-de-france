@@ -1,6 +1,8 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v4";
+const VERSION = "chroniques-v5";
+// Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
+const IMAGES = "chroniques-images";
 const FICHIERS = [
   "./",
   "index.html",
@@ -25,6 +27,7 @@ const FICHIERS = [
   "js/data/15-fils-rouges.js",
   "js/data/16-sources.js",
   "js/data/17-legendes.js",
+  "js/data/18-images.js",
   "fonts/spectral-latin-400-normal.woff2",
   "fonts/spectral-latin-400-italic.woff2",
   "fonts/spectral-latin-600-normal.woff2",
@@ -47,7 +50,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== IMAGES).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -55,6 +58,18 @@ self.addEventListener("activate", (e) => {
 /* Cache d'abord, puis rafraîchissement en arrière-plan. */
 self.addEventListener("fetch", (e) => {
   const req = e.request;
+  if (req.method === "GET" && new URL(req.url).hostname === "upload.wikimedia.org") {
+    e.respondWith(
+      caches.open(IMAGES).then(async (cache) => {
+        const enCache = await cache.match(req);
+        if (enCache) return enCache;
+        const rep = await fetch(req);
+        if (rep.ok || rep.type === "opaque") cache.put(req, rep.clone());
+        return rep;
+      })
+    );
+    return;
+  }
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {

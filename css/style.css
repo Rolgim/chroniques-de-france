@@ -504,6 +504,18 @@ input[type=range] { width: 100%; height: 40px; accent-color: var(--bleu); }
   .lieux { columns: 3; }
 }
 
+/* ---------- images ---------- */
+.illu { margin: 0; }
+.illu img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--surface-2); }
+.illu figcaption { font-size: .7rem; line-height: 1.35; color: var(--muted); margin-top: 4px; }
+.illu figcaption a { color: inherit; }
+.illu.couverture { margin: -6px 0 20px; }
+.illu.couverture img { aspect-ratio: 16 / 9; max-height: 280px; border-radius: var(--r); object-position: center 30%; }
+.illu.portrait { float: right; width: 112px; margin: 2px 0 10px 14px; }
+.illu.portrait img { aspect-ratio: 3 / 4; border-radius: var(--r); object-position: center 20%; border: 1px solid var(--ligne); }
+.illu.portrait figcaption { font-size: .62rem; }
+.perso[open]::after { content: ""; display: block; clear: both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
