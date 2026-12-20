@@ -4,19 +4,48 @@
    pers : [nom, dates, rôle, biographie, [indice difficile, indice moyen, indice facile]]
    qcm  : [question, bonne réponse, [3 mauvaises réponses], explication]
    vf   : [affirmation, vrai/faux, explication]
+   savez: ["Anecdote « Le saviez-vous ? »"]
+
+   Les fichiers d'enrichissement appellent HDF.enrichir(id, {...}) : les nouveaux
+   éléments sont AJOUTÉS EN FIN de liste, pour que les identifiants des cartes
+   mémoire déjà révisées (fondés sur la position) ne changent pas. L'affichage
+   trie ensuite les dates par année.
+
+   Bases transversales :
+   citations : [texte, auteur, année, contexte, id du chapitre]
+   lexique   : [terme, définition, id du chapitre]
 */
 window.HDF = {
   periodes: [],
-  add(p) { this.periodes.push(p); },
+  citations: [],
+  lexique: [],
+  add(p) { p.savez = p.savez || []; this.periodes.push(p); },
+  enrichir(id, plus) {
+    const p = this.periodes.find((x) => x.id === id);
+    if (!p) throw new Error("Chapitre inconnu : " + id);
+    for (const k of ["lecons", "ev", "pers", "qcm", "vf", "savez"]) if (plus[k]) p[k].push(...plus[k]);
+  },
 
   // [nom, début, fin, régime ou dynastie]
   souverains: [
     ["Clovis Ier", 481, 511, "Mérovingiens"],
+    ["Clotaire II", 613, 629, "Mérovingiens"],
     ["Dagobert Ier", 629, 639, "Mérovingiens"],
+    ["Childéric III", 743, 751, "Mérovingiens"],
     ["Pépin le Bref", 751, 768, "Carolingiens"],
     ["Charlemagne", 768, 814, "Carolingiens"],
     ["Louis Ier le Pieux", 814, 840, "Carolingiens"],
     ["Charles II le Chauve", 843, 877, "Carolingiens"],
+    ["Louis II le Bègue", 877, 879, "Carolingiens"],
+    ["Louis III et Carloman II", 879, 884, "Carolingiens"],
+    ["Charles le Gros", 884, 888, "Carolingiens"],
+    ["Eudes", 888, 898, "Robertiens"],
+    ["Charles III le Simple", 898, 922, "Carolingiens"],
+    ["Robert Ier", 922, 923, "Robertiens"],
+    ["Raoul", 923, 936, "Bosonides"],
+    ["Louis IV d'Outremer", 936, 954, "Carolingiens"],
+    ["Lothaire", 954, 986, "Carolingiens"],
+    ["Louis V le Fainéant", 986, 987, "Carolingiens"],
     ["Hugues Capet", 987, 996, "Capétiens"],
     ["Robert II le Pieux", 996, 1031, "Capétiens"],
     ["Henri Ier", 1031, 1060, "Capétiens"],
@@ -50,6 +79,7 @@ window.HDF = {
     ["Louis XIV", 1643, 1715, "Bourbons"],
     ["Louis XV", 1715, 1774, "Bourbons"],
     ["Louis XVI", 1774, 1792, "Bourbons"],
+    ["Napoléon Bonaparte (Premier consul)", 1799, 1804, "Consulat"],
     ["Napoléon Ier", 1804, 1815, "Premier Empire"],
     ["Louis XVIII", 1815, 1824, "Restauration"],
     ["Charles X", 1824, 1830, "Restauration"],

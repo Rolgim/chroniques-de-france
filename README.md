@@ -7,13 +7,17 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 
 - **21 chapitres** : Préhistoire, Gaule, Mérovingiens, Carolingiens, Capétiens, guerre de Cent Ans, Renaissance,
   guerres de Religion, Grand Siècle, Lumières, Révolution, Empire, monarchies du XIXe siècle, Second Empire,
-  IIIe République, Grande Guerre, entre-deux-guerres, Seconde Guerre mondiale, IVe République, Ve République.
-- Pour chaque chapitre : une leçon, les dates clés, les personnages, une épreuve notée sur trois étoiles.
-- Environ 300 dates, 125 personnages, 250 questions rédigées, plus des questions générées à partir des dates.
-- **Jeux** : épreuve de chapitre, chronologie, devine l'année, qui suis-je ?, survie, rois et présidents,
-  cartes mémoire en répétition espacée, défi du jour.
-- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 26 badges.
-
+  IIIe République, Grande Guerre, entre-deux-guerres, Seconde Guerre mondiale, IVe République, Ve République, de 1981 à nos jours.
+- Pour chaque chapitre : une leçon en cinq parties, les dates clés, les personnages, des anecdotes « Le saviez-vous ? »,
+  les citations et mots-clés de l'époque, ce qui se passe au même moment dans le monde, et une épreuve notée sur trois étoiles.
+- Environ 470 dates, 210 personnages, 290 QCM, 170 vrai ou faux, 70 citations, 120 mots de lexique
+  et 140 événements de l'histoire mondiale reliés à la France, plus des questions générées automatiquement.
+- **France et monde** : une frise en deux colonnes (France à gauche, monde à droite) ; chaque événement mondial
+  explique son lien avec l'histoire de France.
+- **Jeux** : épreuve de chapitre, chronologie, devine l'année, survie, rois et présidents, qui suis-je ?, qui a dit ?,
+  le mot juste, avant ou après (France et monde), cartes mémoire en répétition espacée, défi du jour, et « Mes erreurs »
+  qui fait rejouer les questions ratées.
+- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 30 badges.
 ## Lancer en local
 
 Aucune installation ni compilation : ce sont des fichiers statiques.
@@ -65,14 +69,26 @@ qcm:  ["Question", "Bonne réponse", ["Fausse 1", "Fausse 2", "Fausse 3"], "Expl
 vf:   ["Affirmation", true, "Explication"]
 ```
 
-Dans le texte des leçons, `*mot*` met un terme en valeur. Les événements d'un chapitre doivent rester
-classés par année croissante.
+Dans le texte des leçons, `*mot*` met un terme en valeur. L'affichage trie les dates par année.
+
+Pour ajouter du contenu à un chapitre existant, utiliser `HDF.enrichir("id-du-chapitre", { ev: [...], qcm: [...] })`
+(voir `js/data/05-plus-origines.js`). Les éléments sont ajoutés **en fin de liste** : les cartes mémoire déjà révisées
+reposent sur la position des éléments et ne doivent pas être décalées.
+
+Bases transversales :
+
+```js
+citations: [texte, auteur, année, contexte, idChapitre]          // js/data/09-citations.js
+lexique:   [terme, définition, idChapitre]                         // js/data/10-lexique.js
+monde:     [année, titre, région, description, lien avec la France, idChapitre, "a"?]  // js/data/11-monde.js
+```
 
 ## Structure
 
 ```
 index.html              page unique
 css/style.css           styles, thèmes clair et sombre
+fonts/                  polices Spectral et Instrument Sans (licence OFL), embarquées pour le hors-ligne
 js/app.js               navigation, jeux, progression
 js/data/*.js            contenu historique
 sw.js                   cache hors ligne

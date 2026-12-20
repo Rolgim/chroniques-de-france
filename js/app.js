@@ -6,15 +6,23 @@
      ============================================================ */
   const P = HDF.periodes;
   const PAR_ID = Object.fromEntries(P.map((p) => [p.id, p]));
+  const IDX = Object.fromEntries(P.map((p, i) => [p.id, i]));
   const ROIS = HDF.souverains;
   const AN_COURANT = new Date().getFullYear();
+  const ERES = [...new Set(P.map((p) => p.ere))];
 
+  // Les identifiants reposent sur la position d'origine : l'ajout de contenu
+  // en fin de liste ne décale pas les cartes déjà révisées.
   const EV = [];
   const PERS = [];
   P.forEach((p, pi) => {
     p.ev.forEach((e, i) => EV.push({ id: `e:${p.id}:${i}`, pid: p.id, pi, y: e[0], t: e[1], d: e[2], approx: e[3] === "a" }));
     p.pers.forEach((x, i) => PERS.push({ id: `p:${p.id}:${i}`, pid: p.id, pi, nom: x[0], dates: x[1], role: x[2], bio: x[3], ind: x[4] }));
   });
+  const CIT = HDF.citations.map((c, i) => ({ i, txt: c[0], aut: c[1], y: c[2], ctx: c[3], pid: c[4], pi: IDX[c[4]] }));
+  const LEX = HDF.lexique.map((l, i) => ({ i, mot: l[0], def: l[1], pid: l[2], pi: IDX[l[2]] }));
+  const MONDE = (HDF.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], approx: m[6] === "a" }));
+  const parAn = (a, b) => a.y - b.y;
 
   /* ============================================================
      Utilitaires
@@ -40,9 +48,36 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const riche = (s) => esc(s).replace(/\*(.+?)\*/g, "<strong>$1</strong>");
   const an = (y) => (y < 0 ? `${Math.abs(y).toLocaleString("fr-FR")} av. J.-C.` : String(y));
+  const anCourt = (y) => (y <= -1000000 ? `−${(Math.abs(y) / 1e6).toLocaleString("fr-FR")} M` : y < 0 ? `−${Math.abs(y).toLocaleString("fr-FR")}` : String(y));
+  const debutTxt = (p) => (p.debut < -10000 ? "Origines" : anCourt(p.debut));
   const jour = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   const etoilesHtml = (n) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? "s" : ""} sur 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>`;
   const uniques = (a, cle) => { const vu = new Set(); return a.filter((x) => !vu.has(cle(x)) && vu.add(cle(x))); };
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+  /* Petites icônes au trait, dessinées pour l'application. */
+  const TRACES = {
+    accueil: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    parcours: '<path d="M7 3v18"/><circle cx="7" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="7" cy="18" r="2"/><path d="M11 6h9M11 12h7M11 18h9"/>',
+    monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.5 3.2 14.5 0 18M12 3c-3.2 3.5-3.2 14.5 0 18"/>',
+    jeux: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+    frise: '<path d="M3 12h18M6 8v8M10.5 6v12M15 9v6M19 7v10"/>',
+    profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    epreuve: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    chrono: '<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>',
+    annee: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+    qui: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    survie: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    rois: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    cartes: '<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
+    cit: '<path d="M10 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-1-2zM20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v3l3-3V9a2 2 0 0 0-1-2z"/>',
+    lex: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+    liens: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    erreurs: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
+    defi: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    lecon: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+  };
+  const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${TRACES[n]}</svg>`;
 
   let minuterieToast;
   function toast(msg) {
@@ -59,10 +94,10 @@
   const CLE = "chroniques-de-france-v1";
   const VIDE = () => ({
     xp: 0, serie: 0, dernierJour: null,
-    etoiles: {}, lus: {}, cartes: {},
-    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0 },
+    etoiles: {}, lus: {}, cartes: {}, erreurs: {},
+    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0, cit: 0, lex: 0, monde: 0 },
     badges: {},
-    stats: { parties: 0, rep: 0, ok: 0, exact: 0 },
+    stats: { parties: 0, rep: 0, ok: 0, exact: 0, corrigees: 0 },
     defi: { jour: null, score: 0, n: 0 },
     opt: { son: true, libre: false, theme: "auto" },
   });
@@ -72,7 +107,7 @@
       const brut = JSON.parse(localStorage.getItem(CLE) || "null");
       if (brut) {
         const v = VIDE();
-        S = { ...v, ...brut, rec: { ...v.rec, ...brut.rec }, stats: { ...v.stats, ...brut.stats }, defi: { ...v.defi, ...brut.defi }, opt: { ...v.opt, ...brut.opt } };
+        S = { ...v, ...brut, erreurs: brut.erreurs || {}, rec: { ...v.rec, ...brut.rec }, stats: { ...v.stats, ...brut.stats }, defi: { ...v.defi, ...brut.defi }, opt: { ...v.opt, ...brut.opt } };
       }
     } catch (e) { /* stockage indisponible : on joue sans sauvegarde */ }
   }
@@ -93,7 +128,7 @@
     ["Baron", "🏰"], ["Vicomte", "🎩"], ["Comte", "🦁"], ["Marquis", "💎"], ["Duc", "🦅"], ["Pair de France", "📜"],
     ["Maréchal", "🎖️"], ["Dauphin", "🐬"], ["Monarque", "👑"], ["Légende", "⚜️"],
   ];
-  const seuil = (n) => 50 * (n - 1) * (n + 1); // XP cumulés pour atteindre le niveau n
+  const seuil = (n) => 50 * (n - 1) * (n + 1);
   function niveau(xp) {
     let n = 1;
     while (n < RANGS.length && xp >= seuil(n + 1)) n++;
@@ -137,6 +172,10 @@
     ["cartes", "🃏", "Bonne mémoire", "Maîtriser 50 cartes", () => maitrisees() >= 50],
     ["defi", "📅", "Au rendez-vous", "Relever un défi du jour", () => S.defi.n >= 1],
     ["defi7", "🗓️", "Fidèle", "Relever 7 défis du jour", () => S.defi.n >= 7],
+    ["plume", "🪶", "Plume d'or", "10/10 à Qui a dit ?", () => S.rec.cit >= 10],
+    ["lexico", "📚", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
+    ["globe", "🧭", "Globe-trotteur", "9/10 à France et monde", () => S.rec.monde >= 9],
+    ["repenti", "🩹", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
   ];
   function nouveauxBadges() {
     const gagnes = [];
@@ -165,7 +204,7 @@
         o.start(t); o.stop(t + d);
         t += d * 0.8;
       }
-    } catch (e) { /* pas d'audio : tant pis */ }
+    } catch (e) { /* pas d'audio */ }
   }
   const sonOk = () => bip([[660, 0.09], [880, 0.14]]);
   const sonKo = () => { bip([[220, 0.2]]); if (S.opt.son && navigator.vibrate) navigator.vibrate(80); };
@@ -173,14 +212,14 @@
 
   function confettis() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const formes = ["🎉", "⚜️", "⭐", "🇫🇷", "✨"];
-    for (let i = 0; i < 26; i++) {
+    const couleurs = ["var(--bleu)", "var(--carmin)", "var(--ocre)", "var(--vert)"];
+    for (let i = 0; i < 34; i++) {
       const c = document.createElement("div");
       c.className = "confetti";
-      c.textContent = formes[i % formes.length];
+      c.style.background = couleurs[i % couleurs.length];
       c.style.left = Math.random() * 100 + "vw";
       c.style.animationDuration = 1.8 + Math.random() * 1.8 + "s";
-      c.style.animationDelay = Math.random() * 0.5 + "s";
+      c.style.animationDelay = Math.random() * 0.4 + "s";
       document.body.appendChild(c);
       setTimeout(() => c.remove(), 4500);
     }
@@ -215,14 +254,42 @@
   }
   function qQui(p, iIndice = 1) {
     const ch = melange([p, ...leurres(p)]);
-    return { tag: "Qui suis-je ?", q: `« ${p.ind[iIndice]} »`, ch: ch.map((x) => x.nom), rep: ch.indexOf(p), expl: `${p.nom} (${p.dates}) — ${p.role}.` };
+    return { tag: "Qui suis-je ?", q: `« ${p.ind[iIndice]} »`, ch: ch.map((x) => x.nom), rep: ch.indexOf(p), expl: `${p.nom} (${p.dates}) : ${p.role}.` };
   }
   function leurres(p) {
     let autres = uniques(PERS.filter((x) => x.nom !== p.nom && Math.abs(x.pi - p.pi) <= 1), (x) => x.nom);
     if (autres.length < 3) autres = uniques(PERS.filter((x) => x.nom !== p.nom), (x) => x.nom);
     return tirage(autres, 3);
   }
-  const SUCC = ROIS.map((_, i) => i).filter((i) => i + 1 < ROIS.length && ROIS[i][2] === ROIS[i + 1][1] && !/Napoléon III/.test(ROIS[i + 1][0]));
+  function qCit(c) {
+    let autres = uniques(CIT.filter((x) => x.aut !== c.aut && Math.abs(x.pi - c.pi) <= 3), (x) => x.aut).map((x) => x.aut);
+    if (autres.length < 3) autres = uniques(CIT.filter((x) => x.aut !== c.aut), (x) => x.aut).map((x) => x.aut);
+    const ch = melange([c.aut, ...tirage(autres, 3)]);
+    return { tag: "Qui a dit ?", q: `« ${c.txt} »`, ch, rep: ch.indexOf(c.aut), expl: `${c.aut}, ${an(c.y)}. ${c.ctx}`, cls: "citation" };
+  }
+  function qLex(l) {
+    let autres = LEX.filter((x) => x.mot !== l.mot && Math.abs(x.pi - l.pi) <= 2);
+    if (autres.length < 3) autres = LEX.filter((x) => x.mot !== l.mot);
+    const ch = melange([l, ...tirage(autres, 3)]);
+    return { tag: "Le mot juste", q: l.def, ch: ch.map((x) => x.mot), rep: ch.indexOf(l), expl: `${l.mot} : ${l.def}` };
+  }
+  function qMonde(m) {
+    const p = PAR_ID[m.pid];
+    const autres = MONDE.filter((x) => Math.abs(x.pi - m.pi) >= 3 && (x.y < p.debut || x.y > p.fin));
+    if (autres.length < 3) return null;
+    const ch = melange([m, ...tirage(uniques(autres, (x) => x.t), 3)]);
+    return { tag: "France et monde", q: `Pendant la période « ${p.titre} » (${p.sous}), lequel de ces événements se produit dans le monde ?`, ch: ch.map((x) => x.t), rep: ch.indexOf(m), expl: `${an(m.y)} : ${m.d} Lien avec la France : ${m.lien}` };
+  }
+  function qAvantApres(m, e) {
+    const avant = m.y < e.y;
+    return {
+      tag: "Avant ou après ?",
+      q: `${m.t} (${m.reg === "Monde" ? "monde" : m.reg}) : avant ou après « ${e.t} » en France ?`,
+      ch: ["Avant", "Après"], rep: avant ? 0 : 1, cls: "deux",
+      expl: `${m.t} : ${m.approx ? "vers " : ""}${an(m.y)}. ${e.t} : ${e.approx ? "vers " : ""}${an(e.y)}. ${m.lien}`,
+    };
+  }
+  const SUCC = ROIS.map((_, i) => i).filter((i) => i + 1 < ROIS.length && ROIS[i][2] === ROIS[i + 1][1] && !/^Napoléon (III|Ier)$/.test(ROIS[i + 1][0]));
   function qSucc(i) {
     const suivant = ROIS[i + 1];
     const autres = ROIS.filter((r, k) => k !== i + 1 && k !== i && Math.abs(k - i) <= 7);
@@ -230,30 +297,44 @@
     return { tag: "Succession", q: `Qui prend la tête de l'État après ${ROIS[i][0]}, en ${ROIS[i][2]} ?`, ch: ch.map((r) => r[0]), rep: ch.indexOf(suivant), expl: `${suivant[0]} (${suivant[1]}–${suivant[2] ?? "…"}), ${suivant[3]}.` };
   }
 
-  /* Réservoir de « tickets » de questions pour un ensemble de périodes. */
-  function reservoir(pids) {
-    const r = { qcm: [], vf: [], date: [], quoi: [], qui: [] };
+  /* Réservoir de « tickets » : chacun a une clé stable pour suivre les erreurs. */
+  const TYPES = ["qcm", "vf", "date", "quoi", "qui", "cit", "lex", "monde"];
+  function reservoir(pids, melanger = true) {
+    const r = Object.fromEntries(TYPES.map((k) => [k, []]));
+    const T = (k, cle, f) => r[k].push({ k: cle, f });
     for (const id of pids) {
       const p = PAR_ID[id];
-      p.qcm.forEach((x) => r.qcm.push(() => qQcm(x)));
-      p.vf.forEach((x) => r.vf.push(() => qVf(x)));
+      p.qcm.forEach((x, i) => T("qcm", `q:${id}:${i}`, () => qQcm(x)));
+      p.vf.forEach((x, i) => T("vf", `v:${id}:${i}`, () => qVf(x)));
     }
     EV.filter((e) => pids.includes(e.pid) && !e.approx).forEach((e) => {
-      r.date.push(() => qDate(e));
-      r.quoi.push(() => qQuoi(e));
+      T("date", `d:${e.id}`, () => qDate(e));
+      T("quoi", `w:${e.id}`, () => qQuoi(e));
     });
-    uniques(PERS.filter((x) => pids.includes(x.pid)), (x) => x.nom).forEach((x) => r.qui.push(() => qQui(x)));
-    for (const k in r) r[k] = melange(r[k]);
+    uniques(PERS.filter((x) => pids.includes(x.pid)), (x) => x.nom).forEach((x) => T("qui", `${x.id}`, () => qQui(x)));
+    CIT.filter((c) => pids.includes(c.pid)).forEach((c) => T("cit", `c:${c.i}`, () => qCit(c)));
+    LEX.filter((l) => pids.includes(l.pid)).forEach((l) => T("lex", `l:${l.i}`, () => qLex(l)));
+    MONDE.filter((m) => pids.includes(m.pid)).forEach((m) => T("monde", `m:${m.i}`, () => qMonde(m)));
+    if (melanger) for (const k in r) r[k] = melange(r[k]);
     return r;
   }
-  /* Compose n questions en respectant au mieux les quotas, puis complète. */
-  function composer(pids, n, quotas = { qcm: 5, date: 2, quoi: 1, qui: 1, vf: 1 }) {
+  const tirerTicket = (t) => { const q = t.f(); if (q) q.k = t.k; return q; };
+  let catalogue = null;
+  function ticketParCle(k) {
+    if (!catalogue) {
+      catalogue = new Map();
+      const r = reservoir(P.map((p) => p.id), false);
+      for (const t of TYPES) for (const x of r[t]) catalogue.set(x.k, x);
+    }
+    return catalogue.get(k);
+  }
+  function composer(pids, n, quotas) {
     const r = reservoir(pids);
     const qs = [];
-    const prendre = (k) => { while (r[k].length) { const q = r[k].pop()(); if (q) return q; } return null; };
+    const prendre = (k) => { while (r[k].length) { const q = tirerTicket(r[k].pop()); if (q) return q; } return null; };
     for (const k in quotas) for (let i = 0; i < quotas[k] && qs.length < n; i++) { const q = prendre(k); if (q) qs.push(q); }
-    const ordre = ["qcm", "vf", "qui", "date", "quoi"];
-    for (let g = 0; qs.length < n && g < 200; g++) { const q = prendre(ordre[g % ordre.length]); if (q) qs.push(q); }
+    const ordre = ["qcm", "vf", "qui", "date", "lex", "quoi", "cit", "monde"];
+    for (let g = 0; qs.length < n && g < 300; g++) { const q = prendre(ordre[g % ordre.length]); if (q) qs.push(q); }
     return melange(qs);
   }
 
@@ -278,10 +359,9 @@
     document.body.classList.remove("en-jeu");
     rendre();
   }
-  const coeurs = (n) => "❤️".repeat(Math.max(n, 0)) + "🖤".repeat(Math.max(3 - n, 0));
+  const coeurs = (n) => `<span class="vies" aria-label="${pluriel(Math.max(n, 0), "vie")}">${"<b>♥</b>".repeat(Math.max(n, 0))}${"<i>♥</i>".repeat(Math.max(3 - n, 0))}</span>`;
 
-  /* Écran de fin commun : crédite l'XP, la série et les badges. */
-  function fin({ emoji, titre, score, detail = "", xp, etoiles = null, rejouer }) {
+  function fin({ titre, score, detail = "", xp, etoiles = null, rejouer, sceau = "" }) {
     const avant = niveau(S.xp);
     S.xp += xp;
     S.stats.parties++;
@@ -292,15 +372,15 @@
     document.body.classList.add("en-jeu");
     app.innerHTML = `
       <div class="fin">
-        <div class="gros-emoji">${emoji}</div>
+        <div class="sceau">${sceau || esc(score)}</div>
         <h2>${esc(titre)}</h2>
         ${etoiles !== null ? etoilesHtml(etoiles) : ""}
-        <div class="score">${score}</div>
+        ${sceau ? `<div class="score">${esc(score)}</div>` : ""}
         ${detail ? `<p class="muted">${detail}</p>` : ""}
-        <div class="gain">+${xp} XP</div>
-        ${apres > avant ? `<div class="carte nouveau"><div class="ico">${RANGS[apres - 1][1]}</div><div><span class="surtitre">Nouveau rang</span><br><b>${RANGS[apres - 1][0]}</b></div></div>` : ""}
-        ${badges.map((b) => `<div class="carte nouveau"><div class="ico">${b[1]}</div><div><span class="surtitre">Badge débloqué</span><br><b>${b[2]}</b> <small>— ${b[3]}</small></div></div>`).join("")}
-        <div class="rangee" style="margin-top:8px">
+        <p class="gain">+${xp} XP</p>
+        ${apres > avant ? `<div class="nouveau"><span class="nouveau-ico">${RANGS[apres - 1][1]}</span><span>Nouveau rang : <b>${RANGS[apres - 1][0]}</b></span></div>` : ""}
+        ${badges.map((b) => `<div class="nouveau"><span class="nouveau-ico">${b[1]}</span><span>Badge obtenu : <b>${b[2]}</b><small>${b[3]}</small></span></div>`).join("")}
+        <div class="rangee">
           <button class="btn second" id="fin-retour">Terminer</button>
           <button class="btn" id="fin-rejouer">Rejouer</button>
         </div>
@@ -312,7 +392,7 @@
   }
 
   /* ============================================================
-     Moteur de quiz (épreuve, défi du jour, survie, successions)
+     Moteur de quiz
      ============================================================ */
   function quiz({ titre, questions, suivante, vies = 0, terminer }) {
     let i = 0, ok = 0, v = vies;
@@ -320,13 +400,13 @@
     function poser() {
       const q = questions ? questions[i] : suivante(i);
       if (!q || (vies && v <= 0)) return terminer({ ok, total: i });
-      const info = vies ? `${coeurs(v)} · ${ok}` : `${i + 1} / ${total}`;
+      const info = vies ? `${coeurs(v)} <span>${ok}</span>` : `${i + 1} / ${total}`;
       const pct = total ? (i / total) * 100 : Math.min(100, ok * 4);
       cadre(info, pct, `
-        <div class="surtitre">${esc(titre)} · ${esc(q.tag)}</div>
-        <h2 class="question">${esc(q.q)}</h2>
+        <p class="jeu-titre">${esc(titre)} <span>${esc(q.tag)}</span></p>
+        <h2 class="question ${q.cls === "citation" ? "cite" : ""}">${esc(q.q)}</h2>
         <div class="choix ${q.cls || ""}">
-          ${q.ch.map((c, k) => `<button data-k="${k}">${esc(c)}</button>`).join("")}
+          ${q.ch.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c)}</span></button>`).join("")}
         </div>
         <div id="verdict"></div>`);
       $$(".choix button").forEach((b) => (b.onclick = () => repondre(q, +b.dataset.k)));
@@ -339,13 +419,17 @@
       if (!juste) boutons[k].classList.add("faux");
       S.stats.rep++;
       if (juste) { ok++; S.stats.ok++; sonOk(); } else { v--; sonKo(); }
+      if (q.k) {
+        if (!juste) S.erreurs[q.k] = jour();
+        else if (S.erreurs[q.k]) { delete S.erreurs[q.k]; S.stats.corrigees++; }
+      }
       i++;
       const dernier = questions ? i >= total : vies && v <= 0;
       $("#verdict").innerHTML = `
         <div class="verdict ${juste ? "ok" : "ko"}">
-          <b>${juste ? "✅ Exact !" : "❌ Raté…"}</b>
-          ${esc(q.expl || "")}
-          <button class="btn large" id="continuer">${dernier ? "Voir le résultat" : "Continuer"}</button>
+          <b>${juste ? "Exact." : "Raté."}</b>
+          <p>${esc(q.expl || "")}</p>
+          <button class="btn large" id="continuer">${dernier ? "Voir le résultat" : "Question suivante"}</button>
         </div>`;
       const c = $("#continuer");
       c.onclick = poser;
@@ -359,7 +443,7 @@
     const p = PAR_ID[pid];
     quiz({
       titre: p.titre,
-      questions: composer([pid], 10),
+      questions: composer([pid], 10, { qcm: 4, date: 2, quoi: 1, qui: 1, vf: 1, lex: 1 }),
       terminer({ ok, total }) {
         const e = ok === total ? 3 : ok >= total * 0.8 ? 2 : ok >= total * 0.5 ? 1 : 0;
         const avant = S.etoiles[pid] || 0;
@@ -367,11 +451,10 @@
         const idx = P.indexOf(p);
         const debloque = avant === 0 && e >= 1 && idx + 1 < P.length && !S.opt.libre;
         fin({
-          emoji: e === 3 ? "🏆" : e >= 1 ? "🎉" : "📚",
-          titre: e === 3 ? "Sans-faute !" : e >= 1 ? "Épreuve réussie" : "Encore un effort",
+          titre: e === 3 ? "Sans-faute" : e >= 1 ? "Épreuve réussie" : "Encore un effort",
           score: `${ok} / ${total}`,
           etoiles: e,
-          detail: debloque ? `Chapitre débloqué : <b>${esc(P[idx + 1].titre)}</b> ${P[idx + 1].emoji}` : e === 0 ? "Il faut 5 bonnes réponses pour décrocher une étoile. Relis la leçon et retente ta chance !" : "",
+          detail: debloque ? `Chapitre ouvert : <b>${esc(P[idx + 1].titre)}</b>` : e === 0 ? "Il faut 5 bonnes réponses pour décrocher une étoile. Relis la leçon et retente ta chance." : "",
           xp: ok * 10 + (e === 3 ? 20 : 0),
           rejouer: () => epreuve(pid),
         });
@@ -382,7 +465,7 @@
   function defiDuJour() {
     const dejaFait = S.defi.jour === jour();
     alea = graine(jour() * 7919);
-    const questions = composer(P.map((p) => p.id), 10, { qcm: 4, date: 2, quoi: 1, qui: 2, vf: 1 });
+    const questions = composer(P.map((p) => p.id), 10, { qcm: 3, date: 2, quoi: 1, qui: 1, vf: 1, cit: 1, monde: 1 });
     alea = Math.random;
     quiz({
       titre: "Défi du jour",
@@ -391,10 +474,9 @@
         if (!dejaFait) { S.defi = { jour: jour(), score: ok, n: S.defi.n + 1 }; }
         else if (ok > S.defi.score) S.defi.score = ok;
         fin({
-          emoji: ok >= 8 ? "🥇" : ok >= 5 ? "🥈" : "🥉",
           titre: "Défi du jour",
           score: `${ok} / ${total}`,
-          detail: dejaFait ? "Défi déjà relevé aujourd'hui : pas de bonus cette fois." : "Reviens demain pour un nouveau défi et fais grandir ta série 🔥",
+          detail: dejaFait ? "Défi déjà relevé aujourd'hui : pas de bonus cette fois." : "Reviens demain pour un nouveau défi et prolonge ta série.",
           xp: dejaFait ? 0 : ok * 10 + 30,
           rejouer: defiDuJour,
         });
@@ -405,16 +487,16 @@
   function survie() {
     const pids = idsOuverts();
     let r = reservoir(pids);
-    const ordre = ["qcm", "date", "qui", "vf", "quoi", "qcm"];
+    const ordre = ["qcm", "date", "qui", "vf", "lex", "quoi", "cit", "qcm", "monde"];
     quiz({
       titre: "Survie",
       vies: 3,
       suivante(i) {
-        for (let g = 0; g < 12; g++) {
+        for (let g = 0; g < 18; g++) {
           const k = ordre[(i + g) % ordre.length];
           if (!r[k].length) { const neuf = reservoir(pids); r[k] = neuf[k]; }
-          const ticket = r[k].pop();
-          const q = ticket && ticket();
+          const t = r[k].pop();
+          const q = t && tirerTicket(t);
           if (q) return q;
         }
         return null;
@@ -422,7 +504,7 @@
       terminer({ ok }) {
         const record = ok > S.rec.survie;
         if (record) S.rec.survie = ok;
-        fin({ emoji: record ? "🏆" : "⚡", titre: record ? "Nouveau record !" : "Fin de la survie", score: `${ok}`, detail: `bonne${ok > 1 ? "s" : ""} réponse${ok > 1 ? "s" : ""} · record : ${S.rec.survie}`, xp: ok * 6, rejouer: survie });
+        fin({ titre: record ? "Nouveau record" : "Fin de la survie", score: `${ok}`, detail: `${ok} ${ok > 1 ? "bonnes réponses" : "bonne réponse"} · record : ${S.rec.survie}`, xp: ok * 6, rejouer: survie });
       },
     });
   }
@@ -433,13 +515,61 @@
       questions: tirage(SUCC, 10).map(qSucc),
       terminer({ ok, total }) {
         if (ok > S.rec.rois) S.rec.rois = ok;
-        fin({ emoji: ok === total ? "👑" : "🤴", titre: "Successions", score: `${ok} / ${total}`, xp: ok * 8, rejouer: successions });
+        fin({ titre: "Successions", score: `${ok} / ${total}`, xp: ok * 8, rejouer: successions });
+      },
+    });
+  }
+
+  /* Jeux thématiques à 10 questions : citations, lexique, France et monde. */
+  function serie(type, titre, recCle, pids) {
+    const r = reservoir(pids)[type];
+    const qs = [];
+    while (qs.length < 10 && r.length) { const q = tirerTicket(r.pop()); if (q) qs.push(q); }
+    if (qs.length < 4) return toast("Pas encore assez de contenu ouvert pour ce jeu. Avance dans le parcours ou active le mode libre.");
+    quiz({
+      titre, questions: qs,
+      terminer({ ok, total }) {
+        const record = total === 10 && ok > S.rec[recCle];
+        if (record) S.rec[recCle] = ok;
+        fin({ titre: record ? "Nouveau record" : titre, score: `${ok} / ${total}`, xp: ok * 8, rejouer: () => serie(type, titre, recCle, pids) });
+      },
+    });
+  }
+
+  function avantApres(pids) {
+    const mondes = MONDE.filter((m) => pids.includes(m.pid));
+    const paires = [];
+    for (const m of melange(mondes)) {
+      const proches = EV.filter((e) => Math.abs(e.pi - m.pi) <= 1 && e.y !== m.y && Math.abs(e.y - m.y) >= ((m.approx || e.approx) ? Math.max(50, Math.abs(m.y) * 0.05) : 1));
+      if (proches.length) paires.push([m, proches[rnd(proches.length)]]);
+      if (paires.length >= 10) break;
+    }
+    if (paires.length < 4) return toast("Ouvre quelques chapitres de plus pour jouer à ce jeu.");
+    quiz({
+      titre: "France et monde",
+      questions: paires.map(([m, e]) => qAvantApres(m, e)),
+      terminer({ ok, total }) {
+        const record = total === 10 && ok > S.rec.monde;
+        if (record) S.rec.monde = ok;
+        fin({ titre: record ? "Nouveau record" : "France et monde", score: `${ok} / ${total}`, detail: "Situer la France dans le monde, c'est comprendre pourquoi les choses arrivent.", xp: ok * 8, rejouer: () => avantApres(pids) });
+      },
+    });
+  }
+
+  function mesErreurs() {
+    const cles = Object.keys(S.erreurs).filter((k) => ticketParCle(k));
+    if (!cles.length) return toast("Aucune erreur à revoir. Joue et reviens ici pour corriger tes réponses ratées.");
+    const qs = tirage(cles, 10).map((k) => tirerTicket(ticketParCle(k))).filter(Boolean);
+    quiz({
+      titre: "Mes erreurs", questions: qs,
+      terminer({ ok, total }) {
+        fin({ titre: "Erreurs revues", score: `${ok} / ${total}`, detail: `Il te reste ${pluriel(Object.keys(S.erreurs).length, "question")} à corriger.`, xp: ok * 6, rejouer: mesErreurs });
       },
     });
   }
 
   /* ============================================================
-     Chronologie : placer chaque carte au bon endroit de la frise
+     Chronologie
      ============================================================ */
   function chronologie(pids) {
     const pool = melange(uniques(melange(EV.filter((e) => pids.includes(e.pid))), (e) => e.y));
@@ -453,7 +583,7 @@
       const c = pool[pool.length - 1];
       let h = "";
       for (let k = 0; k <= ligne.length; k++) {
-        const lib = k === 0 ? "⬆ Avant" : k === ligne.length ? "⬇ Après" : "↔ Entre les deux";
+        const lib = k === 0 ? "Placer avant" : k === ligne.length ? "Placer après" : "Placer ici";
         h += `<button class="fente" data-k="${k}">${lib}</button>`;
         if (k < ligne.length) {
           const e = ligne[k];
@@ -461,9 +591,9 @@
           h += `<div class="posee${neuve}"><span class="an">${an(e.y)}</span><span>${esc(e.t)}</span></div>`;
         }
       }
-      cadre(`${coeurs(vies)} · ${score}`, (n / aPlacer) * 100, `
-        <div class="surtitre">Chronologie · carte ${n + 1} sur ${aPlacer}</div>
-        <div class="a-placer"><small>Où placer cet événement ?</small><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div>
+      cadre(`${coeurs(vies)} <span>${score}</span>`, (n / aPlacer) * 100, `
+        <p class="jeu-titre">Chronologie <span>carte ${n + 1} sur ${aPlacer}</span></p>
+        <div class="a-placer"><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div>
         <div class="ligne-temps">${h}</div>`);
       $$(".fente").forEach((b) => (b.onclick = () => placer(+b.dataset.k)));
     }
@@ -483,8 +613,8 @@
       const record = score > S.rec.chrono;
       if (record) S.rec.chrono = score;
       fin({
-        emoji: vies > 0 ? "⏳" : "💥", titre: record ? "Nouveau record !" : vies > 0 ? "Frise complète" : "Plus de vies",
-        score: `${score} / ${n}`, detail: `carte${score > 1 ? "s" : ""} bien placée${score > 1 ? "s" : ""} · record : ${S.rec.chrono}`,
+        titre: record ? "Nouveau record" : vies > 0 ? "Frise complète" : "Plus de vies",
+        score: `${score} / ${n}`, detail: `${score > 1 ? "cartes bien placées" : "carte bien placée"} · record : ${S.rec.chrono}`,
         xp: score * 8 + (vies === 3 && n === aPlacer ? 20 : 0), rejouer: () => chronologie(pids),
       });
     }
@@ -508,7 +638,7 @@
       if (max > AN_COURANT) { max = AN_COURANT; min = max - largeur; }
       let v = Math.round((min + max) / 2);
       cadre(`${total} pts`, (i / pool.length) * 100, `
-        <div class="surtitre">Devine l'année · ${i + 1} sur ${pool.length}</div>
+        <p class="jeu-titre">Devine l'année <span>${i + 1} sur ${pool.length}</span></p>
         <h2 class="question">${esc(e.t)}</h2>
         <p class="muted">${esc(e.d)}</p>
         <div class="annee-affiche" id="aff" aria-live="polite"></div>
@@ -517,7 +647,7 @@
         <div class="pas">
           <button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button>
         </div>
-        <button class="btn large" id="valider">Valider</button>
+        <button class="btn large" id="valider">Valider cette année</button>
         <div id="verdict"></div>`);
       const curseur = $("#curseur"), aff = $("#aff");
       const maj = () => { v = +curseur.value; aff.textContent = an(v === 0 ? 1 : v); };
@@ -537,9 +667,9 @@
         i++;
         $("#verdict").innerHTML = `
           <div class="verdict ${pts >= 50 ? "ok" : "ko"}">
-            <b>${ecart === 0 ? "🎯 Dans le mille !" : `Réponse : ${an(e.y)}`}</b>
-            ${ecart === 0 ? "Année exacte." : `Tu étais à ${ecart} an${ecart > 1 ? "s" : ""} près.`} <b style="display:inline">+${pts} points</b>
-            <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Suivant"}</button>
+            <b>${ecart === 0 ? "Année exacte." : `Réponse : ${an(e.y)}`}</b>
+            <p>${ecart === 0 ? "Dans le mille." : `Tu étais à ${pluriel(ecart, "an")} près.`} +${pts} points.</p>
+            <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Année suivante"}</button>
           </div>`;
         $("#continuer").onclick = tour;
         $("#continuer").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -548,13 +678,13 @@
     function terminer() {
       const record = total > S.rec.annee;
       if (record) S.rec.annee = total;
-      fin({ emoji: total >= 400 ? "🎯" : "📅", titre: record ? "Nouveau record !" : "Devine l'année", score: `${total} pts`, detail: `sur ${pool.length * 100} · record : ${S.rec.annee}`, xp: Math.round(total / 8), rejouer: () => devineAnnee(pids) });
+      fin({ titre: record ? "Nouveau record" : "Devine l'année", score: `${total} pts`, detail: `sur ${pool.length * 100} · record : ${S.rec.annee}`, xp: Math.round(total / 8), rejouer: () => devineAnnee(pids) });
     }
     tour();
   }
 
   /* ============================================================
-     Qui suis-je ? (indices progressifs)
+     Qui suis-je ?
      ============================================================ */
   function quiSuisJe(pids) {
     const pool = tirage(uniques(PERS.filter((p) => pids.includes(p.pid)), (p) => p.nom), 5);
@@ -567,10 +697,10 @@
       let vus = 1;
       const dessiner = () => {
         cadre(`${total} pts`, (i / pool.length) * 100, `
-          <div class="surtitre">Qui suis-je ? · ${i + 1} sur ${pool.length} · vaut ${4 - vus} pt${4 - vus > 1 ? "s" : ""}</div>
-          <ul class="indices">${p.ind.slice(0, vus).map((x) => `<li>« ${esc(x)} »</li>`).join("")}</ul>
-          ${vus < 3 ? `<button class="btn second large" id="indice" style="margin-bottom:14px">💡 Indice suivant (−1 point)</button>` : ""}
-          <div class="choix">${choix.map((c, k) => `<button data-k="${k}">${esc(c.nom)}</button>`).join("")}</div>
+          <p class="jeu-titre">Qui suis-je ? <span>${i + 1} sur ${pool.length} · vaut ${pluriel(4 - vus, "point")}</span></p>
+          <ol class="indices">${p.ind.slice(0, vus).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+          ${vus < 3 ? `<button class="btn second large" id="indice">Indice suivant (−1 point)</button>` : ""}
+          <div class="choix">${choix.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c.nom)}</span></button>`).join("")}</div>
           <div id="verdict"></div>`);
         if (vus < 3) $("#indice").onclick = () => { vus++; dessiner(); };
         $$(".choix button").forEach((b) => (b.onclick = () => repondre(+b.dataset.k)));
@@ -590,9 +720,9 @@
         i++;
         $("#verdict").innerHTML = `
           <div class="verdict ${juste ? "ok" : "ko"}">
-            <b>${juste ? `✅ +${pts} point${pts > 1 ? "s" : ""}` : "❌ Raté…"} — ${esc(p.nom)} <small>(${esc(p.dates)})</small></b>
-            ${esc(p.bio)}
-            <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Suivant"}</button>
+            <b>${juste ? `+${pluriel(pts, "point")}` : "Raté."} ${esc(p.nom)} <small>(${esc(p.dates)})</small></b>
+            <p>${esc(p.bio)}</p>
+            <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Personnage suivant"}</button>
           </div>`;
         $("#continuer").onclick = tour;
         $("#continuer").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -602,19 +732,20 @@
     function terminer() {
       const max = pool.length * 3;
       if (pool.length === 5 && total > S.rec.qui) S.rec.qui = total;
-      fin({ emoji: total === max ? "🕵️" : "🎭", titre: "Qui suis-je ?", score: `${total} / ${max}`, detail: "Moins tu demandes d'indices, plus tu marques.", xp: total * 5, rejouer: () => quiSuisJe(pids) });
+      fin({ titre: "Qui suis-je ?", score: `${total} / ${max}`, detail: "Moins tu demandes d'indices, plus tu marques.", xp: total * 5, rejouer: () => quiSuisJe(pids) });
     }
     tour();
   }
 
   /* ============================================================
-     Cartes mémoire (répétition espacée de Leitner)
+     Cartes mémoire (Leitner)
      ============================================================ */
   const INTERVALLES = [1, 2, 4, 8, 16, 32];
   function cartesDe(pids) {
     const c = [];
     EV.filter((e) => pids.includes(e.pid)).forEach((e) => c.push({ id: e.id, tag: "Date", recto: e.t, rep: (e.approx ? "vers " : "") + an(e.y), verso: e.d }));
     PERS.filter((p) => pids.includes(p.pid)).forEach((p) => c.push({ id: p.id, tag: "Personnage", recto: p.nom, rep: p.role, verso: p.dates }));
+    LEX.filter((l) => pids.includes(l.pid)).forEach((l) => c.push({ id: `l:${l.i}`, tag: "Mot", recto: l.mot, rep: l.mot, verso: l.def }));
     return c;
   }
   function cartesMemoire(pids, forcer = false) {
@@ -628,8 +759,8 @@
       document.body.classList.add("en-jeu");
       app.innerHTML = `
         <div class="fin">
-          <div class="gros-emoji">🌙</div>
-          <h2>Tout est révisé !</h2>
+          <div class="sceau">✓</div>
+          <h2>Tout est révisé</h2>
           <p class="muted">Aucune carte à revoir aujourd'hui dans cette sélection. La répétition espacée te les représentera au bon moment.</p>
           <div class="rangee"><button class="btn second" id="r1">Retour</button><button class="btn" id="r2">Réviser quand même</button></div>
         </div>`;
@@ -642,19 +773,20 @@
     const revues = new Set();
 
     function tour() {
-      if (!file.length) return fin({ emoji: "🃏", titre: "Révision terminée", score: `${sus} / ${total}`, detail: `carte${sus > 1 ? "s" : ""} sue${sus > 1 ? "s" : ""} du premier coup · ${maitrisees()} maîtrisée${maitrisees() > 1 ? "s" : ""} au total`, xp: sus * 4 + (total - sus) * 2, rejouer: () => cartesMemoire(pids) });
+      if (!file.length) return fin({ titre: "Révision terminée", score: `${sus} / ${total}`, detail: `${sus > 1 ? "cartes sues" : "carte sue"} du premier coup · ${maitrisees()} maîtrisée${maitrisees() > 1 ? "s" : ""} au total`, xp: sus * 4 + (total - sus) * 2, rejouer: () => cartesMemoire(pids) });
       const c = file[0];
+      const question = c.tag === "Date" ? "Quand ?" : c.tag === "Mot" ? "Que signifie ce mot ?" : "Qui est-ce ?";
       cadre(`${Math.min(vues + 1, total)} / ${total}`, (vues / total) * 100, `
-        <div class="surtitre">Cartes mémoire · ${c.tag}</div>
+        <p class="jeu-titre">Cartes mémoire <span>${c.tag}</span></p>
         <div class="flash" id="flash">
           <button class="flash-in" id="tourner" aria-label="Retourner la carte">
-            <span class="face recto"><span class="gros">${esc(c.recto)}</span><p>${c.tag === "Date" ? "Quand ?" : "Qui est-ce ?"}</p><small>Touche pour retourner</small></span>
-            <span class="face verso"><span class="rep">${esc(c.rep)}</span><p>${esc(c.verso)}</p></span>
+            <span class="face recto"><span class="gros">${esc(c.recto)}</span><p>${question}</p><small>Touche pour retourner</small></span>
+            <span class="face verso">${c.tag === "Mot" ? "" : `<span class="rep">${esc(c.rep)}</span>`}<p>${esc(c.verso)}</p></span>
           </button>
         </div>
         <div class="rangee" id="jugement" hidden>
           <button class="btn rouge" id="non">À revoir</button>
-          <button class="btn" id="oui" style="background:var(--ok)">Je savais</button>
+          <button class="btn vert" id="oui">Je savais</button>
         </div>`);
       $("#tourner").onclick = () => { $("#flash").classList.toggle("retournee"); $("#jugement").hidden = false; };
       $("#oui").onclick = () => juger(true);
@@ -677,10 +809,43 @@
   }
 
   /* ============================================================
+     Briques de vues
+     ============================================================ */
+  let invite = null;
+
+  const ligneDate = (y, t, d, approx, txt = true) =>
+    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${approx ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`;
+
+  /* Frise parallèle : la France à gauche, le monde à droite, le temps au milieu. */
+  function frisePar(pids) {
+    const items = [
+      ...EV.filter((e) => pids.includes(e.pid)).map((e) => ({ ...e, cote: "fr" })),
+      ...MONDE.filter((m) => pids.includes(m.pid)).map((m) => ({ ...m, cote: "mo" })),
+    ].sort((a, b) => a.y - b.y || (a.cote === "fr" ? -1 : 1));
+    let precedent = null;
+    return `<div class="parallele" role="list">
+      <div class="par-tete" aria-hidden="true"><span>France</span><span></span><span>Monde</span></div>
+      ${items.map((x) => {
+        const memeAn = precedent === x.y;
+        precedent = x.y;
+        const corps = x.cote === "fr"
+          ? `<details><summary>${esc(x.t)}</summary><p>${esc(x.d)}</p></details>`
+          : `<details><summary>${esc(x.t)}<small>${esc(x.reg)}</small></summary><p>${esc(x.d)}</p><p class="lien">${ico("liens")}<span>${esc(x.lien)}</span></p></details>`;
+        return `<div class="par-ligne ${x.cote}" role="listitem" data-txt="${esc((an(x.y) + " " + x.t + " " + x.d + " " + (x.lien || "")).toLowerCase())}">
+          <div class="par-g">${x.cote === "fr" ? corps : ""}</div>
+          <div class="par-an${memeAn ? " meme" : ""}"><span>${x.approx && x.y > 0 ? "~" : ""}${anCourt(x.y)}</span></div>
+          <div class="par-d">${x.cote === "mo" ? corps : ""}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  const modeBtn = (jeu, icone, titre, desc, droite = "") =>
+    `<button class="mode" data-jeu="${jeu}">${ico(icone)}<span><b>${titre}</b><small>${desc}</small></span>${droite ? `<span class="rec">${droite}</span>` : ""}</button>`;
+
+  /* ============================================================
      Vues
      ============================================================ */
-  let invite = null; // événement beforeinstallprompt
-
   function vueAccueil() {
     const n = niveau(S.xp);
     const [rang, embleme] = RANGS[n - 1];
@@ -690,176 +855,238 @@
     const prochain = prochainIdx >= 0 ? P[prochainIdx] : P.find((p) => (S.etoiles[p.id] || 0) < 3);
     const defiFait = S.defi.jour === jour();
     const debut = S.stats.parties === 0 && !Object.keys(S.lus).length;
+    const tous = P.flatMap((p) => p.savez.map((s) => [s, p]));
+    const [savez, savezP] = tous[jour() % tous.length];
+    const mondeJour = MONDE[(jour() * 31) % MONDE.length];
+    const nbErr = Object.keys(S.erreurs).length;
+    const position = prochain ? IDX[prochain.id] : P.length - 1;
     return `
-      <header class="entete">
-        <div class="surtitre">Chroniques de France</div>
-        <h1>${debut ? "Bienvenue !" : "Bon retour !"}</h1>
-        <p>${debut ? "Vingt et un chapitres, de Lascaux à nos jours. Lis, joue, gagne des étoiles." : "L'histoire de France, un chapitre à la fois."}</p>
+      <header class="une">
+        <p class="marque">Chroniques de France</p>
+        <h1>${debut ? "L'histoire de France, de Lascaux à nos jours." : `Bon retour, ${esc(rang.toLowerCase())}.`}</h1>
+        <div class="fil-mini" aria-label="Ta progression dans les 21 chapitres">
+          ${P.map((p, i) => `<i class="${S.etoiles[p.id] ? "fait" : i === position ? "ici" : ""}" title="${esc(p.titre)}"></i>`).join("")}
+        </div>
       </header>
-      <div class="tricolore"></div>
 
-      <section class="carte profil-carte">
-        <div class="blason">${embleme}</div>
+      ${prochain ? `
+      <a class="reprendre" href="#/p/${prochain.id}">
+        <span class="reprendre-an">${debutTxt(prochain)}</span>
+        <span><small>${S.etoiles[prochain.id] ? "À perfectionner" : S.lus[prochain.id] ? "Continuer" : "Prochain chapitre"}</small><b>${esc(prochain.titre)}</b><em>${esc(prochain.sous)}</em></span>
+      </a>` : `<p class="reprendre fini">Trois étoiles partout : te voilà Immortel. Les jeux t'attendent pour battre tes records.</p>`}
+
+      <section class="defi">
         <div>
-          <div class="surtitre">Rang ${n}</div>
-          <div class="rang">${rang}</div>
-          <div class="xp-ligne"><span>${S.xp} XP</span><span>${haut ? `${RANGS[n][0]} à ${haut} XP` : "Rang maximal"}</span></div>
+          <h2>Défi du jour</h2>
+          <p>${defiFait ? `Relevé : ${S.defi.score} / 10. Un nouveau défi t'attend demain.` : "Dix questions de toutes les époques, les mêmes pour tout le monde. Bonus de 30 XP."}</p>
+        </div>
+        <button class="btn" data-jeu="defi">${defiFait ? "Rejouer" : "Relever le défi"}</button>
+      </section>
+
+      <div class="releve">
+        <div><b>${serieActive()}</b><span>${serieActive() > 1 ? "jours de suite" : "jour de suite"}</span></div>
+        <div><b>${totalEtoiles()}<small>/${P.length * 3}</small></b><span>étoiles</span></div>
+        <div><b>${Object.keys(S.badges).length}<small>/${BADGES.length}</small></b><span>badges</span></div>
+      </div>
+
+      <section class="rang-ligne">
+        <span class="blason" aria-hidden="true">${embleme}</span>
+        <div>
+          <p><b>${rang}</b> · rang ${n} · ${S.xp} XP</p>
           <div class="barre"><i style="width:${pct}%"></i></div>
+          <small>${haut ? `${RANGS[n][0]} à ${haut} XP` : "Rang maximal atteint"}</small>
         </div>
       </section>
 
-      <div class="compteurs">
-        <div class="compteur"><b>🔥 ${serieActive()}</b><span>jour${serieActive() > 1 ? "s" : ""} de suite</span></div>
-        <div class="compteur"><b>⭐ ${totalEtoiles()}</b><span>sur ${P.length * 3} étoiles</span></div>
-        <div class="compteur"><b>🏅 ${Object.keys(S.badges).length}</b><span>sur ${BADGES.length} badges</span></div>
-      </div>
+      <article class="anecdote">
+        <h2>Le saviez-vous ?</h2>
+        <p>${esc(savez)}</p>
+        <small>${esc(savezP.titre)}</small>
+      </article>
 
-      <section class="carte defi">
-        <div class="surtitre" style="color:#ffd98a">Défi du jour</div>
-        <h2>${defiFait ? `Relevé : ${S.defi.score} / 10` : "10 questions, toutes époques"}</h2>
-        <p>${defiFait ? "Un nouveau défi t'attend demain. Tu peux rejouer celui-ci pour le plaisir." : "Le même défi pour tout le monde aujourd'hui. Bonus de 30 XP à la clé."}</p>
-        <button class="btn large" data-jeu="defi">${defiFait ? "Rejouer" : "Relever le défi"}</button>
-      </section>
+      <article class="anecdote monde-jour">
+        <h2>Pendant ce temps, dans le monde</h2>
+        <p><b>${mondeJour.approx ? "Vers " : ""}${an(mondeJour.y)} · ${esc(mondeJour.t)}.</b> ${esc(mondeJour.lien)}</p>
+        <a href="#/monde">Ouvrir la frise France et monde</a>
+      </article>
 
-      ${prochain ? `
-      <section class="carte">
-        <div class="surtitre">${S.etoiles[prochain.id] ? "À perfectionner" : "Prochain chapitre"}</div>
-        <h2 style="margin:4px 0 2px">${prochain.emoji} ${esc(prochain.titre)}</h2>
-        <p class="muted">${esc(prochain.sous)}</p>
-        <a class="btn large" href="#/p/${prochain.id}">${S.lus[prochain.id] ? "Continuer" : "Commencer"}</a>
-      </section>` : `
-      <section class="carte"><h2>🏛️ Parcours terminé</h2><p class="muted" style="margin:6px 0 0">Trois étoiles partout : te voilà Immortel. Les jeux d'arcade t'attendent pour battre tes records.</p></section>`}
-
-      ${invite ? `<button class="btn second large" id="installer">📲 Installer l'application</button>` : ""}`;
+      ${nbErr ? `<button class="mode" data-jeu="erreurs">${ico("erreurs")}<span><b>Revoir mes erreurs</b><small>${pluriel(nbErr, "question ratée")} à corriger</small></span></button>` : ""}
+      ${invite ? `<button class="btn second large" id="installer">Installer l'application</button>` : ""}`;
   }
 
   function vueParcours() {
-    let h = `<header class="entete"><h1>Le parcours</h1><p>Décroche une étoile à l'épreuve d'un chapitre pour ouvrir le suivant.</p></header>`;
+    let h = `<header class="entete"><h1>Le parcours</h1><p>Vingt et un chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header><ol class="fil">`;
     let ere = "";
     P.forEach((p, i) => {
-      if (p.ere !== ere) { ere = p.ere; h += `<div class="ere surtitre">${esc(ere)}</div>`; }
+      if (p.ere !== ere) { ere = p.ere; h += `<li class="fil-ere"><h2>${esc(ere)}</h2></li>`; }
       const ok = ouvert(i);
-      const corps = `<span class="pastille">${ok ? p.emoji : "🔒"}</span><span><b>${esc(p.titre)}</b><small>${esc(p.sous)}</small></span>${ok ? etoilesHtml(S.etoiles[p.id] || 0) : ""}`;
-      h += ok ? `<a class="chapitre" href="#/p/${p.id}">${corps}</a>` : `<button class="chapitre verrou" data-verrou="${esc(P[i - 1].titre)}">${corps}</button>`;
+      const e = S.etoiles[p.id] || 0;
+      const corps = `<span class="fil-an">${debutTxt(p)}</span><span class="fil-point${e ? " fait" : ""}"></span><span class="fil-txt"><b>${esc(p.titre)}</b><small>${esc(p.sous)}</small></span>${ok ? etoilesHtml(e) : `<span class="verrou-txt">fermé</span>`}`;
+      h += `<li>${ok ? `<a class="fil-ch" href="#/p/${p.id}">${corps}</a>` : `<button class="fil-ch verrou" data-verrou="${esc(P[i - 1].titre)}">${corps}</button>`}</li>`;
     });
-    return h;
+    return h + "</ol>";
   }
 
   function vuePeriode(id, onglet = "lecon") {
     const p = PAR_ID[id];
     const idx = P.indexOf(p);
     if (!p || !ouvert(idx)) { location.hash = "#/parcours"; return ""; }
-    const onglets = [["lecon", "Leçon"], ["dates", "Dates"], ["pers", "Personnages"], ["jouer", "🎮 Jouer"]];
+    const onglets = [["lecon", "Leçon"], ["dates", "Dates"], ["pers", "Personnages"], ["monde", "Monde"], ["jouer", "Jouer"]];
     let corps = "";
     if (onglet === "lecon") {
-      corps = `<p class="muted">${esc(p.intro)}</p>` + p.lecons.map(([t, x]) => `<article class="carte lecon"><h3>${esc(t)}</h3><p>${riche(x)}</p></article>`).join("") +
-        (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">🎮 Passer aux jeux</a>` : `<button class="btn large or" id="lu">✓ J'ai lu la leçon (+15 XP)</button>`);
+      const mots = LEX.filter((l) => l.pid === id);
+      const cits = CIT.filter((c) => c.pid === id);
+      corps = `<p class="chapo">${esc(p.intro)}</p>` +
+        p.lecons.map(([t, x], k) => `<article class="lecon"><h3><span>${k + 1}</span>${esc(t)}</h3><p>${riche(x)}</p></article>`).join("") +
+        (p.savez.length ? `<aside class="encadre"><h3>Le saviez-vous ?</h3><ul>${p.savez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>` : "") +
+        (cits.length ? `<section class="citations"><h3>Ils l'ont dit</h3>${cits.map((c) => `<figure><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}</figcaption></figure>`).join("")}</section>` : "") +
+        (mots.length ? `<section class="mots"><h3>Mots-clés</h3><dl>${mots.map((l) => `<div><dt>${esc(l.mot)}</dt><dd>${esc(l.def)}</dd></div>`).join("")}</dl></section>` : "") +
+        (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`);
     } else if (onglet === "dates") {
-      corps = `<section class="carte">${p.ev.map((e) => `<div class="date-ligne"><span class="an">${e[3] ? "vers " : ""}${an(e[0])}</span><div><b>${esc(e[1])}</b><p>${esc(e[2])}</p></div></div>`).join("")}</section>`;
+      corps = `<section class="dates">${p.ev.map((e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] })).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false)).join("")}</section>`;
     } else if (onglet === "pers") {
-      corps = p.pers.map((x) => `<details class="carte perso"><summary><span><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></span></summary><p>${esc(x[3])}</p></details>`).join("");
+      corps = `<div class="persos">${p.pers.map((x) => `<details class="perso"><summary><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`).join("")}</div>`;
+    } else if (onglet === "monde") {
+      corps = `<p class="chapo">Ce qui se passe ailleurs pendant ce chapitre. Touche un événement pour voir son lien avec la France.</p>${frisePar([id])}
+        ${modeBtn("liens", "liens", "Avant ou après ?", "Situe les événements du monde par rapport à ceux de la France.")}`;
     } else {
       const e = S.etoiles[id] || 0;
       const suiv = P[idx + 1];
       corps = `
-        <button class="mode" data-jeu="epreuve"><span class="ico">🏆</span><span><b>L'épreuve</b><small>10 questions. ${e ? "Améliore ton score !" : suiv ? "Une étoile ouvre le chapitre suivant." : "Décroche tes étoiles."}</small></span>${etoilesHtml(e)}</button>
-        <button class="mode" data-jeu="chrono"><span class="ico">⏳</span><span><b>Chronologie</b><small>Replace les événements du chapitre dans l'ordre.</small></span></button>
-        <button class="mode" data-jeu="qui"><span class="ico">🕵️</span><span><b>Qui suis-je ?</b><small>Reconnais les personnages avec le moins d'indices possible.</small></span></button>
-        <button class="mode" data-jeu="cartes"><span class="ico">🃏</span><span><b>Cartes mémoire</b><small>Dates et personnages en répétition espacée.</small></span></button>
-        ${e && suiv && ouvert(idx + 1) ? `<a class="btn second large" href="#/p/${suiv.id}">Chapitre suivant : ${esc(suiv.titre)} →</a>` : ""}`;
+        ${modeBtn("epreuve", "epreuve", "L'épreuve", `10 questions. ${e ? "Améliore ton score." : suiv ? "Une étoile ouvre le chapitre suivant." : "Décroche tes étoiles."}`, etoilesHtml(e))}
+        ${modeBtn("chrono", "chrono", "Chronologie", "Replace les événements du chapitre dans l'ordre.")}
+        ${modeBtn("qui", "qui", "Qui suis-je ?", "Reconnais les personnages avec le moins d'indices possible.")}
+        ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie le chapitre à l'histoire mondiale.")}
+        ${modeBtn("cartes", "cartes", "Cartes mémoire", "Dates, personnages et mots en répétition espacée.")}
+        ${e && suiv && ouvert(idx + 1) ? `<a class="btn second large" href="#/p/${suiv.id}">Chapitre suivant : ${esc(suiv.titre)}</a>` : ""}`;
     }
     return `
-      <a class="retour" href="#/parcours">← Parcours</a>
-      <header class="entete">
-        <div class="surtitre">${esc(p.ere)} · ${esc(p.sous)}</div>
-        <h1>${p.emoji} ${esc(p.titre)}</h1>
+      <a class="retour" href="#/parcours">‹ Parcours</a>
+      <header class="entete chapitre-tete">
+        <p class="periode-dates">${esc(p.sous)}</p>
+        <h1>${esc(p.titre)}</h1>
+        <p class="ere-nom">${esc(p.ere)} · chapitre ${idx + 1} sur ${P.length}</p>
       </header>
-      <div class="onglets quatre" role="tablist">${onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === onglet}" class="${k === onglet ? "actif" : ""}" data-onglet="${k}">${l}</button>`).join("")}</div>
+      <div class="onglets" role="tablist">${onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === onglet}" class="${k === onglet ? "actif" : ""}" data-onglet="${k}">${l}</button>`).join("")}</div>
       ${corps}`;
+  }
+
+  let ereMonde = null;
+  function vueMonde() {
+    if (!ereMonde) {
+      const prochainIdx = P.findIndex((p, i) => ouvert(i) && !(S.etoiles[p.id] >= 1));
+      ereMonde = P[Math.max(0, prochainIdx)].ere;
+    }
+    const pids = ereMonde === "tout" ? P.map((p) => p.id) : P.filter((p) => p.ere === ereMonde).map((p) => p.id);
+    return `
+      <header class="entete"><h1>France et monde</h1><p>Deux histoires côte à côte. À gauche ce qui se passe en France, à droite ailleurs ; chaque événement du monde dit ce qu'il change pour la France.</p></header>
+      <div class="onglets" role="tablist">${[...ERES, "tout"].map((e) => `<button role="tab" aria-selected="${e === ereMonde}" class="${e === ereMonde ? "actif" : ""}" data-ere="${esc(e)}">${e === "tout" ? "Toutes les époques" : esc(e)}</button>`).join("")}</div>
+      ${modeBtn("liens", "liens", "Avant ou après ?", "Dix duels entre un événement français et un événement du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
+      <input class="recherche" id="filtre" type="search" placeholder="Chercher une date, un pays, un mot…" aria-label="Rechercher dans la frise France et monde">
+      <div id="liste">${frisePar(pids)}</div>
+      <p class="muted" id="vide" hidden>Aucun événement ne correspond.</p>`;
   }
 
   function vueJeux() {
     const n = idsOuverts().length;
-    const modes = [
-      ["chrono", "⏳", "Chronologie", "Place chaque événement au bon endroit de la frise. 3 vies.", S.rec.chrono ? `Record ${S.rec.chrono}` : ""],
-      ["annee", "🎯", "Devine l'année", "Règle le curseur au plus près de la bonne date.", S.rec.annee ? `Record ${S.rec.annee}` : ""],
-      ["qui", "🕵️", "Qui suis-je ?", "Trois indices, du plus obscur au plus évident.", S.rec.qui ? `Record ${S.rec.qui}/15` : ""],
-      ["survie", "⚡", "Survie", "Questions en rafale jusqu'à la troisième erreur.", S.rec.survie ? `Record ${S.rec.survie}` : ""],
-      ["rois", "👑", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", S.rec.rois ? `Record ${S.rec.rois}/10` : ""],
-      ["cartes", "🃏", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`],
-    ];
+    const nbErr = Object.keys(S.erreurs).length;
     return `
-      <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : `Les questions portent sur tes ${n} chapitre${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""}.`}</p></header>
-      ${modes.map(([k, ico, t, d, rec]) => `<button class="mode" data-jeu="${k}"><span class="ico">${ico}</span><span><b>${t}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`).join("")}`;
+      <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : `Les questions portent sur tes ${pluriel(n, "chapitre")} ouvert${n > 1 ? "s" : ""}.`}</p></header>
+      <h2 class="groupe">Arcade</h2>
+      ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", S.rec.chrono ? `record ${S.rec.chrono}` : "")}
+      ${modeBtn("annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", S.rec.annee ? `record ${S.rec.annee}` : "")}
+      ${modeBtn("survie", "survie", "Survie", "Questions en rafale jusqu'à la troisième erreur.", S.rec.survie ? `record ${S.rec.survie}` : "")}
+      ${modeBtn("rois", "rois", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", S.rec.rois ? `record ${S.rec.rois}/10` : "")}
+      <h2 class="groupe">Thèmes</h2>
+      ${modeBtn("qui", "qui", "Qui suis-je ?", "Trois indices, du plus obscur au plus évident.", S.rec.qui ? `record ${S.rec.qui}/15` : "")}
+      ${modeBtn("cit", "cit", "Qui a dit ?", "Retrouve l'auteur de mots restés célèbres.", S.rec.cit ? `record ${S.rec.cit}/10` : "")}
+      ${modeBtn("lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", S.rec.lex ? `record ${S.rec.lex}/10` : "")}
+      ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie la France au reste du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
+      <h2 class="groupe">Révision</h2>
+      ${modeBtn("cartes", "cartes", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`)}
+      ${modeBtn("erreurs", "erreurs", "Mes erreurs", nbErr ? "Rejoue les questions que tu as ratées." : "Tes questions ratées apparaîtront ici.", nbErr ? `${nbErr} à revoir` : "")}`;
   }
 
+  let ongletFrise = "frise";
   function vueFrise(onglet = "frise") {
     let corps;
+    const recherche = (ph) => `<input class="recherche" id="filtre" type="search" placeholder="${ph}" aria-label="${ph}">`;
     if (onglet === "frise") {
-      corps = `<input class="recherche" id="filtre" type="search" placeholder="Rechercher une date, un mot…" aria-label="Rechercher dans la frise">
-        <div id="frise">${P.map((p) => `
+      corps = recherche("Chercher une date, un mot…") + `<div id="liste">${P.map((p) => `
           <section data-bloc>
-            <div class="frise-titre">${p.emoji} ${esc(p.titre)} <small>${esc(p.sous)}</small></div>
-            ${p.ev.map((e) => `<div class="date-ligne" data-txt="${esc((an(e[0]) + " " + e[1] + " " + e[2]).toLowerCase())}"><span class="an">${e[3] ? "vers " : ""}${an(e[0])}</span><div><b>${esc(e[1])}</b><p>${esc(e[2])}</p></div></div>`).join("")}
-          </section>`).join("")}</div>
-        <p class="muted" id="vide" hidden>Aucun événement ne correspond.</p>`;
+            <h2 class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small></h2>
+            ${p.ev.map((e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] })).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a)).join("")}
+          </section>`).join("")}</div>`;
+    } else if (onglet === "pers") {
+      corps = recherche("Chercher un personnage…") + `<div id="liste">${P.map((p) => `
+          <section data-bloc>
+            <h2 class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small></h2>
+            ${p.pers.map((x) => `<details class="perso" data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"><summary><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`).join("")}
+          </section>`).join("")}</div>`;
+    } else if (onglet === "lex") {
+      const tries = LEX.slice().sort((a, b) => a.mot.localeCompare(b.mot, "fr"));
+      corps = recherche("Chercher un mot…") + `<section data-bloc id="liste"><dl class="lexique">${tries.map((l) => `<div data-txt="${esc((l.mot + " " + l.def).toLowerCase())}"><dt>${esc(l.mot)}</dt><dd>${esc(l.def)} <small>${esc(PAR_ID[l.pid].titre)}</small></dd></div>`).join("")}</dl></section>`;
+    } else if (onglet === "cit") {
+      corps = recherche("Chercher une citation ou un auteur…") + `<section data-bloc id="liste" class="citations">${CIT.slice().sort(parAn).map((c) => `<figure data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}<small>${esc(c.ctx)}</small></figcaption></figure>`).join("")}</section>`;
     } else {
       let regime = "";
-      corps = `<section class="carte">` + ROIS.map((r) => {
-        const titre = r[3] !== regime ? ((regime = r[3]), `<div class="surtitre" style="margin-top:14px">${esc(r[3])}</div>`) : "";
+      corps = `<section class="rois-liste">` + ROIS.map((r) => {
+        const titre = r[3] !== regime ? ((regime = r[3]), `<h2 class="frise-titre">${esc(r[3])}</h2>`) : "";
         return `${titre}<div class="roi"><b>${esc(r[0])}</b><span>${r[1] === r[2] ? r[1] : `${r[1]} – ${r[2] ?? "…"}`}</span></div>`;
-      }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens et carolingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
+      }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
     }
+    const vide = `<p class="muted" id="vide" hidden>Aucun résultat.</p>`;
+    const tabs = [["frise", "Événements"], ["pers", "Personnages"], ["lex", "Lexique"], ["cit", "Citations"], ["rois", "Souverains"]];
     return `
-      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates et ${ROIS.length} chefs d'État, pour s'y retrouver d'un coup d'œil.</p></header>
-      <div class="onglets"><button class="${onglet === "frise" ? "actif" : ""}" data-frise="frise">📜 Événements</button><button class="${onglet === "rois" ? "actif" : ""}" data-frise="rois">👑 Rois et présidents</button></div>
-      ${corps}`;
+      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${PERS.length} personnages, ${LEX.length} mots, ${CIT.length} citations et ${ROIS.length} chefs d'État.</p></header>
+      <div class="onglets">${tabs.map(([k, l]) => `<button class="${onglet === k ? "actif" : ""}" data-frise="${k}">${l}</button>`).join("")}</div>
+      ${corps}${vide}`;
   }
 
   function vueProfil() {
     const n = niveau(S.xp);
     const taux = S.stats.rep ? Math.round((S.stats.ok / S.stats.rep) * 100) : 0;
     return `
-      <header class="entete"><h1>Profil</h1><p>${RANGS[n - 1][1]} ${RANGS[n - 1][0]} · ${S.xp} XP</p></header>
-      <div class="compteurs">
-        <div class="compteur"><b>${S.stats.parties}</b><span>parties jouées</span></div>
-        <div class="compteur"><b>${S.stats.ok}</b><span>bonnes réponses</span></div>
-        <div class="compteur"><b>${taux} %</b><span>de réussite</span></div>
+      <header class="entete"><h1>Profil</h1><p>${RANGS[n - 1][0]}, rang ${n} · ${S.xp} XP</p></header>
+      <div class="releve">
+        <div><b>${S.stats.parties}</b><span>parties jouées</span></div>
+        <div><b>${S.stats.ok}</b><span>bonnes réponses</span></div>
+        <div><b>${taux}<small> %</small></b><span>de réussite</span></div>
       </div>
-      <h2 style="margin:18px 0 10px">Badges <small>${Object.keys(S.badges).length} / ${BADGES.length}</small></h2>
-      <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="ico">${b[1]}</span><b>${b[2]}</b>${b[3]}</div>`).join("")}</div>
+      <h2 class="groupe">Badges <small>${Object.keys(S.badges).length} sur ${BADGES.length}</small></h2>
+      <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="medaille">${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small></div>`).join("")}</div>
 
-      <h2 style="margin:22px 0 10px">Réglages</h2>
-      <section class="carte">
+      <h2 class="groupe">Réglages</h2>
+      <section class="reglages">
         <label class="option"><span><b>Sons et vibrations</b></span><input type="checkbox" id="o-son" ${S.opt.son ? "checked" : ""}></label>
-        <label class="option"><span><b>Mode libre</b><br><small>Ouvre tous les chapitres sans passer les épreuves.</small></span><input type="checkbox" id="o-libre" ${S.opt.libre ? "checked" : ""}></label>
+        <label class="option"><span><b>Mode libre</b><small>Ouvre tous les chapitres sans passer les épreuves.</small></span><input type="checkbox" id="o-libre" ${S.opt.libre ? "checked" : ""}></label>
         <label class="option"><span><b>Apparence</b></span>
           <select id="o-theme">${[["auto", "Automatique"], ["light", "Claire"], ["dark", "Sombre"]].map(([v, l]) => `<option value="${v}" ${S.opt.theme === v ? "selected" : ""}>${l}</option>`).join("")}</select>
         </label>
       </section>
-      <section class="carte">
-        <p class="muted" style="margin-bottom:12px"><small>Ta progression est enregistrée uniquement sur cet appareil. Exporte-la pour la transférer ou la mettre à l'abri.</small></p>
+      <section class="reglages">
+        <p class="muted"><small>Ta progression est enregistrée uniquement sur cet appareil. Exporte-la pour la transférer ou la mettre à l'abri.</small></p>
         <div class="rangee">
           <button class="btn second" id="exporter">Exporter</button>
           <button class="btn second" id="importer">Importer</button>
-          <button class="btn second" id="raz" style="color:var(--rouge)">Tout effacer</button>
+          <button class="btn second danger" id="raz">Tout effacer</button>
         </div>
         <input type="file" id="fichier" accept="application/json,.json" hidden>
       </section>
-      ${invite ? `<button class="btn large" id="installer">📲 Installer l'application</button>` : ""}
-      <p class="muted" style="text-align:center;margin-top:18px"><small>Chroniques de France · fonctionne hors ligne</small></p>`;
+      ${invite ? `<button class="btn large" id="installer">Installer l'application</button>` : ""}
+      <p class="muted colophon"><small>Chroniques de France · fonctionne hors ligne · polices Spectral et Instrument Sans (licence OFL)</small></p>`;
   }
 
   /* ============================================================
      Routeur et branchements
      ============================================================ */
-  let ongletFrise = "frise";
   function rendre() {
     if (document.body.classList.contains("en-jeu")) return;
     const [, route = "", a, b] = location.hash.split("/");
     let html, tab;
     if (route === "parcours") { html = vueParcours(); tab = "parcours"; }
     else if (route === "p" && PAR_ID[a]) { html = vuePeriode(a, b || "lecon"); tab = "parcours"; }
+    else if (route === "monde") { html = vueMonde(); tab = "monde"; }
     else if (route === "jeux") { html = vueJeux(); tab = "jeux"; }
     else if (route === "frise") { html = vueFrise(ongletFrise); tab = "frise"; }
     else if (route === "profil") { html = vueProfil(); tab = "profil"; }
@@ -880,6 +1107,10 @@
       survie,
       rois: successions,
       cartes: () => cartesMemoire(pids),
+      cit: () => serie("cit", "Qui a dit ?", "cit", pids),
+      lex: () => serie("lex", "Le mot juste", "lex", pids),
+      liens: () => avantApres(pid ? [pid] : location.hash.startsWith("#/monde") && ereMonde && ereMonde !== "tout" ? P.filter((p) => p.ere === ereMonde).map((p) => p.id) : pids),
+      erreurs: mesErreurs,
     })[jeu]();
   }
 
@@ -889,12 +1120,13 @@
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
     $$("[data-onglet]").forEach((b) => (b.onclick = () => { history.replaceState(null, "", `#/p/${pid}/${b.dataset.onglet}`); rendre(); }));
     $$("[data-frise]").forEach((b) => (b.onclick = () => { ongletFrise = b.dataset.frise; rendre(); }));
+    $$("[data-ere]").forEach((b) => (b.onclick = () => { ereMonde = b.dataset.ere; rendre(); }));
 
     const lu = $("#lu");
     if (lu) lu.onclick = () => {
       S.lus[pid] = 1; S.xp += 15; marquerJour();
       const b = nouveauxBadges(); sauver();
-      toast(b.length ? `+15 XP · Badge : ${b[0][2]} ${b[0][1]}` : "+15 XP · Place aux jeux !");
+      toast(b.length ? `+15 XP · Badge : ${b[0][2]}` : "+15 XP · Place aux jeux");
       location.hash = `#/p/${pid}/jouer`;
     };
 
@@ -902,7 +1134,8 @@
     if (filtre) filtre.oninput = () => {
       const q = filtre.value.trim().toLowerCase();
       let n = 0;
-      $$("[data-bloc]").forEach((bloc) => {
+      const blocs = $$("[data-bloc]");
+      (blocs.length ? blocs : [$("#liste")]).forEach((bloc) => {
         let vus = 0;
         $$("[data-txt]", bloc).forEach((l) => { const ok = !q || l.dataset.txt.includes(q); l.hidden = !ok; if (ok) vus++; });
         bloc.hidden = !vus; n += vus;
@@ -943,9 +1176,12 @@
     }
   }
 
+  /* Icônes de la barre de navigation. */
+  $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = ico(l.dataset.tab); });
+
   window.addEventListener("hashchange", () => { document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0); });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; rendre(); });
-  window.addEventListener("appinstalled", () => { invite = null; rendre(); toast("Application installée !"); });
+  window.addEventListener("appinstalled", () => { invite = null; rendre(); toast("Application installée."); });
 
   charger();
   appliquerTheme();

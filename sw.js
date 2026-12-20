@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v1";
+const VERSION = "chroniques-v2";
 const FICHIERS = [
   "./",
   "index.html",
@@ -12,6 +12,22 @@ const FICHIERS = [
   "js/data/02-rois.js",
   "js/data/03-revolutions.js",
   "js/data/04-contemporain.js",
+  "js/data/05-plus-origines.js",
+  "js/data/06-plus-rois.js",
+  "js/data/07-plus-revolutions.js",
+  "js/data/08-plus-contemporain.js",
+  "js/data/09-citations.js",
+  "js/data/10-lexique.js",
+  "js/data/11-monde.js",
+  "fonts/spectral-latin-400-normal.woff2",
+  "fonts/spectral-latin-400-italic.woff2",
+  "fonts/spectral-latin-600-normal.woff2",
+  "fonts/spectral-latin-600-italic.woff2",
+  "fonts/spectral-latin-700-normal.woff2",
+  "fonts/instrument-sans-latin-400-normal.woff2",
+  "fonts/instrument-sans-latin-500-normal.woff2",
+  "fonts/instrument-sans-latin-600-normal.woff2",
+  "fonts/instrument-sans-latin-700-normal.woff2",
   "icons/icon.svg",
   "icons/icon-192.png",
   "icons/icon-512.png",
