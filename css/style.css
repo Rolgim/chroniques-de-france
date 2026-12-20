@@ -514,6 +514,8 @@ input[type=range] { width: 100%; height: 40px; accent-color: var(--bleu); }
 .illu.portrait { float: right; width: 112px; margin: 2px 0 10px 14px; }
 .illu.portrait img { aspect-ratio: 3 / 4; border-radius: var(--r); object-position: center 20%; border: 1px solid var(--ligne); }
 .illu.portrait figcaption { font-size: .62rem; }
+.illu.vignette { margin: 10px 0 4px; max-width: 360px; }
+.illu.vignette img { aspect-ratio: 3 / 2; border-radius: var(--r); border: 1px solid var(--ligne); }
 .perso[open]::after { content: ""; display: block; clear: both; }
 
 @media (prefers-reduced-motion: reduce) {

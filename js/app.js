@@ -997,8 +997,8 @@
      ============================================================ */
   let invite = null;
 
-  const ligneDate = (y, t, d, f = "", txt = true) =>
-    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p></div></div>`;
+  const ligneDate = (y, t, d, f = "", txt = true, image = false) =>
+    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p>${image ? illu((WIKI.ev || {})[t], `Illustration : ${t}`, "vignette") : ""}</div></div>`;
   const evObj = (e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] || "" });
   const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], `Illustration représentant ${x[0]}`, "portrait")}<p>${esc(x[3])}</p></details>`;
   const citHtml = (c, txt = false) => `<figure${txt ? ` data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"` : ""}><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}${douteuse(c) ? ` <span class="fiab debat">attribution douteuse</span>` : ""}<small>${esc(c.ctx)}</small></figcaption></figure>`;
@@ -1157,7 +1157,7 @@
         (mots.length ? `<section class="mots"><h3>Mots-clés</h3><dl>${mots.map((l) => `<div><dt>${esc(l.mot)}</dt><dd>${esc(l.def)}</dd></div>`).join("")}</dl></section>` : "") +
         (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`);
     } else if (onglet === "dates") {
-      corps = `<section class="dates">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false)).join("")}</section>`;
+      corps = `<section class="dates">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false, true)).join("")}</section>`;
     } else if (onglet === "pers") {
       corps = `<div class="persos">${p.pers.map((x) => persoHtml(x)).join("")}</div>`;
     } else if (onglet === "carte") {

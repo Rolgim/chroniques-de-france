@@ -26,7 +26,8 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   leurs lieux sur la carte, un fil rouge et le jeu « Légende ou histoire ? ».
 - **Fils rouges** : huit parcours thématiques qui traversent les époques (femmes, sciences, Église et État,
   langue française, colonies et outre-mer, Paris, immigration, légendes).
-- **Images** : une illustration par chapitre et le portrait d'environ 110 personnages (œuvres d'art, gisants, sceaux,
+- **Images** : une illustration par chapitre, 130 tableaux et miniatures pour les grandes dates (batailles, traités, révolutions)
+  et le portrait d'environ 110 personnages (œuvres d'art, gisants, sceaux,
   monnaies), tirés de Wikimedia Commons avec leur auteur et leur licence. Seuls les personnages morts avant l'invention
   de la photographie sont illustrés. Les images sont chargées à l'ouverture d'une page, puis gardées pour le hors-ligne ;
   on peut les désactiver dans le profil.
