@@ -1,7 +1,7 @@
 {
-  "name": "Chroniques de France",
+  "name": "Chroniques — histoire de France et du monde",
   "short_name": "Chroniques",
-  "description": "Apprends l'histoire de France en jouant, de la Préhistoire à nos jours.",
+  "description": "Apprends l'histoire de France et du monde en jouant, de la Préhistoire à nos jours.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",
@@ -10,11 +10,34 @@
   "orientation": "portrait",
   "background_color": "#eef0ea",
   "theme_color": "#eef0ea",
-  "categories": ["education", "games"],
+  "categories": [
+    "education",
+    "games"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
