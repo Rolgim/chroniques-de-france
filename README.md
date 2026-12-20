@@ -17,7 +17,13 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 - **Jeux** : épreuve de chapitre, chronologie, devine l'année, survie, rois et présidents, qui suis-je ?, qui a dit ?,
   le mot juste, avant ou après (France et monde), cartes mémoire en répétition espacée, défi du jour, et « Mes erreurs »
   qui fait rejouer les questions ratées.
-- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 30 badges.
+- **Cartes** : un fond de carte de la France (Natural Earth, domaine public), environ 125 lieux historiques
+  par chapitre et le jeu « Où ça s'est passé ? », où l'on touche la carte à l'endroit d'une bataille ou d'une ville.
+- **Légende ou histoire ?** : les faits légendaires ou débattus portent un repère, les citations douteuses sont signalées,
+  chaque chapitre dit « d'où vient ce qu'on sait » et propose des documents d'époque (22 extraits avec question).
+- **Fils rouges** : sept parcours thématiques qui traversent les époques (femmes, sciences, Église et État,
+  langue française, colonies et outre-mer, Paris, immigration).
+- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 32 badges.
 ## Lancer en local
 
 Aucune installation ni compilation : ce sont des fichiers statiques.
@@ -81,7 +87,14 @@ Bases transversales :
 citations: [texte, auteur, année, contexte, idChapitre]          // js/data/09-citations.js
 lexique:   [terme, définition, idChapitre]                         // js/data/10-lexique.js
 monde:     [année, titre, région, description, lien avec la France, idChapitre, "a"?]  // js/data/11-monde.js
+lieux:     [nom, latitude, longitude, année, description, idChapitre, "l"?]       // js/data/13-lieux.js
+documents: [titre, année, source, extrait, question, bonne, [3 fausses], explication, idChapitre]  // js/data/14-documents.js
+themes:    [{ id, titre, intro, etapes: [[année, titre, texte, idChapitre, "a"?]] }] // js/data/15-fils-rouges.js
 ```
+
+Fiabilité : le 4e élément d'un événement accepte `"a"` (approximatif), `"l"` (légende) et `"d"` (débattu),
+combinables (`"al"`). `HDF.marquer(id, "ev" | "pers", titre, repère)` ajoute un repère à un élément existant.
+Le fond de carte (`js/data/12-fond-carte.js`) est généré à partir du paquet npm `world-atlas` : ne pas le modifier à la main.
 
 ## Structure
 

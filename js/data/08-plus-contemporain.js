@@ -117,7 +117,7 @@ HDF.enrichir("secondeguerre", {
     ["Quel réseau de résistance dirige Marie-Madeleine Fourcade ?", "Alliance", ["Combat", "Libération-Sud", "Défense de la France"], "Ses agents fournissent des renseignements précieux aux Britanniques."],
     ["Que se passe-t-il à Mers el-Kébir en juillet 1940 ?", "La Royal Navy bombarde la flotte française", ["Les Allemands débarquent en Algérie", "De Gaulle lance son appel", "La flotte française se saborde"], "Près de 1 300 marins français sont tués."],
     ["Où les Français libres de Koenig résistent-ils à Rommel en 1942 ?", "À Bir Hakeim", ["À El-Alamein", "À Tobrouk", "À Koufra"], "À Koufra, Leclerc avait prêté serment en 1941 de ne déposer les armes qu'à Strasbourg libérée."],
-    ["Que fait la flotte française à Toulon en novembre 1942 ?", "Elle se saborde", ["Elle rejoint les Alliés", "Elle bombarde Gênes", "Elle est livrée aux Allemands"], "Près de 90 navires sont coulés par leurs équipages."],
+    ["Que fait la flotte française à Toulon en novembre 1942 ?", "Elle se saborde", ["Elle rejoint les Alliés", "Elle bombarde Gênes", "Elle est livrée aux Allemands"], "Soixante-dix-sept navires sont coulés par leurs équipages, dont 3 cuirassés et 7 croiseurs."],
     ["Où Jean Moulin est-il arrêté en juin 1943 ?", "À Caluire, près de Lyon", ["À Paris", "À Marseille", "À Bordeaux"], "Il venait d'unifier la Résistance au sein du CNR."],
     ["Quel groupe de résistants étrangers est visé par l'« Affiche rouge » ?", "Le groupe Manouchian", ["Le réseau Alliance", "Les maquis du Vercors", "Le réseau du musée de l'Homme"], "La propagande voulait les faire passer pour des criminels étrangers."]
   ],

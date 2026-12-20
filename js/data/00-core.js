@@ -5,6 +5,11 @@
    qcm  : [question, bonne réponse, [3 mauvaises réponses], explication]
    vf   : [affirmation, vrai/faux, explication]
    savez: ["Anecdote « Le saviez-vous ? »"]
+   sources: ["D'où vient ce qu'on sait : sources principales du chapitre"]
+
+   Fiabilité : le 4e élément d'un événement peut contenir "a" (date approximative),
+   "l" (légende) ou "d" (débattu ou en partie légendaire), par exemple "al".
+   Un personnage peut avoir un 6e élément "l" ou "d".
 
    Les fichiers d'enrichissement appellent HDF.enrichir(id, {...}) : les nouveaux
    éléments sont AJOUTÉS EN FIN de liste, pour que les identifiants des cartes
@@ -19,11 +24,19 @@ window.HDF = {
   periodes: [],
   citations: [],
   lexique: [],
-  add(p) { p.savez = p.savez || []; this.periodes.push(p); },
+  add(p) { p.savez = p.savez || []; p.sources = p.sources || []; this.periodes.push(p); },
   enrichir(id, plus) {
     const p = this.periodes.find((x) => x.id === id);
     if (!p) throw new Error("Chapitre inconnu : " + id);
-    for (const k of ["lecons", "ev", "pers", "qcm", "vf", "savez"]) if (plus[k]) p[k].push(...plus[k]);
+    for (const k of ["lecons", "ev", "pers", "qcm", "vf", "savez", "sources"]) if (plus[k]) p[k].push(...plus[k]);
+  },
+  // Ajoute un repère de fiabilité à un événement ("ev") ou à un personnage ("pers") existant.
+  marquer(id, type, titre, repere) {
+    const p = this.periodes.find((x) => x.id === id);
+    const x = p && p[type].find((e) => (type === "ev" ? e[1] : e[0]) === titre);
+    if (!x) throw new Error(`Introuvable : ${id} / ${titre}`);
+    const i = type === "ev" ? 3 : 5;
+    x[i] = [...new Set(((x[i] || "") + repere).split(""))].join("");
   },
 
   // [nom, début, fin, régime ou dynastie]

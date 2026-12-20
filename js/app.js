@@ -16,12 +16,17 @@
   const EV = [];
   const PERS = [];
   P.forEach((p, pi) => {
-    p.ev.forEach((e, i) => EV.push({ id: `e:${p.id}:${i}`, pid: p.id, pi, y: e[0], t: e[1], d: e[2], approx: e[3] === "a" }));
-    p.pers.forEach((x, i) => PERS.push({ id: `p:${p.id}:${i}`, pid: p.id, pi, nom: x[0], dates: x[1], role: x[2], bio: x[3], ind: x[4] }));
+    p.ev.forEach((e, i) => EV.push({ id: `e:${p.id}:${i}`, pid: p.id, pi, y: e[0], t: e[1], d: e[2], f: e[3] || "", approx: (e[3] || "").includes("a") }));
+    p.pers.forEach((x, i) => PERS.push({ id: `p:${p.id}:${i}`, pid: p.id, pi, nom: x[0], dates: x[1], role: x[2], bio: x[3], ind: x[4], f: x[5] || "" }));
   });
   const CIT = HDF.citations.map((c, i) => ({ i, txt: c[0], aut: c[1], y: c[2], ctx: c[3], pid: c[4], pi: IDX[c[4]] }));
   const LEX = HDF.lexique.map((l, i) => ({ i, mot: l[0], def: l[1], pid: l[2], pi: IDX[l[2]] }));
-  const MONDE = (HDF.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], approx: m[6] === "a" }));
+  const MONDE = (HDF.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], f: m[6] || "", approx: (m[6] || "").includes("a") }));
+  const DOCS = (HDF.documents || []).map((d, i) => ({ i, titre: d[0], y: d[1], src: d[2], txt: d[3], q: d[4], bonne: d[5], fausses: d[6], expl: d[7], pid: d[8], pi: IDX[d[8]] }));
+  const LIEUX = (HDF.lieux || []).map((l, i) => ({ i, nom: l[0], lat: l[1], lon: l[2], y: l[3], d: l[4], pid: l[5], pi: IDX[l[5]], legende: l[6] === "l" }));
+  const THEMES = HDF.themes || [];
+  const THEME = Object.fromEntries(THEMES.map((t) => [t.id, t]));
+  const douteuse = (c) => /attribu|prêt|apocryphe|sans preuve|selon la tradition|jamais prouvé|démentie|sans source/i.test(c.ctx);
   const parAn = (a, b) => a.y - b.y;
 
   /* ============================================================
@@ -45,7 +50,8 @@
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Échappe le HTML et pose des espaces insécables avant : ; ? ! » et après « (typographie française).
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/ ([:;?!»])/g, "\u202f$1").replace(/« /g, "«\u202f");
   const riche = (s) => esc(s).replace(/\*(.+?)\*/g, "<strong>$1</strong>");
   const an = (y) => (y < 0 ? `${Math.abs(y).toLocaleString("fr-FR")} av. J.-C.` : String(y));
   const anCourt = (y) => (y <= -1000000 ? `−${(Math.abs(y) / 1e6).toLocaleString("fr-FR")} M` : y < 0 ? `−${Math.abs(y).toLocaleString("fr-FR")}` : String(y));
@@ -54,6 +60,7 @@
   const etoilesHtml = (n) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? "s" : ""} sur 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>`;
   const uniques = (a, cle) => { const vu = new Set(); return a.filter((x) => !vu.has(cle(x)) && vu.add(cle(x))); };
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const fiab = (f = "") => (f.includes("l") ? `<span class="fiab legende">légende</span>` : f.includes("d") ? `<span class="fiab debat">débattu</span>` : "");
 
   /* Petites icônes au trait, dessinées pour l'application. */
   const TRACES = {
@@ -75,6 +82,9 @@
     liens: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     erreurs: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
     defi: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
+    fil: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>',
     lecon: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
   };
   const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${TRACES[n]}</svg>`;
@@ -95,7 +105,7 @@
   const VIDE = () => ({
     xp: 0, serie: 0, dernierJour: null,
     etoiles: {}, lus: {}, cartes: {}, erreurs: {},
-    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0, cit: 0, lex: 0, monde: 0 },
+    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0, cit: 0, lex: 0, monde: 0, ou: 0, doc: 0 },
     badges: {},
     stats: { parties: 0, rep: 0, ok: 0, exact: 0, corrigees: 0 },
     defi: { jour: null, score: 0, n: 0 },
@@ -176,6 +186,8 @@
     ["lexico", "📚", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
     ["globe", "🧭", "Globe-trotteur", "9/10 à France et monde", () => S.rec.monde >= 9],
     ["repenti", "🩹", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
+    ["cartographe", "🗺️", "Cartographe", "400 points à Où ça s'est passé ?", () => S.rec.ou >= 400],
+    ["archiviste", "📜", "Archiviste", "8/10 aux Documents d'époque", () => S.rec.doc >= 8],
   ];
   function nouveauxBadges() {
     const gagnes = [];
@@ -273,6 +285,10 @@
     const ch = melange([l, ...tirage(autres, 3)]);
     return { tag: "Le mot juste", q: l.def, ch: ch.map((x) => x.mot), rep: ch.indexOf(l), expl: `${l.mot} : ${l.def}` };
   }
+  function qDoc(d) {
+    const ch = melange([d.bonne, ...d.fausses]);
+    return { tag: "Document", doc: d, q: d.q, ch, rep: ch.indexOf(d.bonne), expl: d.expl };
+  }
   function qMonde(m) {
     const p = PAR_ID[m.pid];
     const autres = MONDE.filter((x) => Math.abs(x.pi - m.pi) >= 3 && (x.y < p.debut || x.y > p.fin));
@@ -298,7 +314,7 @@
   }
 
   /* Réservoir de « tickets » : chacun a une clé stable pour suivre les erreurs. */
-  const TYPES = ["qcm", "vf", "date", "quoi", "qui", "cit", "lex", "monde"];
+  const TYPES = ["qcm", "vf", "date", "quoi", "qui", "cit", "lex", "monde", "doc"];
   function reservoir(pids, melanger = true) {
     const r = Object.fromEntries(TYPES.map((k) => [k, []]));
     const T = (k, cle, f) => r[k].push({ k: cle, f });
@@ -315,6 +331,7 @@
     CIT.filter((c) => pids.includes(c.pid)).forEach((c) => T("cit", `c:${c.i}`, () => qCit(c)));
     LEX.filter((l) => pids.includes(l.pid)).forEach((l) => T("lex", `l:${l.i}`, () => qLex(l)));
     MONDE.filter((m) => pids.includes(m.pid)).forEach((m) => T("monde", `m:${m.i}`, () => qMonde(m)));
+    DOCS.filter((d) => pids.includes(d.pid)).forEach((d) => T("doc", `k:${d.i}`, () => qDoc(d)));
     if (melanger) for (const k in r) r[k] = melange(r[k]);
     return r;
   }
@@ -333,7 +350,7 @@
     const qs = [];
     const prendre = (k) => { while (r[k].length) { const q = tirerTicket(r[k].pop()); if (q) return q; } return null; };
     for (const k in quotas) for (let i = 0; i < quotas[k] && qs.length < n; i++) { const q = prendre(k); if (q) qs.push(q); }
-    const ordre = ["qcm", "vf", "qui", "date", "lex", "quoi", "cit", "monde"];
+    const ordre = ["qcm", "vf", "qui", "date", "lex", "quoi", "cit", "monde", "doc"];
     for (let g = 0; qs.length < n && g < 300; g++) { const q = prendre(ordre[g % ordre.length]); if (q) qs.push(q); }
     return melange(qs);
   }
@@ -404,7 +421,8 @@
       const pct = total ? (i / total) * 100 : Math.min(100, ok * 4);
       cadre(info, pct, `
         <p class="jeu-titre">${esc(titre)} <span>${esc(q.tag)}</span></p>
-        <h2 class="question ${q.cls === "citation" ? "cite" : ""}">${esc(q.q)}</h2>
+        ${q.doc ? `<figure class="document"><figcaption><b>${esc(q.doc.titre)}</b>${esc(q.doc.src)}</figcaption><blockquote>${esc(q.doc.txt)}</blockquote></figure>` : ""}
+        <h2 class="question ${q.cls === "citation" ? "cite" : ""}${q.doc ? " petite" : ""}">${esc(q.q)}</h2>
         <div class="choix ${q.cls || ""}">
           ${q.ch.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c)}</span></button>`).join("")}
         </div>
@@ -465,7 +483,7 @@
   function defiDuJour() {
     const dejaFait = S.defi.jour === jour();
     alea = graine(jour() * 7919);
-    const questions = composer(P.map((p) => p.id), 10, { qcm: 3, date: 2, quoi: 1, qui: 1, vf: 1, cit: 1, monde: 1 });
+    const questions = composer(P.map((p) => p.id), 10, { qcm: 3, date: 1, quoi: 1, qui: 1, vf: 1, cit: 1, monde: 1, doc: 1 });
     alea = Math.random;
     quiz({
       titre: "Défi du jour",
@@ -487,7 +505,7 @@
   function survie() {
     const pids = idsOuverts();
     let r = reservoir(pids);
-    const ordre = ["qcm", "date", "qui", "vf", "lex", "quoi", "cit", "qcm", "monde"];
+    const ordre = ["qcm", "date", "qui", "vf", "lex", "quoi", "cit", "qcm", "monde", "doc"];
     quiz({
       titre: "Survie",
       vies: 3,
@@ -571,8 +589,8 @@
   /* ============================================================
      Chronologie
      ============================================================ */
-  function chronologie(pids) {
-    const pool = melange(uniques(melange(EV.filter((e) => pids.includes(e.pid))), (e) => e.y));
+  function chronologie(pids, elements = null, nom = "Chronologie") {
+    const pool = melange(uniques(melange(elements || EV.filter((e) => pids.includes(e.pid))), (e) => e.y));
     if (pool.length < 4) return toast("Pas assez d'événements pour jouer.");
     const aPlacer = Math.min(pool.length - 1, 12);
     const ligne = [pool.pop()];
@@ -592,7 +610,7 @@
         }
       }
       cadre(`${coeurs(vies)} <span>${score}</span>`, (n / aPlacer) * 100, `
-        <p class="jeu-titre">Chronologie <span>carte ${n + 1} sur ${aPlacer}</span></p>
+        <p class="jeu-titre">${esc(nom)} <span>carte ${n + 1} sur ${aPlacer}</span></p>
         <div class="a-placer"><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div>
         <div class="ligne-temps">${h}</div>`);
       $$(".fente").forEach((b) => (b.onclick = () => placer(+b.dataset.k)));
@@ -601,7 +619,7 @@
       const c = pool.pop();
       const ok = (k === 0 || ligne[k - 1].y <= c.y) && (k === ligne.length || c.y <= ligne[k].y);
       S.stats.rep++;
-      if (ok) { score++; S.stats.ok++; sonOk(); } else { vies--; sonKo(); toast(`C'était en ${an(c.y)}`); }
+      if (ok) { score++; S.stats.ok++; sonOk(); } else { vies--; sonKo(); toast(`C'était ${c.approx ? "vers " : "en "}${an(c.y)}`); }
       let pos = ligne.findIndex((e) => e.y > c.y);
       if (pos < 0) pos = ligne.length;
       ligne.splice(pos, 0, c);
@@ -615,8 +633,95 @@
       fin({
         titre: record ? "Nouveau record" : vies > 0 ? "Frise complète" : "Plus de vies",
         score: `${score} / ${n}`, detail: `${score > 1 ? "cartes bien placées" : "carte bien placée"} · record : ${S.rec.chrono}`,
-        xp: score * 8 + (vies === 3 && n === aPlacer ? 20 : 0), rejouer: () => chronologie(pids),
+        xp: score * 8 + (vies === 3 && n === aPlacer ? 20 : 0), rejouer: () => chronologie(pids, elements, nom),
       });
+    }
+    tour();
+  }
+
+  /* ============================================================
+     Cartes
+     ============================================================ */
+  const CARTE = HDF.carte;
+  const proj = (lat, lon) => [CARTE.ax * lon + CARTE.bx, CARTE.ay * lat + CARTE.by];
+  const inv = (x, y) => [(y - CARTE.by) / CARTE.ay, (x - CARTE.bx) / CARTE.ax];
+  function km(a, b) {
+    const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+  function carteSvg(lieux, id = "carte") {
+    return `<svg class="carte" id="${id}" viewBox="0 0 ${CARTE.W} ${CARTE.H}" role="img" aria-label="Carte de France${lieux.length ? ` avec ${pluriel(lieux.length, "lieu")}` : ""}">
+      <rect width="${CARTE.W}" height="${CARTE.H}" class="mer"/>
+      <path class="voisins" d="${CARTE.voisins}"/><path class="france" d="${CARTE.france}"/>
+      <g class="points">${lieux.map((l) => { const [x, y] = proj(l.lat, l.lon); return `<g class="lieu${l.legende ? " leg" : ""}" data-lieu="${l.i}" tabindex="0" role="button" aria-label="${esc(l.nom)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="cible"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" class="pastille"/></g>`; }).join("")}</g>
+    </svg>`;
+  }
+  function blocCarte(lieux) {
+    const tries = lieux.slice().sort(parAn);
+    return `<div class="carte-cadre">${carteSvg(tries)}</div>
+      <div class="lieu-info" id="lieu-info" aria-live="polite"><p class="muted">Touche un point de la carte ou un lieu de la liste.</p></div>
+      <ol class="lieux">${tries.map((l) => `<li><button data-lieu="${l.i}"><span class="an">${l.legende ? "<i>légende</i>" : anCourt(l.y)}</span><span>${esc(l.nom)}</span></button></li>`).join("")}</ol>`;
+  }
+  function brancherCarte() {
+    const info = $("#lieu-info");
+    if (!info) return;
+    const choisir = (i) => {
+      const l = LIEUX[i];
+      $$("[data-lieu]").forEach((n) => n.classList.toggle("actif", +n.dataset.lieu === i));
+      info.innerHTML = `<b>${esc(l.nom)}</b> <span class="an">${l.legende ? "" : an(l.y)}</span>${l.legende ? fiab("l") : ""}<p>${esc(l.d)}</p><small>${esc(PAR_ID[l.pid].titre)}</small>`;
+    };
+    $$("[data-lieu]").forEach((n) => {
+      n.onclick = () => choisir(+n.dataset.lieu);
+      n.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisir(+n.dataset.lieu); } };
+    });
+  }
+
+  function ouCa(pids) {
+    const pool = tirage(LIEUX.filter((l) => pids.includes(l.pid) && !l.legende), 5);
+    if (pool.length < 3) return toast("Ouvre quelques chapitres de plus pour jouer à ce jeu.");
+    let i = 0, total = 0;
+    function tour() {
+      if (i >= pool.length) return terminer();
+      const l = pool[i];
+      cadre(`${total} pts`, (i / pool.length) * 100, `
+        <p class="jeu-titre">Où ça s'est passé ? <span>${i + 1} sur ${pool.length}</span></p>
+        <h2 class="question">${esc(l.nom)} <small>${an(l.y)}</small></h2>
+        <p class="muted">Touche la carte à l'endroit où se trouve ce lieu.</p>
+        <div class="carte-cadre jeu-carte">${carteSvg([], "carte-jeu")}</div>
+        <div id="verdict"></div>`);
+      const svg = $("#carte-jeu");
+      svg.onclick = (e) => {
+        if (svg.dataset.fait) return;
+        svg.dataset.fait = 1;
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const [x0, y0] = proj(l.lat, l.lon);
+        const d = Math.round(km(inv(q.x, q.y), [l.lat, l.lon]));
+        const pts = Math.max(0, Math.round(100 * (1 - d / 300)));
+        total += pts;
+        S.stats.rep++;
+        if (pts >= 60) { S.stats.ok++; sonOk(); } else sonKo();
+        const ns = "http://www.w3.org/2000/svg";
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "reponse");
+        g.innerHTML = `<line x1="${q.x}" y1="${q.y}" x2="${x0}" y2="${y0}"/><circle class="toi" cx="${q.x}" cy="${q.y}" r="6"/><circle class="vrai" cx="${x0}" cy="${y0}" r="7"/>`;
+        svg.appendChild(g);
+        i++;
+        $("#verdict").innerHTML = `
+          <div class="verdict ${pts >= 60 ? "ok" : "ko"}">
+            <b>${d < 15 ? "Dans le mille." : `À ${d.toLocaleString("fr-FR")} km.`} +${pts} points</b>
+            <p>${esc(l.d)}</p>
+            <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Lieu suivant"}</button>
+          </div>`;
+        $("#continuer").onclick = tour;
+        $("#continuer").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+    }
+    function terminer() {
+      const record = pool.length === 5 && total > S.rec.ou;
+      if (record) S.rec.ou = total;
+      fin({ titre: record ? "Nouveau record" : "Où ça s'est passé ?", score: `${total} pts`, detail: `sur ${pool.length * 100} · record : ${S.rec.ou}`, xp: Math.round(total / 7), rejouer: () => ouCa(pids) });
     }
     tour();
   }
@@ -813,8 +918,13 @@
      ============================================================ */
   let invite = null;
 
-  const ligneDate = (y, t, d, approx, txt = true) =>
-    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${approx ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`;
+  const ligneDate = (y, t, d, f = "", txt = true) =>
+    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p></div></div>`;
+  const evObj = (e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] || "" });
+  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`;
+  const citHtml = (c, txt = false) => `<figure${txt ? ` data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"` : ""}><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}${douteuse(c) ? ` <span class="fiab debat">attribution douteuse</span>` : ""}<small>${esc(c.ctx)}</small></figcaption></figure>`;
+  const docHtml = (d) => `<figure class="document"><figcaption><b>${esc(d.titre)}</b>${esc(d.src)}</figcaption><blockquote>${esc(d.txt)}</blockquote>
+      <details><summary>${esc(d.q)}</summary><p><b>${esc(d.bonne)}.</b> ${esc(d.expl)}</p></details></figure>`;
 
   /* Frise parallèle : la France à gauche, le monde à droite, le temps au milieu. */
   function frisePar(pids) {
@@ -829,8 +939,8 @@
         const memeAn = precedent === x.y;
         precedent = x.y;
         const corps = x.cote === "fr"
-          ? `<details><summary>${esc(x.t)}</summary><p>${esc(x.d)}</p></details>`
-          : `<details><summary>${esc(x.t)}<small>${esc(x.reg)}</small></summary><p>${esc(x.d)}</p><p class="lien">${ico("liens")}<span>${esc(x.lien)}</span></p></details>`;
+          ? `<details><summary>${esc(x.t)}${fiab(x.f)}</summary><p>${esc(x.d)}</p></details>`
+          : `<details><summary>${esc(x.t)}${fiab(x.f)}<small>${esc(x.reg)}</small></summary><p>${esc(x.d)}</p><p class="lien">${ico("liens")}<span>${esc(x.lien)}</span></p></details>`;
         return `<div class="par-ligne ${x.cote}" role="listitem" data-txt="${esc((an(x.y) + " " + x.t + " " + x.d + " " + (x.lien || "")).toLowerCase())}">
           <div class="par-g">${x.cote === "fr" ? corps : ""}</div>
           <div class="par-an${memeAn ? " meme" : ""}"><span>${x.approx && x.y > 0 ? "~" : ""}${anCourt(x.y)}</span></div>
@@ -858,6 +968,7 @@
     const tous = P.flatMap((p) => p.savez.map((s) => [s, p]));
     const [savez, savezP] = tous[jour() % tous.length];
     const mondeJour = MONDE[(jour() * 31) % MONDE.length];
+    const docJour = DOCS[(jour() * 7) % DOCS.length];
     const nbErr = Object.keys(S.erreurs).length;
     const position = prochain ? IDX[prochain.id] : P.length - 1;
     return `
@@ -910,12 +1021,18 @@
         <a href="#/monde">Ouvrir la frise France et monde</a>
       </article>
 
+      <article class="anecdote doc-jour">
+        <h2>Document du jour</h2>
+        ${docHtml(docJour)}
+        <a href="#/p/${docJour.pid}">${esc(PAR_ID[docJour.pid].titre)}</a>
+      </article>
+
       ${nbErr ? `<button class="mode" data-jeu="erreurs">${ico("erreurs")}<span><b>Revoir mes erreurs</b><small>${pluriel(nbErr, "question ratée")} à corriger</small></span></button>` : ""}
       ${invite ? `<button class="btn second large" id="installer">Installer l'application</button>` : ""}`;
   }
 
   function vueParcours() {
-    let h = `<header class="entete"><h1>Le parcours</h1><p>Vingt et un chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header><ol class="fil">`;
+    let h = `<header class="entete"><h1>Le parcours</h1><p>Vingt et un chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header>${basculeParcours("epoque")}<ol class="fil">`;
     let ere = "";
     P.forEach((p, i) => {
       if (p.ere !== ere) { ere = p.ere; h += `<li class="fil-ere"><h2>${esc(ere)}</h2></li>`; }
@@ -927,11 +1044,26 @@
     return h + "</ol>";
   }
 
+  const basculeParcours = (actif) => `<div class="bascule" role="tablist"><a role="tab" aria-selected="${actif === "epoque"}" class="${actif === "epoque" ? "actif" : ""}" href="#/parcours">Par époque</a><a role="tab" aria-selected="${actif === "theme"}" class="${actif === "theme" ? "actif" : ""}" href="#/fils">Par thème</a></div>`;
+
+  function vueFils() {
+    return `<header class="entete"><h1>Le parcours</h1><p>Des fils rouges qui traversent les époques, pour suivre une question de bout en bout.</p></header>${basculeParcours("theme")}
+      <div class="themes">${THEMES.map((t) => `<a class="theme" href="#/fil/${t.id}"><b>${esc(t.titre)}</b><span>${esc(t.intro)}</span><small>${pluriel(t.etapes.length, "étape")}, de ${an(t.etapes[0][0])} à ${an(t.etapes[t.etapes.length - 1][0])}</small></a>`).join("")}</div>`;
+  }
+  function vueFil(id) {
+    const t = THEME[id];
+    if (!t) { location.hash = "#/fils"; return ""; }
+    return `<a class="retour" href="#/fils">‹ Fils rouges</a>
+      <header class="entete"><h1>${esc(t.titre)}</h1><p>${esc(t.intro)}</p></header>
+      ${modeBtn("filchrono", "chrono", "Remets ce fil dans l'ordre", "Une chronologie avec les étapes de ce thème.")}
+      <ol class="fil fil-theme">${t.etapes.map((e) => `<li><a class="fil-ch" href="#/p/${e[3]}"><span class="fil-an">${e[4] === "a" ? "~" : ""}${anCourt(e[0])}</span><span class="fil-point"></span><span class="fil-txt"><b>${esc(e[1])}</b><small>${esc(e[2])}</small><em>${esc(PAR_ID[e[3]].titre)}</em></span></a></li>`).join("")}</ol>`;
+  }
+
   function vuePeriode(id, onglet = "lecon") {
     const p = PAR_ID[id];
     const idx = P.indexOf(p);
     if (!p || !ouvert(idx)) { location.hash = "#/parcours"; return ""; }
-    const onglets = [["lecon", "Leçon"], ["dates", "Dates"], ["pers", "Personnages"], ["monde", "Monde"], ["jouer", "Jouer"]];
+    const onglets = [["lecon", "Leçon"], ["dates", "Dates"], ["pers", "Personnages"], ["carte", "Carte"], ["monde", "Monde"], ["jouer", "Jouer"]];
     let corps = "";
     if (onglet === "lecon") {
       const mots = LEX.filter((l) => l.pid === id);
@@ -939,13 +1071,18 @@
       corps = `<p class="chapo">${esc(p.intro)}</p>` +
         p.lecons.map(([t, x], k) => `<article class="lecon"><h3><span>${k + 1}</span>${esc(t)}</h3><p>${riche(x)}</p></article>`).join("") +
         (p.savez.length ? `<aside class="encadre"><h3>Le saviez-vous ?</h3><ul>${p.savez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>` : "") +
-        (cits.length ? `<section class="citations"><h3>Ils l'ont dit</h3>${cits.map((c) => `<figure><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}</figcaption></figure>`).join("")}</section>` : "") +
+        (cits.length ? `<section class="citations"><h3>Ils l'ont dit</h3>${cits.map((c) => citHtml(c)).join("")}</section>` : "") +
+        (DOCS.some((d) => d.pid === id) ? `<section class="documents"><h3>Documents d'époque</h3>${DOCS.filter((d) => d.pid === id).map(docHtml).join("")}</section>` : "") +
+        (p.sources.length ? `<aside class="encadre sources"><h3>D'où vient ce qu'on sait ?</h3><ul>${p.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : "") +
         (mots.length ? `<section class="mots"><h3>Mots-clés</h3><dl>${mots.map((l) => `<div><dt>${esc(l.mot)}</dt><dd>${esc(l.def)}</dd></div>`).join("")}</dl></section>` : "") +
         (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`);
     } else if (onglet === "dates") {
-      corps = `<section class="dates">${p.ev.map((e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] })).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false)).join("")}</section>`;
+      corps = `<section class="dates">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false)).join("")}</section>`;
     } else if (onglet === "pers") {
-      corps = `<div class="persos">${p.pers.map((x) => `<details class="perso"><summary><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`).join("")}</div>`;
+      corps = `<div class="persos">${p.pers.map((x) => persoHtml(x)).join("")}</div>`;
+    } else if (onglet === "carte") {
+      const lieux = LIEUX.filter((l) => l.pid === id);
+      corps = `${blocCarte(lieux)}${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}`;
     } else if (onglet === "monde") {
       corps = `<p class="chapo">Ce qui se passe ailleurs pendant ce chapitre. Touche un événement pour voir son lien avec la France.</p>${frisePar([id])}
         ${modeBtn("liens", "liens", "Avant ou après ?", "Situe les événements du monde par rapport à ceux de la France.")}`;
@@ -957,6 +1094,7 @@
         ${modeBtn("chrono", "chrono", "Chronologie", "Replace les événements du chapitre dans l'ordre.")}
         ${modeBtn("qui", "qui", "Qui suis-je ?", "Reconnais les personnages avec le moins d'indices possible.")}
         ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie le chapitre à l'histoire mondiale.")}
+        ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}
         ${modeBtn("cartes", "cartes", "Cartes mémoire", "Dates, personnages et mots en répétition espacée.")}
         ${e && suiv && ouvert(idx + 1) ? `<a class="btn second large" href="#/p/${suiv.id}">Chapitre suivant : ${esc(suiv.titre)}</a>` : ""}`;
     }
@@ -1002,12 +1140,15 @@
       ${modeBtn("cit", "cit", "Qui a dit ?", "Retrouve l'auteur de mots restés célèbres.", S.rec.cit ? `record ${S.rec.cit}/10` : "")}
       ${modeBtn("lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", S.rec.lex ? `record ${S.rec.lex}/10` : "")}
       ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie la France au reste du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
+      ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Touche la carte à l'endroit d'une bataille, d'une ville, d'un monument.", S.rec.ou ? `record ${S.rec.ou}` : "")}
+      ${modeBtn("doc", "doc", "Documents d'époque", "Lis un texte ancien et réponds à une question.", S.rec.doc ? `record ${S.rec.doc}/10` : "")}
       <h2 class="groupe">Révision</h2>
       ${modeBtn("cartes", "cartes", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`)}
       ${modeBtn("erreurs", "erreurs", "Mes erreurs", nbErr ? "Rejoue les questions que tu as ratées." : "Tes questions ratées apparaîtront ici.", nbErr ? `${nbErr} à revoir` : "")}`;
   }
 
   let ongletFrise = "frise";
+  let ereCarte = ERES[0];
   function vueFrise(onglet = "frise") {
     let corps;
     const recherche = (ph) => `<input class="recherche" id="filtre" type="search" placeholder="${ph}" aria-label="${ph}">`;
@@ -1015,19 +1156,24 @@
       corps = recherche("Chercher une date, un mot…") + `<div id="liste">${P.map((p) => `
           <section data-bloc>
             <h2 class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small></h2>
-            ${p.ev.map((e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] })).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a)).join("")}
+            ${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a)).join("")}
           </section>`).join("")}</div>`;
     } else if (onglet === "pers") {
       corps = recherche("Chercher un personnage…") + `<div id="liste">${P.map((p) => `
           <section data-bloc>
             <h2 class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small></h2>
-            ${p.pers.map((x) => `<details class="perso" data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"><summary><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></summary><p>${esc(x[3])}</p></details>`).join("")}
+            ${p.pers.map((x) => persoHtml(x, true)).join("")}
           </section>`).join("")}</div>`;
     } else if (onglet === "lex") {
       const tries = LEX.slice().sort((a, b) => a.mot.localeCompare(b.mot, "fr"));
       corps = recherche("Chercher un mot…") + `<section data-bloc id="liste"><dl class="lexique">${tries.map((l) => `<div data-txt="${esc((l.mot + " " + l.def).toLowerCase())}"><dt>${esc(l.mot)}</dt><dd>${esc(l.def)} <small>${esc(PAR_ID[l.pid].titre)}</small></dd></div>`).join("")}</dl></section>`;
     } else if (onglet === "cit") {
-      corps = recherche("Chercher une citation ou un auteur…") + `<section data-bloc id="liste" class="citations">${CIT.slice().sort(parAn).map((c) => `<figure data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}<small>${esc(c.ctx)}</small></figcaption></figure>`).join("")}</section>`;
+      corps = recherche("Chercher une citation ou un auteur…") + `<section data-bloc id="liste" class="citations">${CIT.slice().sort(parAn).map((c) => citHtml(c, true)).join("")}</section>`;
+    } else if (onglet === "lieux") {
+      const ere = ereCarte;
+      corps = `<div class="puces">${ERES.map((e) => `<button class="${e === ere ? "actif" : ""}" data-ere-carte="${esc(e)}">${esc(e)}</button>`).join("")}</div>${blocCarte(LIEUX.filter((l) => PAR_ID[l.pid].ere === ere))}`;
+    } else if (onglet === "docs") {
+      corps = `<section class="documents">${DOCS.slice().sort(parAn).map(docHtml).join("")}</section>`;
     } else {
       let regime = "";
       corps = `<section class="rois-liste">` + ROIS.map((r) => {
@@ -1036,9 +1182,9 @@
       }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
     }
     const vide = `<p class="muted" id="vide" hidden>Aucun résultat.</p>`;
-    const tabs = [["frise", "Événements"], ["pers", "Personnages"], ["lex", "Lexique"], ["cit", "Citations"], ["rois", "Souverains"]];
+    const tabs = [["frise", "Événements"], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ["rois", "Souverains"]];
     return `
-      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${PERS.length} personnages, ${LEX.length} mots, ${CIT.length} citations et ${ROIS.length} chefs d'État.</p></header>
+      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${LIEUX.length} lieux, ${PERS.length} personnages, ${DOCS.length} documents, ${LEX.length} mots, ${CIT.length} citations et ${ROIS.length} chefs d'État.</p></header>
       <div class="onglets">${tabs.map(([k, l]) => `<button class="${onglet === k ? "actif" : ""}" data-frise="${k}">${l}</button>`).join("")}</div>
       ${corps}${vide}`;
   }
@@ -1085,6 +1231,8 @@
     const [, route = "", a, b] = location.hash.split("/");
     let html, tab;
     if (route === "parcours") { html = vueParcours(); tab = "parcours"; }
+    else if (route === "fils") { html = vueFils(); tab = "parcours"; }
+    else if (route === "fil") { html = vueFil(a); tab = "parcours"; }
     else if (route === "p" && PAR_ID[a]) { html = vuePeriode(a, b || "lecon"); tab = "parcours"; }
     else if (route === "monde") { html = vueMonde(); tab = "monde"; }
     else if (route === "jeux") { html = vueJeux(); tab = "jeux"; }
@@ -1096,6 +1244,7 @@
     brancher(route, a);
   }
 
+  let a_fil = null;
   function lancer(jeu, pid) {
     const pids = pid ? [pid] : idsOuverts();
     ({
@@ -1111,11 +1260,17 @@
       lex: () => serie("lex", "Le mot juste", "lex", pids),
       liens: () => avantApres(pid ? [pid] : location.hash.startsWith("#/monde") && ereMonde && ereMonde !== "tout" ? P.filter((p) => p.ere === ereMonde).map((p) => p.id) : pids),
       erreurs: mesErreurs,
+      ou: () => ouCa(pids),
+      doc: () => serie("doc", "Documents d'époque", "doc", pids),
+      filchrono: () => { const t = THEME[a_fil]; chronologie(null, t.etapes.map((e) => ({ y: e[0], t: e[1], d: e[2], approx: e[4] === "a" })), t.titre); },
     })[jeu]();
   }
 
   function brancher(route, a) {
     const pid = route === "p" ? a : null;
+    a_fil = route === "fil" ? a : null;
+    brancherCarte();
+    $$("[data-ere-carte]").forEach((b) => (b.onclick = () => { ereCarte = b.dataset.ereCarte; rendre(); }));
     $$("[data-jeu]").forEach((b) => (b.onclick = () => lancer(b.dataset.jeu, pid)));
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
     $$("[data-onglet]").forEach((b) => (b.onclick = () => { history.replaceState(null, "", `#/p/${pid}/${b.dataset.onglet}`); rendre(); }));
