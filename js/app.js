@@ -1490,6 +1490,17 @@
   rendre();
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Dès qu'une nouvelle version est installée, on recharge une fois pour l'afficher tout de suite.
+    const avaitVersion = !!navigator.serviceWorker.controller;
+    let recharge = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!avaitVersion || recharge || document.body.classList.contains("en-jeu")) return;
+      recharge = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      // Vérifie les mises à jour à chaque retour dans l'appli (elle reste souvent ouverte en arrière-plan).
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
   }
 })();
