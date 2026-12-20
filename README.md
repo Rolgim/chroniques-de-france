@@ -1,6 +1,7 @@
 # Chroniques de France
 
 Une application web pour apprendre l'histoire de France en jouant, de la Préhistoire à nos jours.
+Un bouton en haut de l'accueil (ou dans le profil) bascule vers **l'histoire du monde**, avec sa propre progression.
 Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctionne hors ligne.
 
 ## Contenu
@@ -31,6 +32,14 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   monnaies), tirés de Wikimedia Commons avec leur auteur et leur licence. Seuls les personnages morts avant l'invention
   de la photographie sont illustrés. Les images sont chargées à l'ouverture d'une page, puis gardées pour le hors-ligne ;
   on peut les désactiver dans le profil.
+- **Histoire du monde** : un second parcours complet de 19 chapitres, des origines de l'humanité à nos jours
+  (Mésopotamie et Égypte, Grecs et Perses, grands empires, islam, Byzance, Chine des Tang aux Mongols, empires africains
+  et précolombiens, grandes découvertes, Ottomans et Moghols, Lumières, révolutions atlantiques, industrie, impérialisme,
+  guerres mondiales, guerre froide, monde actuel). Environ 320 dates, 120 personnages, 150 QCM, 95 vrai ou faux,
+  110 lieux sur une carte du monde, 66 mots de lexique, 30 citations, 12 documents, 6 fils rouges et 18 récits
+  « légende ou histoire ? ». La frise croisée y montre le monde à gauche et la France à droite. Tous les jeux fonctionnent
+  dans les deux histoires.
+- **Images agrandissables** : chaque image s'ouvre en grand au toucher, avec sa légende (titre de l'œuvre) et son crédit.
 - **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.
 ## Lancer en local
 
@@ -107,6 +116,13 @@ l'appli affiche l'image principale de l'article, avec le crédit fourni par Wiki
 
 Le fond de carte (`js/data/12-fond-carte.js`) est généré à partir du paquet npm `world-atlas` : ne pas le modifier à la main.
 
+### Ajouter une histoire (un autre pays…)
+
+Chaque histoire est une *collection* créée par `creerCollection({...})` (voir `js/data/00-core.js` pour la France et
+`js/data/monde/00-collection.js` pour le monde) : nom, clé de sauvegarde, ères et badges, seuil de distance des cartes.
+Ses fichiers remplissent ensuite `periodes` (avec `add`), `lieux`, `lexique`, `citations`, `documents`, `themes`, `recits`,
+`wiki` et `carte`. Il suffit d'ajouter les fichiers dans `index.html` et `sw.js` : le sélecteur apparaît tout seul.
+
 ## Structure
 
 ```
@@ -114,7 +130,8 @@ index.html              page unique
 css/style.css           styles, thèmes clair et sombre
 fonts/                  polices Spectral et Instrument Sans (licence OFL), embarquées pour le hors-ligne
 js/app.js               navigation, jeux, progression
-js/data/*.js            contenu historique
+js/data/*.js            histoire de France
+js/data/monde/*.js      histoire du monde
 sw.js                   cache hors ligne
 manifest.webmanifest    déclaration de l'application installable
 icons/                  icônes

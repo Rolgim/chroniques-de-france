@@ -4,10 +4,15 @@
   /* ============================================================
      Données dérivées
      ============================================================ */
-  const P = HDF.periodes;
+  /* Collection active : France, Monde… (voir js/data/00-core.js). */
+  const CHOIX_CLE = "chroniques-collection";
+  let choixCollection = "france";
+  try { choixCollection = localStorage.getItem(CHOIX_CLE) || "france"; } catch (e) { /* stockage indisponible */ }
+  const COLL = COLLECTIONS[choixCollection] || COLLECTIONS.france;
+  const P = COLL.periodes;
   const PAR_ID = Object.fromEntries(P.map((p) => [p.id, p]));
   const IDX = Object.fromEntries(P.map((p, i) => [p.id, i]));
-  const ROIS = HDF.souverains;
+  const ROIS = COLL.souverains;
   const AN_COURANT = new Date().getFullYear();
   const ERES = [...new Set(P.map((p) => p.ere))];
 
@@ -19,12 +24,18 @@
     p.ev.forEach((e, i) => EV.push({ id: `e:${p.id}:${i}`, pid: p.id, pi, y: e[0], t: e[1], d: e[2], f: e[3] || "", approx: (e[3] || "").includes("a") }));
     p.pers.forEach((x, i) => PERS.push({ id: `p:${p.id}:${i}`, pid: p.id, pi, nom: x[0], dates: x[1], role: x[2], bio: x[3], ind: x[4], f: x[5] || "" }));
   });
-  const CIT = HDF.citations.map((c, i) => ({ i, txt: c[0], aut: c[1], y: c[2], ctx: c[3], pid: c[4], pi: IDX[c[4]] }));
-  const LEX = HDF.lexique.map((l, i) => ({ i, mot: l[0], def: l[1], pid: l[2], pi: IDX[l[2]] }));
-  const MONDE = (HDF.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], f: m[6] || "", approx: (m[6] || "").includes("a") }));
-  const DOCS = (HDF.documents || []).map((d, i) => ({ i, titre: d[0], y: d[1], src: d[2], txt: d[3], q: d[4], bonne: d[5], fausses: d[6], expl: d[7], pid: d[8], pi: IDX[d[8]] }));
-  const LIEUX = (HDF.lieux || []).map((l, i) => ({ i, nom: l[0], lat: l[1], lon: l[2], y: l[3], d: l[4], pid: l[5], pi: IDX[l[5]], legende: l[6] === "l" }));
-  const THEMES = HDF.themes || [];
+  const CIT = COLL.citations.map((c, i) => ({ i, txt: c[0], aut: c[1], y: c[2], ctx: c[3], pid: c[4], pi: IDX[c[4]] }));
+  const LEX = COLL.lexique.map((l, i) => ({ i, mot: l[0], def: l[1], pid: l[2], pi: IDX[l[2]] }));
+  // Frise croisée : la France affiche ses liens avec le monde ; une autre collection affiche en regard les dates de France.
+  const MONDE = COLL.id === "france"
+    ? (COLL.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], f: m[6] || "", approx: (m[6] || "").includes("a") }))
+    : COLLECTIONS.france.periodes.flatMap((p) => p.ev).filter((e) => !(e[3] || "").includes("l")).map((e) => {
+        const ch = P.find((p) => p.debut <= e[0] && e[0] <= p.fin);
+        return ch && { y: e[0], t: e[1], reg: "France", d: e[2], lien: "", pid: ch.id, pi: IDX[ch.id], f: e[3] || "", approx: (e[3] || "").includes("a") };
+      }).filter(Boolean).map((m, i) => ({ ...m, i }));
+  const DOCS = (COLL.documents || []).map((d, i) => ({ i, titre: d[0], y: d[1], src: d[2], txt: d[3], q: d[4], bonne: d[5], fausses: d[6], expl: d[7], pid: d[8], pi: IDX[d[8]] }));
+  const LIEUX = (COLL.lieux || []).map((l, i) => ({ i, nom: l[0], lat: l[1], lon: l[2], y: l[3], d: l[4], pid: l[5], pi: IDX[l[5]], legende: l[6] === "l" }));
+  const THEMES = COLL.themes || [];
   const THEME = Object.fromEntries(THEMES.map((t) => [t.id, t]));
   const douteuse = (c) => /attribu|prêt|apocryphe|sans preuve|selon la tradition|jamais prouvé|démentie|sans source/i.test(c.ctx);
   const parAn = (a, b) => a.y - b.y;
@@ -101,7 +112,7 @@
   /* ============================================================
      Sauvegarde
      ============================================================ */
-  const CLE = "chroniques-de-france-v1";
+  const CLE = COLL.cle || `chroniques-${COLL.id}-v1`;
   const VIDE = () => ({
     xp: 0, serie: 0, dernierJour: null,
     etoiles: {}, lus: {}, cartes: {}, erreurs: {},
@@ -135,8 +146,8 @@
      L'image principale d'un article de Wikipédia, avec son auteur et sa licence,
      est demandée à l'affichage puis gardée en mémoire sur l'appareil.
      ============================================================ */
-  const WIKI = HDF.wiki || { pers: {}, chap: {} };
-  const IMG_CLE = "chroniques-de-france-images-v1";
+  const WIKI = COLL.wiki || { pers: {}, chap: {}, ev: {} };
+  const IMG_CLE = "chroniques-de-france-images-v2";
   let IMG = {};
   try { IMG = JSON.parse(localStorage.getItem(IMG_CLE) || "{}"); } catch (e) { IMG = {}; }
   const texteSeul = (h) => {
@@ -161,13 +172,20 @@
       }
       const fichiers = Object.values(res).filter(Boolean).map((x) => "File:" + x.f);
       if (fichiers.length) {
-        const c = await api("https://commons.wikimedia.org/w/api.php", { prop: "imageinfo", iiprop: "extmetadata", iiextmetadatafilter: "Artist|LicenseShortName", titles: fichiers.join("|") });
+        const c = await api("https://commons.wikimedia.org/w/api.php", { prop: "imageinfo", iiprop: "extmetadata", iiextmetadatafilter: "Artist|LicenseShortName|ObjectName|ImageDescription", titles: fichiers.join("|") });
         const norm = {};
         for (const n of c.query.normalized || []) norm[n.to] = n.from;
         const meta = {};
         for (const pg of c.query.pages || []) {
           const m = (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata) || {};
-          meta[norm[pg.title] || pg.title] = { a: texteSeul(m.Artist && m.Artist.value).slice(0, 80), l: (m.LicenseShortName && m.LicenseShortName.value) || "" };
+          const titreOeuvre = texteSeul(m.ObjectName && m.ObjectName.value);
+          const desc = texteSeul(m.ImageDescription && m.ImageDescription.value);
+          meta[norm[pg.title] || pg.title] = {
+            a: texteSeul(m.Artist && m.Artist.value).slice(0, 80),
+            l: (m.LicenseShortName && m.LicenseShortName.value) || "",
+            // Légende : titre de l'œuvre, sinon début de la description de Commons.
+            t: (titreOeuvre && !/\.(jpe?g|png|svg|tiff?)$/i.test(titreOeuvre) ? titreOeuvre : desc).slice(0, 180),
+          };
         }
         for (const t in res) if (res[t]) Object.assign(res[t], meta["File:" + res[t].f] || {});
       }
@@ -176,15 +194,38 @@
     try { localStorage.setItem(IMG_CLE, JSON.stringify(IMG)); } catch (e) { /* stockage plein */ }
   }
   const credit = (x) => `${x.a ? esc(x.a) + " · " : ""}${x.l ? esc(x.l) + " · " : ""}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
-  const illu = (titre, alt, cls = "") => (titre && S.opt.images ? `<figure class="illu ${cls}" data-wiki="${esc(titre)}" data-alt="${esc(alt)}" hidden></figure>` : "");
+  // « sujet » sert de légende de secours et de texte alternatif.
+  const illu = (titre, sujet, cls = "") => (titre && S.opt.images ? `<figure class="illu ${cls}" data-wiki="${esc(titre)}" data-alt="${esc(sujet)}" hidden></figure>` : "");
+  const legende = (x, sujet) => (x.t && x.t.toLowerCase() !== sujet.toLowerCase() ? `${sujet} : ${x.t}` : sujet);
+  const grande = (src) => src.replace(/\/(\d+)px-/, "/1280px-");
+  function ouvrirImage(x, sujet) {
+    const v = document.createElement("div");
+    v.className = "visionneuse";
+    v.setAttribute("role", "dialog");
+    v.setAttribute("aria-modal", "true");
+    v.setAttribute("aria-label", sujet);
+    v.innerHTML = `<button class="fermer" aria-label="Fermer l'image">✕</button>
+      <figure><img src="${esc(grande(x.src))}" alt="${esc(sujet)}"><figcaption><b>${esc(legende(x, sujet))}</b><small>${credit(x)}</small></figcaption></figure>`;
+    const img = v.querySelector("img");
+    img.onerror = () => { img.onerror = null; img.src = x.src; };
+    const avant = document.activeElement;
+    const fermer = () => { v.remove(); document.removeEventListener("keydown", clavier); if (avant) avant.focus(); };
+    const clavier = (e) => { if (e.key === "Escape") fermer(); };
+    v.onclick = (e) => { if (!e.target.closest("a")) fermer(); };
+    document.addEventListener("keydown", clavier);
+    document.body.appendChild(v);
+    v.querySelector(".fermer").focus();
+  }
   function chargerImages() {
     const cibles = $$("[data-wiki]");
     if (!cibles.length || !S.opt.images) return;
     const remplir = () => cibles.forEach((f) => {
       const x = IMG[f.dataset.wiki];
       if (!x || !f.isConnected) return;
-      f.innerHTML = `<img src="${esc(x.src)}" alt="${f.dataset.alt}" loading="lazy" decoding="async"><figcaption>${credit(x)}</figcaption>`;
+      const sujet = f.dataset.alt;
+      f.innerHTML = `<button class="zoom" aria-label="Agrandir l'image : ${esc(sujet)}"><img src="${esc(x.src)}" alt="${esc(sujet)}" loading="lazy" decoding="async"></button><figcaption><span class="leg">${esc(legende(x, sujet))}</span><span class="cred">${credit(x)}</span></figcaption>`;
       f.querySelector("img").onerror = () => { f.hidden = true; };
+      f.querySelector(".zoom").onclick = (e) => { e.preventDefault(); e.stopPropagation(); ouvrirImage(x, sujet); };
       f.hidden = false;
     });
     remplir();
@@ -224,14 +265,9 @@
     ["erudit", "🎓", "Érudit", "Lire toutes les leçons", () => Object.keys(S.lus).length >= P.length],
     ["parfait", "⭐", "Sans-faute", "3 étoiles à une épreuve", () => Object.values(S.etoiles).some((v) => v >= 3)],
     ["constellation", "🌟", "Constellation", "Cumuler 30 étoiles", () => totalEtoiles() >= 30],
-    ["tour", "🗺️", "Tour de France", "1 étoile partout", () => P.every((p) => S.etoiles[p.id] >= 1)],
+    ["tour", COLL.tour[0], COLL.tour[1], "1 étoile partout", () => P.every((p) => S.etoiles[p.id] >= 1)],
     ["immortel", "🏛️", "Immortel", "3 étoiles partout", () => P.every((p) => S.etoiles[p.id] >= 3)],
-    ["antique", "🏺", "Antiquaire", "Finir Préhistoire et Antiquité", () => ereOk("Préhistoire et Antiquité")],
-    ["medieval", "🏰", "Médiéviste", "Finir le Moyen Âge", () => ereOk("Moyen Âge")],
-    ["moderne", "☀️", "Courtisan", "Finir les Temps modernes", () => ereOk("Temps modernes")],
-    ["revolution", "🗽", "Sans-culotte", "Finir Révolution et Empire", () => ereOk("Révolution et Empire")],
-    ["xix", "🚂", "Enfant du siècle", "Finir le XIXe siècle", () => ereOk("XIXe siècle")],
-    ["xx", "🌍", "Contemporain", "Finir les XXe et XXIe siècles", () => ereOk("XXe et XXIe siècles")],
+    ...(COLL.eres || []).map(([id, emo, nom, ere]) => [id, emo, nom, `Finir : ${ere}`, () => ereOk(ere)]),
     ["flamme3", "🔥", "Assidu", "3 jours de suite", () => S.serie >= 3],
     ["flamme7", "☄️", "Semaine parfaite", "7 jours de suite", () => S.serie >= 7],
     ["flamme30", "🌋", "Inarrêtable", "30 jours de suite", () => S.serie >= 30],
@@ -247,7 +283,7 @@
     ["defi7", "🗓️", "Fidèle", "Relever 7 défis du jour", () => S.defi.n >= 7],
     ["plume", "🪶", "Plume d'or", "10/10 à Qui a dit ?", () => S.rec.cit >= 10],
     ["lexico", "📚", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
-    ["globe", "🧭", "Globe-trotteur", "9/10 à France et monde", () => S.rec.monde >= 9],
+    ["globe", "🧭", "Globe-trotteur", `9/10 à ${COLL.croiseTitre}`, () => S.rec.monde >= 9],
     ["repenti", "🩹", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
     ["demeleur", "🧚", "Démêleur", "10/10 à Légende ou histoire ?", () => S.rec.leg >= 10],
     ["cartographe", "🗺️", "Cartographe", "400 points à Où ça s'est passé ?", () => S.rec.ou >= 400],
@@ -358,15 +394,15 @@
     const autres = MONDE.filter((x) => Math.abs(x.pi - m.pi) >= 3 && (x.y < p.debut || x.y > p.fin));
     if (autres.length < 3) return null;
     const ch = melange([m, ...tirage(uniques(autres, (x) => x.t), 3)]);
-    return { tag: "France et monde", q: `Pendant la période « ${p.titre} » (${p.sous}), lequel de ces événements se produit dans le monde ?`, ch: ch.map((x) => x.t), rep: ch.indexOf(m), expl: `${an(m.y)} : ${m.d} Lien avec la France : ${m.lien}` };
+    return { tag: COLL.croiseTitre, q: `Pendant la période « ${p.titre} » (${p.sous}), lequel de ces événements se produit ${COLL.dansAutre} ?`, ch: ch.map((x) => x.t), rep: ch.indexOf(m), expl: `${an(m.y)} : ${m.d}${m.lien ? ` Lien avec la France : ${m.lien}` : ""}` };
   }
   function qAvantApres(m, e) {
     const avant = m.y < e.y;
     return {
       tag: "Avant ou après ?",
-      q: `${m.t} (${m.reg === "Monde" ? "monde" : m.reg}) : avant ou après « ${e.t} » en France ?`,
+      q: COLL.id === "france" ? `${m.t} (${m.reg === "Monde" ? "monde" : m.reg}) : avant ou après « ${e.t} » en France ?` : `En France, ${m.t.charAt(0).toLowerCase() + m.t.slice(1)} : avant ou après « ${e.t} » ?`,
       ch: ["Avant", "Après"], rep: avant ? 0 : 1, cls: "deux",
-      expl: `${m.t} : ${m.approx ? "vers " : ""}${an(m.y)}. ${e.t} : ${e.approx ? "vers " : ""}${an(e.y)}. ${m.lien}`,
+      expl: `${m.t} : ${m.approx ? "vers " : ""}${an(m.y)}. ${e.t} : ${e.approx ? "vers " : ""}${an(e.y)}.${m.lien ? " " + m.lien : ""}`,
     };
   }
   const SUCC = ROIS.map((_, i) => i).filter((i) => i + 1 < ROIS.length && ROIS[i][2] === ROIS[i + 1][1] && !/^Napoléon (III|Ier)$/.test(ROIS[i + 1][0]));
@@ -628,18 +664,18 @@
     }
     if (paires.length < 4) return toast("Ouvre quelques chapitres de plus pour jouer à ce jeu.");
     quiz({
-      titre: "France et monde",
+      titre: COLL.croiseTitre,
       questions: paires.map(([m, e]) => qAvantApres(m, e)),
       terminer({ ok, total }) {
         const record = total === 10 && ok > S.rec.monde;
         if (record) S.rec.monde = ok;
-        fin({ titre: record ? "Nouveau record" : "France et monde", score: `${ok} / ${total}`, detail: "Situer la France dans le monde, c'est comprendre pourquoi les choses arrivent.", xp: ok * 8, rejouer: () => avantApres(pids) });
+        fin({ titre: record ? "Nouveau record" : COLL.croiseTitre, score: `${ok} / ${total}`, detail: "Relier les histoires entre elles, c'est comprendre pourquoi les choses arrivent.", xp: ok * 8, rejouer: () => avantApres(pids) });
       },
     });
   }
 
   function legendeOuHistoire(pids) {
-    const tous = (HDF.recits || []).map((r) => ({ q: r[0], rep: r[1] ? 0 : 1, expl: r[2], pid: r[3] }));
+    const tous = (COLL.recits || []).map((r) => ({ q: r[0], rep: r[1] ? 0 : 1, expl: r[2], pid: r[3] }));
     let pool = tous.filter((r) => pids.includes(r.pid));
     if (pool.length < 8) pool = tous;
     const qs = tirage(pool, 10).map((x) => ({ tag: "Ce récit est-il vrai ?", q: x.q, ch: ["Légende", "Histoire"], rep: x.rep, cls: "deux", expl: x.expl }));
@@ -721,7 +757,7 @@
   /* ============================================================
      Cartes
      ============================================================ */
-  const CARTE = HDF.carte;
+  const CARTE = COLL.carte;
   const proj = (lat, lon) => [CARTE.ax * lon + CARTE.bx, CARTE.ay * lat + CARTE.by];
   const inv = (x, y) => [(y - CARTE.by) / CARTE.ay, (x - CARTE.bx) / CARTE.ax];
   function km(a, b) {
@@ -730,10 +766,10 @@
     return 2 * 6371 * Math.asin(Math.sqrt(h));
   }
   function carteSvg(lieux, id = "carte") {
-    return `<svg class="carte" id="${id}" viewBox="0 0 ${CARTE.W} ${CARTE.H}" role="img" aria-label="Carte de France${lieux.length ? ` avec ${pluriel(lieux.length, "lieu")}` : ""}">
+    return `<svg class="carte" id="${id}" viewBox="0 0 ${CARTE.W} ${CARTE.H}" role="img" aria-label="${COLL.carteNom}${lieux.length ? ` avec ${pluriel(lieux.length, "lieu")}` : ""}">
       <rect width="${CARTE.W}" height="${CARTE.H}" class="mer"/>
-      <path class="voisins" d="${CARTE.voisins}"/><path class="france" d="${CARTE.france}"/>
-      <g class="points">${lieux.map((l) => { const [x, y] = proj(l.lat, l.lon); return `<g class="lieu${l.legende ? " leg" : ""}" data-lieu="${l.i}" tabindex="0" role="button" aria-label="${esc(l.nom)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="cible"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" class="pastille"/></g>`; }).join("")}</g>
+      ${CARTE.monde ? `<path class="france" d="${CARTE.france}"/><path class="frontieres" d="${CARTE.voisins}"/>` : `<path class="voisins" d="${CARTE.voisins}"/><path class="france" d="${CARTE.france}"/>`}
+      <g class="points">${lieux.map((l) => { const [x, y] = proj(l.lat, l.lon); return `<g class="lieu${l.legende ? " leg" : ""}" data-lieu="${l.i}" tabindex="0" role="button" aria-label="${esc(l.nom)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" class="cible"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${CARTE.monde ? 4 : 5.5}" class="pastille"/></g>`; }).join("")}</g>
     </svg>`;
   }
   function blocCarte(lieux) {
@@ -777,7 +813,7 @@
         const q = pt.matrixTransform(svg.getScreenCTM().inverse());
         const [x0, y0] = proj(l.lat, l.lon);
         const d = Math.round(km(inv(q.x, q.y), [l.lat, l.lon]));
-        const pts = Math.max(0, Math.round(100 * (1 - d / 300)));
+        const pts = Math.max(0, Math.round(100 * (1 - d / COLL.seuilKm)));
         total += pts;
         S.stats.rep++;
         if (pts >= 60) { S.stats.ok++; sonOk(); } else sonKo();
@@ -789,7 +825,7 @@
         i++;
         $("#verdict").innerHTML = `
           <div class="verdict ${pts >= 60 ? "ok" : "ko"}">
-            <b>${d < 15 ? "Dans le mille." : `À ${d.toLocaleString("fr-FR")} km.`} +${pts} points</b>
+            <b>${d < COLL.seuilKm / 20 ? "Dans le mille." : `À ${d.toLocaleString("fr-FR")} km.`} +${pts} points</b>
             <p>${esc(l.d)}</p>
             <button class="btn large" id="continuer">${i >= pool.length ? "Voir le résultat" : "Lieu suivant"}</button>
           </div>`;
@@ -998,9 +1034,9 @@
   let invite = null;
 
   const ligneDate = (y, t, d, f = "", txt = true, image = false) =>
-    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p>${image ? illu((WIKI.ev || {})[t], `Illustration : ${t}`, "vignette") : ""}</div></div>`;
+    `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p>${image ? illu((WIKI.ev || {})[t], t, "vignette") : ""}</div></div>`;
   const evObj = (e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] || "" });
-  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], `Illustration représentant ${x[0]}`, "portrait")}<p>${esc(x[3])}</p></details>`;
+  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], x[0], "portrait")}<p>${esc(x[3])}</p></details>`;
   const citHtml = (c, txt = false) => `<figure${txt ? ` data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"` : ""}><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}${douteuse(c) ? ` <span class="fiab debat">attribution douteuse</span>` : ""}<small>${esc(c.ctx)}</small></figcaption></figure>`;
   const docHtml = (d) => `<figure class="document"><figcaption><b>${esc(d.titre)}</b>${esc(d.src)}</figcaption><blockquote>${esc(d.txt)}</blockquote>
       <details><summary>${esc(d.q)}</summary><p><b>${esc(d.bonne)}.</b> ${esc(d.expl)}</p></details></figure>`;
@@ -1013,13 +1049,13 @@
     ].sort((a, b) => a.y - b.y || (a.cote === "fr" ? -1 : 1));
     let precedent = null;
     return `<div class="parallele" role="list">
-      <div class="par-tete" aria-hidden="true"><span>France</span><span></span><span>Monde</span></div>
+      <div class="par-tete" aria-hidden="true"><span>${esc(COLL.nom)}</span><span></span><span>${esc(COLL.autre)}</span></div>
       ${items.map((x) => {
         const memeAn = precedent === x.y;
         precedent = x.y;
         const corps = x.cote === "fr"
           ? `<details><summary>${esc(x.t)}${fiab(x.f)}</summary><p>${esc(x.d)}</p></details>`
-          : `<details><summary>${esc(x.t)}${fiab(x.f)}<small>${esc(x.reg)}</small></summary><p>${esc(x.d)}</p><p class="lien">${ico("liens")}<span>${esc(x.lien)}</span></p></details>`;
+          : `<details><summary>${esc(x.t)}${fiab(x.f)}<small>${esc(x.reg)}</small></summary><p>${esc(x.d)}</p>${x.lien ? `<p class="lien">${ico("liens")}<span>${esc(x.lien)}</span></p>` : ""}</details>`;
         return `<div class="par-ligne ${x.cote}" role="listitem" data-txt="${esc((an(x.y) + " " + x.t + " " + x.d + " " + (x.lien || "")).toLowerCase())}">
           <div class="par-g">${x.cote === "fr" ? corps : ""}</div>
           <div class="par-an${memeAn ? " meme" : ""}"><span>${x.approx && x.y > 0 ? "~" : ""}${anCourt(x.y)}</span></div>
@@ -1052,9 +1088,10 @@
     const position = prochain ? IDX[prochain.id] : P.length - 1;
     return `
       <header class="une">
-        <p class="marque">Chroniques de France</p>
-        <h1>${debut ? "L'histoire de France, de Lascaux à nos jours." : `Bon retour, ${esc(rang.toLowerCase())}.`}</h1>
-        <div class="fil-mini" aria-label="Ta progression dans les 21 chapitres">
+        ${basculeCollection()}
+        <p class="marque">${esc(COLL.marque)}</p>
+        <h1>${debut ? esc(COLL.accroche) : `Bon retour, ${esc(rang.toLowerCase())}.`}</h1>
+        <div class="fil-mini" style="grid-template-columns:repeat(${P.length},1fr)" aria-label="Ta progression dans les ${P.length} chapitres">
           ${P.map((p, i) => `<i class="${S.etoiles[p.id] ? "fait" : i === position ? "ici" : ""}" title="${esc(p.titre)}"></i>`).join("")}
         </div>
       </header>
@@ -1095,9 +1132,9 @@
       </article>
 
       <article class="anecdote monde-jour">
-        <h2>Pendant ce temps, dans le monde</h2>
-        <p><b>${mondeJour.approx ? "Vers " : ""}${an(mondeJour.y)} · ${esc(mondeJour.t)}.</b> ${esc(mondeJour.lien)}</p>
-        <a href="#/monde">Ouvrir la frise France et monde</a>
+        <h2>Pendant ce temps, ${esc(COLL.dansAutre)}</h2>
+        <p><b>${mondeJour.approx ? "Vers " : ""}${an(mondeJour.y)} · ${esc(mondeJour.t)}.</b> ${esc(mondeJour.lien || mondeJour.d)}</p>
+        <a href="#/monde">Ouvrir la frise ${esc(COLL.croiseTitre)}</a>
       </article>
 
       <article class="anecdote doc-jour">
@@ -1111,7 +1148,7 @@
   }
 
   function vueParcours() {
-    let h = `<header class="entete"><h1>Le parcours</h1><p>Vingt et un chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header>${basculeParcours("epoque")}<ol class="fil">`;
+    let h = `<header class="entete"><h1>Le parcours</h1><p>${P.length} chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header>${basculeParcours("epoque")}<ol class="fil">`;
     let ere = "";
     P.forEach((p, i) => {
       if (p.ere !== ere) { ere = p.ere; h += `<li class="fil-ere"><h2>${esc(ere)}</h2></li>`; }
@@ -1121,6 +1158,23 @@
       h += `<li>${ok ? `<a class="fil-ch" href="#/p/${p.id}">${corps}</a>` : `<button class="fil-ch verrou" data-verrou="${esc(P[i - 1].titre)}">${corps}</button>`}</li>`;
     });
     return h + "</ol>";
+  }
+
+  /* Bascule entre collections : chacune garde sa propre progression ; les réglages suivent. */
+  const basculeCollection = () => Object.keys(COLLECTIONS).length < 2 ? "" :
+    `<div class="bascule collections" role="group" aria-label="Choisir l'histoire à explorer">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === COLL.id ? "actif" : ""}" aria-pressed="${c.id === COLL.id}" data-collection="${c.id}">${esc(c.nom)}</button>`).join("")}</div>`;
+  function changerCollection(id) {
+    if (id === COLL.id || !COLLECTIONS[id]) return;
+    const autre = COLLECTIONS[id];
+    const cleAutre = autre.cle || `chroniques-${autre.id}-v1`;
+    try {
+      const d = JSON.parse(localStorage.getItem(cleAutre) || "null") || VIDE();
+      d.opt = { ...d.opt, ...S.opt, libre: (d.opt || {}).libre || false };
+      localStorage.setItem(cleAutre, JSON.stringify(d));
+      localStorage.setItem(CHOIX_CLE, id);
+    } catch (e) { /* stockage indisponible */ }
+    location.hash = "#/";
+    location.reload();
   }
 
   const basculeParcours = (actif) => `<div class="bascule" role="tablist"><a role="tab" aria-selected="${actif === "epoque"}" class="${actif === "epoque" ? "actif" : ""}" href="#/parcours">Par époque</a><a role="tab" aria-selected="${actif === "theme"}" class="${actif === "theme" ? "actif" : ""}" href="#/fils">Par thème</a></div>`;
@@ -1164,8 +1218,8 @@
       const lieux = LIEUX.filter((l) => l.pid === id);
       corps = `${blocCarte(lieux)}${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}`;
     } else if (onglet === "monde") {
-      corps = `<p class="chapo">Ce qui se passe ailleurs pendant ce chapitre. Touche un événement pour voir son lien avec la France.</p>${frisePar([id])}
-        ${modeBtn("liens", "liens", "Avant ou après ?", "Situe les événements du monde par rapport à ceux de la France.")}`;
+      corps = `<p class="chapo">${COLL.id === "france" ? "Ce qui se passe ailleurs pendant ce chapitre. Touche un événement pour voir son lien avec la France." : "Ce qui se passe en France pendant ce chapitre. Touche un événement pour le lire."}</p>${frisePar([id])}
+        ${modeBtn("liens", "liens", "Avant ou après ?", `Situe les événements de part et d'autre : ${COLL.croiseTitre.toLowerCase()}.`)}`;
     } else {
       const e = S.etoiles[id] || 0;
       const suiv = P[idx + 1];
@@ -1173,7 +1227,7 @@
         ${modeBtn("epreuve", "epreuve", "L'épreuve", `10 questions. ${e ? "Améliore ton score." : suiv ? "Une étoile ouvre le chapitre suivant." : "Décroche tes étoiles."}`, etoilesHtml(e))}
         ${modeBtn("chrono", "chrono", "Chronologie", "Replace les événements du chapitre dans l'ordre.")}
         ${modeBtn("qui", "qui", "Qui suis-je ?", "Reconnais les personnages avec le moins d'indices possible.")}
-        ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie le chapitre à l'histoire mondiale.")}
+        ${modeBtn("liens", "liens", COLL.croiseTitre, "Avant ou après ? Relie ce chapitre à l'autre histoire.")}
         ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}
         ${modeBtn("cartes", "cartes", "Cartes mémoire", "Dates, personnages et mots en répétition espacée.")}
         ${e && suiv && ouvert(idx + 1) ? `<a class="btn second large" href="#/p/${suiv.id}">Chapitre suivant : ${esc(suiv.titre)}</a>` : ""}`;
@@ -1185,7 +1239,7 @@
         <h1>${esc(p.titre)}</h1>
         <p class="ere-nom">${esc(p.ere)} · chapitre ${idx + 1} sur ${P.length}</p>
       </header>
-      ${onglet === "lecon" ? illu(WIKI.chap[id], `Illustration du chapitre ${p.titre}`, "couverture") : ""}
+      ${onglet === "lecon" ? illu(WIKI.chap[id], p.titre, "couverture") : ""}
       <div class="onglets" role="tablist">${onglets.map(([k, l]) => `<button role="tab" aria-selected="${k === onglet}" class="${k === onglet ? "actif" : ""}" data-onglet="${k}">${l}</button>`).join("")}</div>
       ${corps}`;
   }
@@ -1198,10 +1252,10 @@
     }
     const pids = ereMonde === "tout" ? P.map((p) => p.id) : P.filter((p) => p.ere === ereMonde).map((p) => p.id);
     return `
-      <header class="entete"><h1>France et monde</h1><p>Deux histoires côte à côte. À gauche ce qui se passe en France, à droite ailleurs ; chaque événement du monde dit ce qu'il change pour la France.</p></header>
+      <header class="entete"><h1>${esc(COLL.croiseTitre)}</h1><p>${esc(COLL.croiseIntro)}</p></header>
       <div class="onglets" role="tablist">${[...ERES, "tout"].map((e) => `<button role="tab" aria-selected="${e === ereMonde}" class="${e === ereMonde ? "actif" : ""}" data-ere="${esc(e)}">${e === "tout" ? "Toutes les époques" : esc(e)}</button>`).join("")}</div>
       ${modeBtn("liens", "liens", "Avant ou après ?", "Dix duels entre un événement français et un événement du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
-      <input class="recherche" id="filtre" type="search" placeholder="Chercher une date, un pays, un mot…" aria-label="Rechercher dans la frise France et monde">
+      <input class="recherche" id="filtre" type="search" placeholder="Chercher une date, un pays, un mot…" aria-label="Rechercher dans la frise croisée">
       <div id="liste">${frisePar(pids)}</div>
       <p class="muted" id="vide" hidden>Aucun événement ne correspond.</p>`;
   }
@@ -1215,12 +1269,12 @@
       ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", S.rec.chrono ? `record ${S.rec.chrono}` : "")}
       ${modeBtn("annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", S.rec.annee ? `record ${S.rec.annee}` : "")}
       ${modeBtn("survie", "survie", "Survie", "Questions en rafale jusqu'à la troisième erreur.", S.rec.survie ? `record ${S.rec.survie}` : "")}
-      ${modeBtn("rois", "rois", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", S.rec.rois ? `record ${S.rec.rois}/10` : "")}
+      ${ROIS.length ? modeBtn("rois", "rois", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", S.rec.rois ? `record ${S.rec.rois}/10` : "") : ""}
       <h2 class="groupe">Thèmes</h2>
       ${modeBtn("qui", "qui", "Qui suis-je ?", "Trois indices, du plus obscur au plus évident.", S.rec.qui ? `record ${S.rec.qui}/15` : "")}
       ${modeBtn("cit", "cit", "Qui a dit ?", "Retrouve l'auteur de mots restés célèbres.", S.rec.cit ? `record ${S.rec.cit}/10` : "")}
       ${modeBtn("lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", S.rec.lex ? `record ${S.rec.lex}/10` : "")}
-      ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie la France au reste du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
+      ${modeBtn("liens", "liens", COLL.croiseTitre, "Avant ou après ? Relie les deux histoires.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
       ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Touche la carte à l'endroit d'une bataille, d'une ville, d'un monument.", S.rec.ou ? `record ${S.rec.ou}` : "")}
       ${modeBtn("leg", "qui", "Légende ou histoire ?", "Fée, monstre ou fait avéré ? Démêle le vrai du merveilleux.", S.rec.leg ? `record ${S.rec.leg}/10` : "")}
       ${modeBtn("doc", "doc", "Documents d'époque", "Lis un texte ancien et réponds à une question.", S.rec.doc ? `record ${S.rec.doc}/10` : "")}
@@ -1264,9 +1318,9 @@
       }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
     }
     const vide = `<p class="muted" id="vide" hidden>Aucun résultat.</p>`;
-    const tabs = [["frise", "Événements"], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ["rois", "Souverains"]];
+    const tabs = [["frise", "Événements"], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ...(ROIS.length ? [["rois", "Souverains"]] : [])];
     return `
-      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${LIEUX.length} lieux, ${PERS.length} personnages, ${DOCS.length} documents, ${LEX.length} mots, ${CIT.length} citations et ${ROIS.length} chefs d'État.</p></header>
+      <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${LIEUX.length} lieux, ${PERS.length} personnages, ${DOCS.length} documents, ${LEX.length} mots et ${CIT.length} citations${ROIS.length ? `, ${ROIS.length} chefs d'État` : ""}.</p></header>
       <div class="onglets">${tabs.map(([k, l]) => `<button class="${onglet === k ? "actif" : ""}" data-frise="${k}">${l}</button>`).join("")}</div>
       ${corps}${vide}`;
   }
@@ -1284,6 +1338,9 @@
       <h2 class="groupe">Badges <small>${Object.keys(S.badges).length} sur ${BADGES.length}</small></h2>
       <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="medaille">${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small></div>`).join("")}</div>
 
+      <h2 class="groupe">Histoire explorée</h2>
+      ${basculeCollection()}
+      <p class="muted"><small>Chaque histoire garde sa propre progression : étoiles, points, badges et cartes mémoire.</small></p>
       <h2 class="groupe">Réglages</h2>
       <section class="reglages">
         <label class="option"><span><b>Sons et vibrations</b></span><input type="checkbox" id="o-son" ${S.opt.son ? "checked" : ""}></label>
@@ -1303,7 +1360,7 @@
         <input type="file" id="fichier" accept="application/json,.json" hidden>
       </section>
       ${invite ? `<button class="btn large" id="installer">Installer l'application</button>` : ""}
-      <p class="muted colophon"><small>Chroniques de France · fonctionne hors ligne · polices Spectral et Instrument Sans (licence OFL)</small></p>`;
+      <p class="muted colophon"><small>${esc(COLL.marque)} · fonctionne hors ligne · polices Spectral et Instrument Sans (licence OFL)</small></p>`;
   }
 
   /* ============================================================
@@ -1355,6 +1412,7 @@
     a_fil = route === "fil" ? a : null;
     brancherCarte();
     chargerImages();
+    $$("[data-collection]").forEach((b) => (b.onclick = () => changerCollection(b.dataset.collection)));
     $$("[data-ere-carte]").forEach((b) => (b.onclick = () => { ereCarte = b.dataset.ereCarte; rendre(); }));
     $$("[data-jeu]").forEach((b) => (b.onclick = () => lancer(b.dataset.jeu, pid)));
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
@@ -1419,6 +1477,9 @@
 
   /* Icônes de la barre de navigation. */
   $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = ico(l.dataset.tab); });
+  const navCroise = $('#nav a[data-tab="monde"]');
+  if (navCroise) navCroise.lastChild.textContent = COLL.autre;
+  document.title = COLL.marque;
 
   window.addEventListener("hashchange", () => { document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0); });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; rendre(); });

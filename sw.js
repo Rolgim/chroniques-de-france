@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v5";
+const VERSION = "chroniques-v6";
 // Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
 const IMAGES = "chroniques-images";
 const FICHIERS = [
@@ -28,6 +28,15 @@ const FICHIERS = [
   "js/data/16-sources.js",
   "js/data/17-legendes.js",
   "js/data/18-images.js",
+  "js/data/monde/00-collection.js",
+  "js/data/monde/01-origines-antiquite.js",
+  "js/data/monde/02-moyen-age.js",
+  "js/data/monde/03-monde-connecte.js",
+  "js/data/monde/04-revolutions.js",
+  "js/data/monde/05-contemporain.js",
+  "js/data/monde/06-bases.js",
+  "js/data/monde/07-images.js",
+  "js/data/monde/12-fond-carte.js",
   "fonts/spectral-latin-400-normal.woff2",
   "fonts/spectral-latin-400-italic.woff2",
   "fonts/spectral-latin-600-normal.woff2",

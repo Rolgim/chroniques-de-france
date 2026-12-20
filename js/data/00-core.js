@@ -20,25 +20,58 @@
    citations : [texte, auteur, année, contexte, id du chapitre]
    lexique   : [terme, définition, id du chapitre]
 */
-window.HDF = {
-  periodes: [],
-  citations: [],
-  lexique: [],
-  add(p) { p.savez = p.savez || []; p.sources = p.sources || []; this.periodes.push(p); },
-  enrichir(id, plus) {
-    const p = this.periodes.find((x) => x.id === id);
-    if (!p) throw new Error("Chapitre inconnu : " + id);
-    for (const k of ["lecons", "ev", "pers", "qcm", "vf", "savez", "sources"]) if (plus[k]) p[k].push(...plus[k]);
-  },
-  // Ajoute un repère de fiabilité à un événement ("ev") ou à un personnage ("pers") existant.
-  marquer(id, type, titre, repere) {
-    const p = this.periodes.find((x) => x.id === id);
-    const x = p && p[type].find((e) => (type === "ev" ? e[1] : e[0]) === titre);
-    if (!x) throw new Error(`Introuvable : ${id} / ${titre}`);
-    const i = type === "ev" ? 3 : 5;
-    x[i] = [...new Set(((x[i] || "") + repere).split(""))].join("");
-  },
+/* Une « collection » est un parcours complet : France, Monde, et demain d'autres pays.
+   Chacune a ses chapitres, ses bases transversales et ses textes d'interface.
+   L'appli travaille sur une seule collection à la fois (voir js/app.js). */
+window.COLLECTIONS = window.COLLECTIONS || {};
+window.creerCollection = function (meta) {
+  const c = {
+    ...meta,
+    periodes: [], citations: [], lexique: [], monde: [], documents: [], lieux: [], themes: [], recits: [], souverains: [],
+    wiki: { pers: {}, chap: {}, ev: {} },
+    add(p) { p.savez = p.savez || []; p.sources = p.sources || []; this.periodes.push(p); },
+    enrichir(id, plus) {
+      const p = this.periodes.find((x) => x.id === id);
+      if (!p) throw new Error("Chapitre inconnu : " + id);
+      for (const k of ["lecons", "ev", "pers", "qcm", "vf", "savez", "sources"]) if (plus[k]) p[k].push(...plus[k]);
+    },
+    // Ajoute un repère de fiabilité à un événement ("ev") ou à un personnage ("pers") existant.
+    marquer(id, type, titre, repere) {
+      const p = this.periodes.find((x) => x.id === id);
+      const x = p && p[type].find((e) => (type === "ev" ? e[1] : e[0]) === titre);
+      if (!x) throw new Error(`Introuvable : ${id} / ${titre}`);
+      const i = type === "ev" ? 3 : 5;
+      x[i] = [...new Set(((x[i] || "") + repere).split(""))].join("");
+    },
+  };
+  window.COLLECTIONS[meta.id] = c;
+  return c;
+};
 
+window.HDF = window.creerCollection({
+  id: "france",
+  nom: "France",
+  marque: "Chroniques de France",
+  accroche: "L'histoire de France, de Lascaux à nos jours.",
+  cle: "chroniques-de-france-v1",
+  // L'autre collection affichée en regard dans la frise croisée.
+  autre: "Monde",
+  dansAutre: "dans le monde",
+  croiseTitre: "France et monde",
+  croiseIntro: "Deux histoires côte à côte. À gauche ce qui se passe en France, à droite ailleurs ; chaque événement du monde dit ce qu'il change pour la France.",
+  carteNom: "Carte de France",
+  seuilKm: 300,
+  tour: ["🗺️", "Tour de France"],
+  eres: [
+    ["antique", "🏺", "Antiquaire", "Préhistoire et Antiquité"],
+    ["medieval", "🏰", "Médiéviste", "Moyen Âge"],
+    ["moderne", "☀️", "Courtisan", "Temps modernes"],
+    ["revolution", "🗽", "Sans-culotte", "Révolution et Empire"],
+    ["xix", "🚂", "Enfant du siècle", "XIXe siècle"],
+    ["xx", "🌍", "Contemporain", "XXe et XXIe siècles"],
+  ],
+});
+Object.assign(window.HDF, {
   // [nom, début, fin, régime ou dynastie]
   souverains: [
     ["Clovis Ier", 481, 511, "Mérovingiens"],
@@ -126,4 +159,4 @@ window.HDF = {
     ["François Hollande", 2012, 2017, "Ve République"],
     ["Emmanuel Macron", 2017, null, "Ve République"]
   ]
-};
+});
