@@ -21,9 +21,12 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   par chapitre et le jeu « Où ça s'est passé ? », où l'on touche la carte à l'endroit d'une bataille ou d'une ville.
 - **Légende ou histoire ?** : les faits légendaires ou débattus portent un repère, les citations douteuses sont signalées,
   chaque chapitre dit « d'où vient ce qu'on sait » et propose des documents d'époque (22 extraits avec question).
-- **Fils rouges** : sept parcours thématiques qui traversent les époques (femmes, sciences, Église et État,
-  langue française, colonies et outre-mer, Paris, immigration).
-- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 32 badges.
+- **Légendes de France** : Ambigat, la Tarasque, saint Denis, Pharamond, la Sainte Ampoule, la ville d'Ys, Mélusine,
+  la Bête du Gévaudan, les faux Louis XVII… toujours repérées comme légendes, avec ce qu'on sait vraiment,
+  leurs lieux sur la carte, un fil rouge et le jeu « Légende ou histoire ? ».
+- **Fils rouges** : huit parcours thématiques qui traversent les époques (femmes, sciences, Église et État,
+  langue française, colonies et outre-mer, Paris, immigration, légendes).
+- **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.
 ## Lancer en local
 
 Aucune installation ni compilation : ce sont des fichiers statiques.

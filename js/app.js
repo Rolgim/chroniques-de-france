@@ -105,7 +105,7 @@
   const VIDE = () => ({
     xp: 0, serie: 0, dernierJour: null,
     etoiles: {}, lus: {}, cartes: {}, erreurs: {},
-    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0, cit: 0, lex: 0, monde: 0, ou: 0, doc: 0 },
+    rec: { chrono: 0, annee: 0, qui: 0, survie: 0, rois: 0, cit: 0, lex: 0, monde: 0, ou: 0, doc: 0, leg: 0 },
     badges: {},
     stats: { parties: 0, rep: 0, ok: 0, exact: 0, corrigees: 0 },
     defi: { jour: null, score: 0, n: 0 },
@@ -186,6 +186,7 @@
     ["lexico", "📚", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
     ["globe", "🧭", "Globe-trotteur", "9/10 à France et monde", () => S.rec.monde >= 9],
     ["repenti", "🩹", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
+    ["demeleur", "🧚", "Démêleur", "10/10 à Légende ou histoire ?", () => S.rec.leg >= 10],
     ["cartographe", "🗺️", "Cartographe", "400 points à Où ça s'est passé ?", () => S.rec.ou >= 400],
     ["archiviste", "📜", "Archiviste", "8/10 aux Documents d'époque", () => S.rec.doc >= 8],
   ];
@@ -570,6 +571,21 @@
         const record = total === 10 && ok > S.rec.monde;
         if (record) S.rec.monde = ok;
         fin({ titre: record ? "Nouveau record" : "France et monde", score: `${ok} / ${total}`, detail: "Situer la France dans le monde, c'est comprendre pourquoi les choses arrivent.", xp: ok * 8, rejouer: () => avantApres(pids) });
+      },
+    });
+  }
+
+  function legendeOuHistoire(pids) {
+    const tous = (HDF.recits || []).map((r) => ({ q: r[0], rep: r[1] ? 0 : 1, expl: r[2], pid: r[3] }));
+    let pool = tous.filter((r) => pids.includes(r.pid));
+    if (pool.length < 8) pool = tous;
+    const qs = tirage(pool, 10).map((x) => ({ tag: "Ce récit est-il vrai ?", q: x.q, ch: ["Légende", "Histoire"], rep: x.rep, cls: "deux", expl: x.expl }));
+    quiz({
+      titre: "Légende ou histoire ?", questions: qs,
+      terminer({ ok, total }) {
+        const record = total === 10 && ok > S.rec.leg;
+        if (record) S.rec.leg = ok;
+        fin({ titre: record ? "Nouveau record" : "Légende ou histoire ?", score: `${ok} / ${total}`, detail: "Savoir d'où vient un récit, c'est le premier travail de l'historien.", xp: ok * 8, rejouer: () => legendeOuHistoire(pids) });
       },
     });
   }
@@ -1056,7 +1072,8 @@
     return `<a class="retour" href="#/fils">‹ Fils rouges</a>
       <header class="entete"><h1>${esc(t.titre)}</h1><p>${esc(t.intro)}</p></header>
       ${modeBtn("filchrono", "chrono", "Remets ce fil dans l'ordre", "Une chronologie avec les étapes de ce thème.")}
-      <ol class="fil fil-theme">${t.etapes.map((e) => `<li><a class="fil-ch" href="#/p/${e[3]}"><span class="fil-an">${e[4] === "a" ? "~" : ""}${anCourt(e[0])}</span><span class="fil-point"></span><span class="fil-txt"><b>${esc(e[1])}</b><small>${esc(e[2])}</small><em>${esc(PAR_ID[e[3]].titre)}</em></span></a></li>`).join("")}</ol>`;
+      ${id === "legendes" ? modeBtn("leg", "qui", "Légende ou histoire ?", "Dix récits : démêle le merveilleux des faits avérés.") : ""}
+      <ol class="fil fil-theme">${t.etapes.map((e) => `<li><a class="fil-ch" href="#/p/${e[3]}"><span class="fil-an">${e[4] === "a" && e[0] > 0 ? "~" : ""}${anCourt(e[0])}</span><span class="fil-point"></span><span class="fil-txt"><b>${esc(e[1])}</b><small>${esc(e[2])}</small><em>${esc(PAR_ID[e[3]].titre)}</em></span></a></li>`).join("")}</ol>`;
   }
 
   function vuePeriode(id, onglet = "lecon") {
@@ -1141,6 +1158,7 @@
       ${modeBtn("lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", S.rec.lex ? `record ${S.rec.lex}/10` : "")}
       ${modeBtn("liens", "liens", "France et monde", "Avant ou après ? Relie la France au reste du monde.", S.rec.monde ? `record ${S.rec.monde}/10` : "")}
       ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Touche la carte à l'endroit d'une bataille, d'une ville, d'un monument.", S.rec.ou ? `record ${S.rec.ou}` : "")}
+      ${modeBtn("leg", "qui", "Légende ou histoire ?", "Fée, monstre ou fait avéré ? Démêle le vrai du merveilleux.", S.rec.leg ? `record ${S.rec.leg}/10` : "")}
       ${modeBtn("doc", "doc", "Documents d'époque", "Lis un texte ancien et réponds à une question.", S.rec.doc ? `record ${S.rec.doc}/10` : "")}
       <h2 class="groupe">Révision</h2>
       ${modeBtn("cartes", "cartes", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`)}
@@ -1261,6 +1279,7 @@
       liens: () => avantApres(pid ? [pid] : location.hash.startsWith("#/monde") && ereMonde && ereMonde !== "tout" ? P.filter((p) => p.ere === ereMonde).map((p) => p.id) : pids),
       erreurs: mesErreurs,
       ou: () => ouCa(pids),
+      leg: () => legendeOuHistoire(pid ? [pid] : a_fil === "legendes" ? P.map((p) => p.id) : pids),
       doc: () => serie("doc", "Documents d'époque", "doc", pids),
       filchrono: () => { const t = THEME[a_fil]; chronologie(null, t.etapes.map((e) => ({ y: e[0], t: e[1], d: e[2], approx: e[4] === "a" })), t.titre); },
     })[jeu]();
