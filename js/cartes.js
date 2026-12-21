@@ -40,6 +40,7 @@
   const borne = (x) => Math.max(10, Math.min(99, Math.round(x)));
   const RARETES = { commune: { nom: "Commune", poids: 62 }, rare: { nom: "Rare", poids: 30 }, legendaire: { nom: "Légendaire", poids: 8 } };
 
+  const EXCLUS = new Set((window.VALEURS_CARTES || {}).exclus || []);
   let CAT = null;
   function catalogue() {
     if (CAT) return CAT;
@@ -54,7 +55,7 @@
       const vus = new Set();
       const cartes = [];
       col.periodes.forEach((p) => p.pers.forEach((x) => {
-        if (vus.has(x[0])) return;
+        if (vus.has(x[0]) || EXCLUS.has(`${col.id}:${x[0]}`)) return;
         vus.add(x[0]);
         const nomBas = x[0].toLowerCase();
         let mentions = texte.split(nomBas).length - 1;
@@ -67,11 +68,21 @@
       // Rareté selon la célébrité dans l'histoire : 12 % légendaires, 28 % rares.
       const tries = [...cartes].sort((a, b) => b.mentions - a.mentions || a.nom.localeCompare(b.nom));
       tries.forEach((c, i) => {
+        if (((window.VALEURS_CARTES || {})[col.id] || {})[c.nom]) return;
         const r = i / tries.length;
         c.rarete = r < 0.12 ? "legendaire" : r < 0.4 ? "rare" : "commune";
         c.rang = 1 - r;
       });
       cartes.forEach((c, i) => {
+        // Valeurs décidées à la main (js/cartes-valeurs.js) ; à défaut, calculées.
+        const vm = ((window.VALEURS_CARTES || {})[col.id] || {})[c.nom];
+        if (vm) {
+          c.stats = { pouvoir: vm[0], savoir: vm[1], audace: vm[2], renom: vm[3] };
+          c.num = i + 1;
+          c.total = cartes.length;
+          delete c.mentions;
+          return;
+        }
         const h = hache(c.id);
         const bonus = c.rarete === "legendaire" ? 9 : c.rarete === "rare" ? 4 : 0;
         const [bp, bs, ba] = c.fam[4];
@@ -81,6 +92,11 @@
         c.total = cartes.length;
         delete c.mentions;
       });
+      // Avec des valeurs manuelles, la rareté suit la Renommée, relativement à chaque histoire :
+      // 15 % de légendaires, 30 % de rares.
+      const manuelles = cartes.filter((c) => !c.rarete);
+      [...manuelles].sort((a, b) => b.stats.renom - a.stats.renom || b.stats.pouvoir + b.stats.savoir + b.stats.audace - (a.stats.pouvoir + a.stats.savoir + a.stats.audace))
+        .forEach((c, i, t) => (c.rarete = i < t.length * 0.15 ? "legendaire" : i < t.length * 0.45 ? "rare" : "commune"));
       liste.push(...cartes);
     }
     CAT = { liste, parId: Object.fromEntries(liste.map((c) => [c.id, c])) };
