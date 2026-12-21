@@ -11,7 +11,7 @@ HM.add({
     ["Art et pensée", "Les sapiens enterrent leurs morts, se parent de coquillages et d'ocre. En Afrique du Sud, la grotte de *Blombos* livre des motifs gravés vieux de 75 000 ans. Les plus anciennes peintures figuratives connues, en Indonésie, ont plus de 50 000 ans ; viennent ensuite les grottes ornées d'Europe, comme *Chauvet* et Lascaux. Partout, des chasseurs-cueilleurs nomades vivent en petits groupes et connaissent intimement leur environnement."]
   ],
   ev: [
-    [-7000000, "Toumaï vit au Tchad", "Le plus ancien hominine connu, découvert en 2001 dans le désert du Djourab.", "a"],
+    [-7000000, "Toumaï vit au Tchad", "Découvert en 2001 dans le désert du Djourab, il est sans doute le plus ancien hominine connu ; sa bipédie fait débat.", "ad"],
     [-4400000, "Ardi en Éthiopie", "Un hominine qui marchait debout et grimpait encore aux arbres.", "a"],
     [-3300000, "Premiers outils de pierre", "À Lomekwi, au Kenya, des éclats taillés précèdent même le genre Homo.", "a"],
     [-3200000, "Lucy", "Cette australopithèque d'Éthiopie, découverte en 1974, marchait debout.", "a"],
@@ -31,8 +31,8 @@ HM.add({
   pers: [
     ["Lucy", "il y a 3,2 millions d'années", "Australopithèque d'Éthiopie", "Découverte en 1974 dans la région de l'Afar par Donald Johanson, Yves Coppens et Maurice Taieb, elle mesurait environ 1,10 m et marchait debout. Son nom vient d'une chanson des Beatles écoutée au camp de fouilles.",
       ["Environ 40 % de mon squelette a été retrouvé.", "J'ai été découverte dans l'Afar en 1974.", "Mon nom vient d'une chanson des Beatles."]],
-    ["Toumaï", "il y a environ 7 millions d'années", "Le plus ancien hominine connu", "Son crâne a été découvert en 2001 au Tchad par l'équipe du Français Michel Brunet. Son nom signifie « espoir de vie » en langue goran.",
-      ["Mon nom signifie « espoir de vie ».", "J'ai été découvert en 2001 dans le désert du Djourab.", "Je suis peut-être le plus ancien représentant de la lignée humaine."]],
+    ["Toumaï", "il y a environ 7 millions d'années", "Probablement le plus ancien hominine connu", "Son crâne a été découvert en 2001 au Tchad par l'équipe du Français Michel Brunet. Son nom signifie « espoir de vie » en langue goran. Les chercheurs débattent encore pour savoir s'il marchait déjà debout.",
+      ["Mon nom signifie « espoir de vie ».", "J'ai été découvert en 2001 dans le désert du Djourab.", "Je suis peut-être le plus ancien représentant de la lignée humaine."], "d"],
     ["Mary Leakey", "1913 – 1996", "Paléoanthropologue", "Britannique installée en Afrique de l'Est, elle découvre en 1978 à Laetoli, en Tanzanie, des empreintes de pas vieilles de 3,6 millions d'années, preuve d'une marche debout très ancienne.",
       ["J'ai fouillé pendant des décennies les gorges d'Olduvai.", "Mon mari Louis et mon fils Richard cherchaient aussi des fossiles.", "J'ai découvert les empreintes de pas de Laetoli."]],
     ["Yves Coppens", "1934 – 2022", "Paléontologue français", "Codécouvreur de Lucy, professeur au Collège de France, il a fait connaître au grand public l'origine africaine de l'humanité.",

@@ -12,7 +12,7 @@ HM.add({
   ],
   ev: [
     [1914, "Attentat de Sarajevo", "L'archiduc François-Ferdinand est assassiné le 28 juin."],
-    [1915, "Génocide des Arméniens", "Le gouvernement ottoman organise l'extermination d'environ 1,2 million d'Arméniens.", "a"],
+    [1915, "Génocide des Arméniens", "Le gouvernement ottoman organise l'extermination des Arméniens : entre 600 000 et 1,5 million de morts selon les estimations.", "a"],
     [1916, "Bataille de Verdun", "Dix mois de combats acharnés entre Français et Allemands."],
     [1917, "Entrée en guerre des États-Unis", "Ils rejoignent les Alliés en avril."],
     [1917, "Révolution russe", "En octobre, les bolcheviks de Lénine prennent le pouvoir."],
@@ -27,7 +27,7 @@ HM.add({
     [1930, "Marche du sel", "Gandhi parcourt près de 400 km pour défier le monopole britannique du sel."],
     [1932, "Grande famine en Ukraine", "La collectivisation forcée de Staline fait des millions de morts.", "a"],
     [1933, "Hitler chancelier", "Les nazis installent une dictature en Allemagne."],
-    [1937, "Le Japon envahit la Chine", "Le massacre de Nankin fait des dizaines de milliers de morts.", "d"]
+    [1937, "Le Japon envahit la Chine", "Le massacre de Nankin fait des dizaines de milliers de morts, plus de 200 000 selon certaines estimations.", "d"]
   ],
   pers: [
     ["Lénine", "1870 – 1924", "Révolutionnaire russe", "Chef du parti bolchevik, il prend le pouvoir en octobre 1917, signe la paix avec l'Allemagne et fonde l'État soviétique.",

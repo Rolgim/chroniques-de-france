@@ -7,7 +7,7 @@ HM.lieux = [
   ["Laetoli", -3.2, 35.2, -3600000, "Des empreintes de pas fossilisées montrent une marche debout très ancienne.", "m-humanite"],
   ["Djebel Irhoud", 31.9, -8.9, -300000, "Les plus anciens fossiles connus d'Homo sapiens.", "m-humanite"],
   ["Grotte de Blombos", -34.4, 21.2, -75000, "Des morceaux d'ocre gravés témoignent d'une pensée symbolique.", "m-humanite"],
-  ["Dmanissi", 41.3, 44.3, -1800000, "Les plus anciens humains connus hors d'Afrique.", "m-humanite"],
+  ["Dmanissi", 41.3, 44.3, -1800000, "Les plus anciens fossiles humains connus hors d'Afrique.", "m-humanite"],
   ["Sulawesi", -4.9, 119.8, -51000, "Les plus anciennes peintures figuratives connues.", "m-humanite"],
 
   ["Göbekli Tepe", 37.2, 38.9, -9600, "Le plus ancien sanctuaire monumental connu.", "m-neolithique"],
@@ -209,7 +209,7 @@ HM.lexique.push(
 /* Citations : [texte, auteur, année, contexte, id du chapitre]. */
 HM.citations.push(
   ["Œil pour œil, dent pour dent.", "Code de Hammurabi", -1750, "Résumé de la loi du talion, présente dans le code babylonien et dans la Bible.", "m-neolithique"],
-  ["Je sais que je ne sais rien.", "Socrate", -399, "Formule tirée des dialogues de Platon, qui rapporte la pensée de son maître.", "m-grece"],
+  ["Je sais que je ne sais rien.", "Socrate", -399, "Formule célèbre qui résume une idée que Platon prête à Socrate dans l'Apologie ; ces mots exacts n'y figurent pas.", "m-grece"],
   ["L'homme est un animal politique.", "Aristote", -330, "Dans la Politique : l'homme est fait pour vivre dans la cité.", "m-grece"],
   ["Ne fais pas aux autres ce que tu ne voudrais pas qu'on te fasse.", "Confucius", -500, "Réponse rapportée dans les Entretiens à un disciple qui demande une règle de vie.", "m-grece"],
   ["Passant, va dire à Sparte que nous sommes morts ici pour obéir à ses lois.", "Simonide de Céos", -480, "Épitaphe des Spartiates tombés aux Thermopyles.", "m-grece"],
@@ -219,7 +219,7 @@ HM.citations.push(
   ["Par ce signe, tu vaincras.", "Constantin", 312, "Selon Eusèbe de Césarée, Constantin aurait vu une croix dans le ciel avant la bataille.", "m-religions"],
   ["Cherchez la science, fût-ce jusqu'en Chine.", "Tradition attribuée à Mahomet", 630, "Hadith célèbre, que les spécialistes musulmans jugent eux-mêmes peu authentique.", "m-islam"],
   ["Je n'ai pas raconté la moitié de ce que j'ai vu.", "Marco Polo", 1324, "Réponse prêtée à Marco Polo sur son lit de mort, à qui l'on reprochait d'exagérer.", "m-asie"],
-  ["Les Mongols arrivèrent, ils sapèrent, brûlèrent, tuèrent, pillèrent et repartirent.", "Juvaini (chroniqueur persan)", 1220, "Description de la prise de Boukhara par Gengis Khan.", "m-asie"],
+  ["Les Mongols arrivèrent, ils sapèrent, brûlèrent, tuèrent, pillèrent et repartirent.", "Un rescapé de Boukhara, cité par Juvaini", 1220, "Le chroniqueur persan rapporte ces mots d'un survivant de la prise de la ville par Gengis Khan.", "m-asie"],
   ["Quand le chasseur raconte la chasse, il ne dit jamais ce qu'a dit le lion.", "Proverbe africain", 1500, "Rappelle que l'histoire est souvent écrite par les vainqueurs.", "m-afrique"],
   ["Terre ! Terre !", "Rodrigo de Triana", 1492, "Cri du marin de la Pinta apercevant les Bahamas le 12 octobre.", "m-decouvertes"],
   ["Ici je me tiens, je ne puis autrement.", "Martin Luther", 1521, "Devant la diète de Worms, en refusant de renier ses écrits ; la phrase exacte est discutée.", "m-sciences"],
@@ -242,10 +242,10 @@ HM.citations.push(
 
 /* Documents : [titre, année, source, extrait, question, bonne réponse, [3 mauvaises], explication, id du chapitre]. */
 HM.documents = [
-  ["Le code de Hammurabi", -1750, "Stèle de Hammurabi, musée du Louvre",
-    "Si un homme a crevé l'œil d'un homme libre, on lui crèvera l'œil. S'il a crevé l'œil d'un serviteur, il paiera une mine d'argent.",
-    "Que montre la comparaison des deux lois ?", "Les peines varient selon le rang social de la victime", ["Tous les hommes sont égaux devant la loi", "Les serviteurs n'avaient aucun droit", "La prison était la peine habituelle"],
-    "Le code applique le talion entre égaux, mais remplace la peine par une amende quand la victime est de rang inférieur.", "m-neolithique"],
+  ["Le code de Hammurabi", -1750, "Stèle de Hammurabi, articles 196 à 199, musée du Louvre",
+    "Si un homme a crevé l'œil d'un homme libre, on lui crèvera l'œil. S'il a crevé l'œil d'un homme du commun, il paiera une mine d'argent. S'il a crevé l'œil de l'esclave d'un homme, il paiera la moitié de son prix.",
+    "Que montre la comparaison des deux lois ?", "Les peines varient selon le rang social de la victime", ["Tous les hommes sont égaux devant la loi", "Les esclaves n'étaient pas protégés du tout", "La prison était la peine habituelle"],
+    "Le talion ne s'applique qu'entre égaux : pour un homme du commun on paie une amende, pour un esclave on dédommage son maître.", "m-neolithique"],
   ["Le Nil, don des dieux", -450, "Hérodote, Histoires, livre II",
     "L'Égypte où naviguent les Grecs est une terre acquise par les Égyptiens et un don du fleuve.",
     "Pourquoi Hérodote dit-il que l'Égypte est un « don du fleuve » ?", "Ses crues déposent un limon fertile dans un pays désertique", ["Le Nil apporte de l'or", "Les dieux l'ont créée en une nuit", "Le fleuve protège l'Égypte des invasions"],
@@ -262,11 +262,11 @@ HM.documents = [
     "Une nuée d'une grandeur et d'un aspect inhabituels apparut ; elle s'élevait comme un arbre, un pin parasol, sur un très long tronc, puis s'étalait en rameaux.",
     "Que décrit Pline le Jeune ?", "Le panache de l'éruption du Vésuve", ["Un incendie de forêt", "Une tempête en mer", "Une comète"],
     "Témoin depuis Misène, Pline décrit l'éruption qui tue son oncle, Pline l'Ancien. On parle depuis d'« éruption plinienne ».", "m-empires"],
-  ["Bagdad, ville ronde", 900, "Al-Yaqubi, Livre des pays (IXe siècle)",
+  ["Bagdad, ville ronde", 900, "D'après al-Yaqubi, Livre des pays (IXe siècle), texte adapté",
     "Bagdad est au centre du monde ; il y arrive par le Tigre les marchandises de l'Inde, de la Chine et de la mer, et par l'Euphrate celles de la Syrie et de l'Égypte.",
     "Qu'est-ce qui fait la richesse de Bagdad selon ce géographe ?", "Sa place au carrefour du commerce", ["Ses mines d'or", "Ses vignobles", "Ses armées"],
     "Capitale des Abbassides, Bagdad est alors l'une des plus grandes villes du monde.", "m-islam"],
-  ["Le pèlerinage de Mansa Moussa", 1324, "Al-Umari, géographe du Caire (vers 1340)",
+  ["Le pèlerinage de Mansa Moussa", 1324, "D'après al-Umari, géographe du Caire (vers 1340), texte adapté",
     "Cet homme a répandu au Caire les flots de sa générosité ; il n'a laissé aucun émir ni titulaire d'une fonction royale sans lui faire don d'une charge d'or.",
     "Quelle conséquence ce séjour eut-il selon al-Umari ?", "L'or perdit de sa valeur au Caire", ["Le Caire déclara la guerre au Mali", "Le sultan du Caire se convertit", "Mansa Moussa fut ruiné"],
     "Al-Umari rapporte que la valeur de l'or au Caire mit des années à se rétablir.", "m-afrique"],
