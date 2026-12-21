@@ -1,6 +1,6 @@
 HDF.add({
   id: "grandeguerre", titre: "La Grande Guerre", sous: "1914 – 1918", debut: 1914, fin: 1919,
-  emoji: "🎖️", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "Quatre années d'une guerre industrielle et totale : 1,4 million de morts français et un pays bouleversé.",
   lecons: [
     ["L'engrenage", "L'Europe est divisée en deux alliances : la *Triple-Entente* (France, Russie, Royaume-Uni) et la *Triplice* (Allemagne, Autriche-Hongrie, Italie). L'assassinat de l'archiduc d'Autriche à *Sarajevo*, le 28 juin 1914, déclenche l'engrenage. *Jean Jaurès*, qui luttait pour la paix, est assassiné le 31 juillet. Le 1er août, la France mobilise ; le 3, l'Allemagne lui déclare la guerre. Tous les partis se rallient à l'*Union sacrée*."],
@@ -53,7 +53,7 @@ HDF.add({
 
 HDF.add({
   id: "entredeuxguerres", titre: "L'entre-deux-guerres", sous: "1919 – 1939", debut: 1919, fin: 1939,
-  emoji: "🎷", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "Des Années folles à la crise, du Front populaire à Munich : vingt ans entre espoir de paix et montée des périls.",
   lecons: [
     ["Les Années folles", "La France victorieuse est épuisée et endettée ; elle compte sur les réparations allemandes et occupe la Ruhr en 1923 pour se faire payer. Puis vient la détente : *Aristide Briand* œuvre à la réconciliation (Locarno, 1925). Paris vibre au rythme du jazz, de l'Art déco, du surréalisme et de Joséphine Baker. En 1920, au congrès de Tours, les socialistes se divisent : naissance du *Parti communiste*."],
@@ -107,7 +107,7 @@ HDF.add({
 
 HDF.add({
   id: "secondeguerre", titre: "La Seconde Guerre mondiale", sous: "1939 – 1945", debut: 1939, fin: 1945,
-  emoji: "✌️", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "La défaite de 1940, l'Occupation, Vichy et la collaboration, mais aussi la France libre, la Résistance et la Libération.",
   lecons: [
     ["La débâcle", "Après huit mois de « *drôle de guerre* » sans combats, l'Allemagne attaque le 10 mai 1940. Ses chars percent à Sedan, contournant la ligne Maginot. En six semaines, l'armée française est disloquée ; huit millions de civils fuient sur les routes : c'est l'*exode*. Le maréchal *Pétain*, appelé au pouvoir, signe l'*armistice* le 22 juin. La France est coupée en deux par une ligne de démarcation."],
@@ -168,7 +168,7 @@ HDF.add({
 
 HDF.add({
   id: "quatrieme", titre: "IVe République et décolonisation", sous: "1946 – 1958", debut: 1946, fin: 1958,
-  emoji: "🏗️", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "La France se reconstruit, lance l'Europe, mais ses gouvernements instables se brisent sur les guerres coloniales.",
   lecons: [
     ["Reconstruire", "À la Libération, tout est à refaire. L'État nationalise Renault, l'électricité, le charbon, les grandes banques ; il planifie la reconstruction avec *Jean Monnet* et reçoit l'aide américaine du *plan Marshall*. En janvier 1946, de Gaulle démissionne, hostile au « régime des partis ». La Constitution d'octobre 1946 fonde la *IVe République*, régime parlementaire où les gouvernements durent en moyenne six mois."],
@@ -224,7 +224,7 @@ HDF.add({
 
 HDF.add({
   id: "cinquieme", titre: "La Ve République gaullienne", sous: "1958 – 1981", debut: 1958, fin: 1981,
-  emoji: "🇫🇷", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "De Gaulle fonde un régime présidentiel, clôt la guerre d'Algérie et affirme l'indépendance nationale. Après Mai 68, la société se transforme.",
   lecons: [
     ["Un nouveau régime", "La Constitution de la *Ve République*, approuvée par référendum le 28 septembre 1958, donne un pouvoir fort au *président* : il nomme le Premier ministre, peut dissoudre l'Assemblée et consulter le peuple par référendum. En *1962*, de Gaulle fait décider que le président sera élu au *suffrage universel direct*. La première élection de ce type a lieu en 1965."],
@@ -283,7 +283,7 @@ HDF.add({
 
 HDF.add({
   id: "aujourdhui", titre: "De Mitterrand à nos jours", sous: "1981 – aujourd'hui", debut: 1981, fin: 2026,
-  emoji: "🌍", ere: "XXe et XXIe siècles",
+  ere: "XXe et XXIe siècles",
   intro: "Alternances, cohabitations, construction européenne, mondialisation, crises et nouveaux défis : l'histoire qui s'écrit sous nos yeux.",
   lecons: [
     ["L'alternance", "Le *10 mai 1981*, *François Mitterrand* est le premier président socialiste de la Ve République. Son gouvernement *abolit la peine de mort* (loi défendue par *Robert Badinter*), accorde la cinquième semaine de congés payés, la retraite à 60 ans, libère les radios et lance la *décentralisation*. Dès 1983, la crise impose le « tournant de la rigueur ». En 1986, la droite gagne les législatives : c'est la première *cohabitation*, avec Jacques Chirac à Matignon."],

@@ -98,7 +98,62 @@
     fil: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>',
     objectifs: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l7-7M16 5h3v3"/>',
     collection: '<rect x="4" y="3" width="11" height="15" rx="2" transform="rotate(-8 9.5 10.5)"/><rect x="9" y="6" width="11" height="15" rx="2"/>',
+    epees: '<path d="M4 4l10 10M4 4h3l10 10M20 4L10 14M20 4h-3L14 7M7 17l-3 3M17 17l3 3M6 14l4 4M18 14l-4 4"/>',
+    chateau: '<path d="M3 21V10h2V7h2v3h2V7h2v3h2V7h2v3h2V7h2v3h2v11z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
+    bouclier: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 3v18M4 11h16"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1-2-.7-1.2.2-2.5 1.5-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+    croix: '<path d="M12 3v18M7 8h10"/>',
+    soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    ampoule: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    drapeau: '<path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/>',
+    laurier: '<path d="M12 20c-4-1-7-5-7-11M12 20c4-1 7-5 7-11"/><path d="M5.5 14c-2 .2-3-1-3-3 2-.2 3 1 3 3zM6 9.5c-1.8-1-2-3-1-4.5 1.6 1 2 2.8 1 4.5zM18.5 14c2 .2 3-1 3-3-2-.2-3 1-3 3zM18 9.5c1.8-1 2-3 1-4.5-1.6 1-2 2.8-1 4.5z"/>',
+    lys: '<path d="M12 3c-2 2.2-2 5.2 0 8 2-2.8 2-5.8 0-8z"/><path d="M12 11c-1-3-5-4-7-2 2 0 4 1 4 4M12 11c1-3 5-4 7-2-2 0-4 1-4 4"/><path d="M7.5 14h9M12 11v10M9 21l3-3 3 3"/>',
+    train: '<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 19l-2 2M16 19l2 2"/><circle cx="9" cy="13" r=".8"/><circle cx="15" cy="13" r=".8"/>',
+    toque: '<path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3.5 2 8.5 2 12 0v-5M22 10v6"/>',
+    medaille: '<path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',
+    note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    lorraine: '<path d="M12 3v18M9 7h6M7 11h10"/>',
+    immeuble: '<path d="M4 21V9l6-3v15M10 21V3h10v18M3 21h18"/><path d="M13 7h1M17 7h1M13 11h1M17 11h1M13 15h1M17 15h1"/>',
+    urne: '<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M9 13.5h6M8 10l2-6h6l-2 6"/>',
+    biface: '<path d="M12 2c4 4 6 9 4 15-1 3-7 3-8 0-2-6 0-11 4-15z"/><path d="M12 6l-1.5 4 1.5 3-1 4"/>',
+    empreinte: '<path d="M9 11c-2.2 0-3.5 2.2-3.5 5.2S7.6 21 9.6 21s3-2 3-4-1.4-6-3.6-6z"/><circle cx="7" cy="6.2" r="1.3"/><circle cx="10" cy="4.6" r="1.1"/><circle cx="13" cy="5.2" r="1"/><circle cx="15.4" cy="6.8" r=".9"/>',
+    epi: '<path d="M12 22V8"/><path d="M12 8c-2-1-3-3-3-5 2 0 3 2 3 5zM12 8c2-1 3-3 3-5-2 0-3 2-3 5zM12 12c-2-.6-4-2-4-5 2 1 4 2 4 5zM12 12c2-.6 4-2 4-5-2 1-4 2-4 5zM12 16c-2-.6-4-2-4-5 2 1 4 2 4 5zM12 16c2-.6 4-2 4-5-2 1-4 2-4 5z"/>',
+    colonne: '<path d="M3 9l9-5 9 5z"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18M4 18h16"/>',
+    arche: '<path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-9a4 4 0 0 1 8 0v9M3 21h18"/>',
+    pagode: '<path d="M12 2v2M7 7h10l-2-3H9zM4 12h16l-3-3H7zM6 12v4M18 12v4M3 16h18M8 16v5M16 16v5"/>',
+    degres: '<path d="M3 21h18M5 21v-4h14v4M7 17v-4h10v4M9 13V9h6v4M11 9V6h2v3"/>',
+    voilier: '<path d="M3 17h18l-2 4H5z"/><path d="M12 3v14M12 3l7 12h-7M12 6l-6 9h6"/>',
+    dome: '<path d="M4 21h16M6 21v-8h12v8M6 13a6 6 0 0 1 12 0M12 7V4M10.5 4h3"/>',
+    telescope: '<path d="M4 14l11-5.5 2 4L6 18z"/><path d="M15 8.5l2.5-1.2 2 4-2.5 1.2M10 16.5 8 21M12 15.5l2 5.5"/>',
+    engrenage: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    casque: '<path d="M4 15a8 8 0 0 1 16 0z"/><path d="M2 15h20M12 7V5"/>',
+    avion: '<path d="M2 14l9-3V5a1.5 1.5 0 0 1 3 0v6l9 3v2l-9-2v4l2 2v1l-3.5-1L9 21v-1l2-2v-4l-9 2z"/>',
+    fusee: '<path d="M12 2c3 2 5 6 5 11l-2 3H9l-2-3c0-5 2-9 5-11z"/><circle cx="12" cy="9" r="1.6"/><path d="M9 16l-3 3 1 2 3-2M15 16l3 3-1 2-3-2"/>',
+    reseau: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7v5M12 12l-5.4 4.6M12 12l5.4 4.6"/>',
+    pousse: '<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
+    etoiles: '<path d="M8 3l1.5 3 3.3.5-2.4 2.3.6 3.3L8 10.6l-3 1.5.6-3.3L3.2 6.5l3.3-.5zM17 11l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.3 1.2.4-2.6-1.9-1.8 2.7-.4z"/>',
+    flamme: '<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 5 5 5 8 1-1 2-2 2-4 2 2 3 4 3 6 0 4-3 7-7 7z"/>',
+    coche: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    loupe: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    plume: '<path d="M20 4C12 4 6 10 5 19l2 1c1-3 3-5 5-6-1-1-1-2 0-3 2 0 4-1 5-3-1 0-2 0-2-1 2-1 4-2 5-3z"/><path d="M5 19l-2 2"/>',
+    boussole: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    lampe: '<path d="M4 13c0 3 3.5 5 8 5s8-2 8-5z"/><path d="M20 13c1-1.2 2.2-.8 2 1M12 10c1.2-1.6 1.2-3.4 0-6-1.2 2.6-1.2 4.4 0 6zM9 21h6"/>',
+    compas: '<circle cx="12" cy="4" r="1.6"/><path d="M11.2 5.5 6 21M12.8 5.5 18 21M8.2 15h7.6"/>',
+    repere: '<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+    losange: '<path d="M12 3l8 9-8 9-8-9z"/>',
+    amphore: '<path d="M9 3h6M10 3v3c-3 1.5-4 4-4 7 0 4 2.5 7 6 8 3.5-1 6-4 6-8 0-3-1-5.5-4-7V3"/><path d="M8 7c-2 0-3 1-3 3M16 7c2 0 3 1 3 3"/>',
+    parchemin: '<path d="M6 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H5a2 2 0 0 1 0-4h1z"/><path d="M9 9h5M9 12h5M9 15h3"/>',
+    logo: '<circle cx="12" cy="13.5" r="7"/><path d="M5 13.5h14M12 6.5c2.2 2 2.2 12 0 14M12 6.5c-2.2 2-2.2 12 0 14"/><path d="M3.6 9.2A9.5 9.5 0 0 1 12 3"/><circle cx="12" cy="3" r="1" fill="currentColor"/>',
     lecon: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+  };
+  const ICONE_CHAP = {
+    prehistoire: "biface", gaule: "colonne", merovingiens: "epees", carolingiens: "rois", capetiens: "chateau", centans: "bouclier",
+    renaissance: "palette", religion: "croix", grandsiecle: "soleil", lumieres: "ampoule", revolution: "drapeau", empire: "laurier",
+    monarchies: "lys", secondempire: "train", troisieme: "toque", grandeguerre: "casque", entredeuxguerres: "note", secondeguerre: "lorraine",
+    quatrieme: "immeuble", cinquieme: "urne", aujourdhui: "monde",
+    "m-humanite": "empreinte", "m-neolithique": "epi", "m-grece": "colonne", "m-empires": "laurier", "m-religions": "lex", "m-islam": "arche",
+    "m-europe": "chateau", "m-asie": "pagode", "m-afrique": "degres", "m-decouvertes": "voilier", "m-empires-modernes": "dome", "m-sciences": "telescope",
+    "m-revolutions": "drapeau", "m-industrie": "engrenage", "m-imperialisme": "carte", "m-guerres": "casque", "m-ww2": "avion", "m-froide": "fusee", "m-aujourdhui": "reseau",
   };
   const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${TRACES[n]}</svg>`;
 
@@ -150,7 +205,7 @@
      est demandée à l'affichage puis gardée en mémoire sur l'appareil.
      ============================================================ */
   const WIKI = COLL.wiki || { pers: {}, chap: {}, ev: {} };
-  const IMG_CLE = "chroniques-de-france-images-v2";
+  const IMG_CLE = "chroniques-de-france-images-v3";
   let IMG = {};
   try { IMG = JSON.parse(localStorage.getItem(IMG_CLE) || "{}"); } catch (e) { IMG = {}; }
   const texteSeul = (h) => {
@@ -161,7 +216,28 @@
   };
   const api = (base, params) => fetch(`${base}?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", ...params })}`).then((r) => r.json());
   async function infosImages(titres) {
-    const manquants = [...new Set(titres)].filter((t) => !(t in IMG));
+    const tous = [...new Set(titres)].filter((t) => !(t in IMG));
+    // « Fichier:… » désigne directement une œuvre précise de Commons (un portrait peint, par exemple).
+    const directs = tous.filter((t) => t.startsWith("Fichier:"));
+    for (let k = 0; k < directs.length; k += 50) {
+      const lot = directs.slice(k, k + 50);
+      const c = await api("https://commons.wikimedia.org/w/api.php", { prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "640", iiextmetadatafilter: "Artist|LicenseShortName|ObjectName|ImageDescription", titles: lot.map((t) => "File:" + t.slice(8)).join("|") });
+      const norm = {};
+      for (const n of c.query.normalized || []) norm[n.to] = n.from;
+      const res = {};
+      for (const pg of c.query.pages || []) {
+        const ii = pg.imageinfo && pg.imageinfo[0];
+        const cle = "Fichier:" + (norm[pg.title] || pg.title).replace(/^File:/, "");
+        if (!ii) { res[cle] = null; continue; }
+        const m = ii.extmetadata || {};
+        const titreOeuvre = texteSeul(m.ObjectName && m.ObjectName.value);
+        const desc = texteSeul(m.ImageDescription && m.ImageDescription.value);
+        res[cle] = { src: ii.thumburl || ii.url, f: pg.title.replace(/^File:/, ""), a: texteSeul(m.Artist && m.Artist.value).slice(0, 80), l: (m.LicenseShortName && m.LicenseShortName.value) || "",
+          t: (titreOeuvre && !/\.(jpe?g|png|svg|tiff?)$/i.test(titreOeuvre) ? titreOeuvre : desc).slice(0, 180) };
+      }
+      for (const t of lot) IMG[t] = res[t] || res["Fichier:" + t.slice(8).replace(/_/g, " ")] || null;
+    }
+    const manquants = tous.filter((t) => !t.startsWith("Fichier:"));
     for (let k = 0; k < manquants.length; k += 50) {
       const lot = manquants.slice(k, k + 50);
       const r = await api("https://fr.wikipedia.org/w/api.php", { redirects: "1", prop: "pageimages", piprop: "thumbnail|name", pithumbsize: "640", pilicense: "free", titles: lot.join("|") });
@@ -241,10 +317,13 @@
      Progression : niveaux, série, badges
      ============================================================ */
   const RANGS = [
-    ["Serf", "🌾"], ["Paysan", "🧑‍🌾"], ["Artisan", "🔨"], ["Bourgeois", "🪙"], ["Écuyer", "🐴"], ["Chevalier", "⚔️"],
-    ["Baron", "🏰"], ["Vicomte", "🎩"], ["Comte", "🦁"], ["Marquis", "💎"], ["Duc", "🦅"], ["Pair de France", "📜"],
-    ["Maréchal", "🎖️"], ["Dauphin", "🐬"], ["Monarque", "👑"], ["Légende", "⚜️"],
+    ["Serf"], ["Paysan"], ["Artisan"], ["Bourgeois"], ["Écuyer"], ["Chevalier"],
+    ["Baron"], ["Vicomte"], ["Comte"], ["Marquis"], ["Duc"], ["Pair de France"],
+    ["Maréchal"], ["Dauphin"], ["Monarque"], ["Légende"],
   ];
+  const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+  // Blason du rang : un écu avec le numéro du rang en chiffres romains.
+  const blason = (n) => `<svg class="ico blason-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 3v6.2c0 5.2-3.7 8.6-8.5 9.8-4.8-1.2-8.5-4.6-8.5-9.8V5.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="12" y="14.6" text-anchor="middle" font-size="${n > 12 ? 5.4 : 6.6}" font-family="Spectral, Georgia, serif" font-weight="600" fill="currentColor">${ROMAINS[n - 1]}</text></svg>`;
   const seuil = (n) => 50 * (n - 1) * (n + 1);
   function niveau(xp) {
     let n = 1;
@@ -263,34 +342,34 @@
   const ereOk = (nom) => P.filter((p) => p.ere === nom).every((p) => S.etoiles[p.id] >= 1);
 
   const BADGES = [
-    ["premier", "🌱", "Premier pas", "Terminer une partie", () => S.stats.parties >= 1],
-    ["lecteur", "📖", "Rat de bibliothèque", "Lire 5 leçons", () => Object.keys(S.lus).length >= 5],
-    ["erudit", "🎓", "Érudit", "Lire toutes les leçons", () => Object.keys(S.lus).length >= P.length],
-    ["parfait", "⭐", "Sans-faute", "3 étoiles à une épreuve", () => Object.values(S.etoiles).some((v) => v >= 3)],
-    ["constellation", "🌟", "Constellation", "Cumuler 30 étoiles", () => totalEtoiles() >= 30],
+    ["premier", "pousse", "Premier pas", "Terminer une partie", () => S.stats.parties >= 1],
+    ["lecteur", "lex", "Rat de bibliothèque", "Lire 5 leçons", () => Object.keys(S.lus).length >= 5],
+    ["erudit", "toque", "Érudit", "Lire toutes les leçons", () => Object.keys(S.lus).length >= P.length],
+    ["parfait", "epreuve", "Sans-faute", "3 étoiles à une épreuve", () => Object.values(S.etoiles).some((v) => v >= 3)],
+    ["constellation", "etoiles", "Constellation", "Cumuler 30 étoiles", () => totalEtoiles() >= 30],
     ["tour", COLL.tour[0], COLL.tour[1], "1 étoile partout", () => P.every((p) => S.etoiles[p.id] >= 1)],
-    ["immortel", "🏛️", "Immortel", "3 étoiles partout", () => P.every((p) => S.etoiles[p.id] >= 3)],
+    ["immortel", "colonne", "Immortel", "3 étoiles partout", () => P.every((p) => S.etoiles[p.id] >= 3)],
     ...(COLL.eres || []).map(([id, emo, nom, ere]) => [id, emo, nom, `Finir : ${ere}`, () => ereOk(ere)]),
-    ["flamme3", "🔥", "Assidu", "3 jours de suite", () => S.serie >= 3],
-    ["flamme7", "☄️", "Semaine parfaite", "7 jours de suite", () => S.serie >= 7],
-    ["flamme30", "🌋", "Inarrêtable", "30 jours de suite", () => S.serie >= 30],
-    ["cent", "💯", "Centurion", "100 bonnes réponses", () => S.stats.ok >= 100],
-    ["mille", "🧠", "Mémoire d'éléphant", "1 000 bonnes réponses", () => S.stats.ok >= 1000],
-    ["chrono", "⏳", "Maître du temps", "10 cartes en Chronologie", () => S.rec.chrono >= 10],
-    ["sniper", "🎯", "Dans le mille", "Trouver une année exacte", () => S.stats.exact >= 1],
-    ["limier", "🕵️", "Fin limier", "15/15 à Qui suis-je ?", () => S.rec.qui >= 15],
-    ["survivant", "⚡", "Survivant", "25 points en Survie", () => S.rec.survie >= 25],
-    ["couronne", "👑", "Généalogiste", "10/10 aux Successions", () => S.rec.rois >= 10],
-    ["cartes", "🃏", "Bonne mémoire", "Maîtriser 50 cartes", () => maitrisees() >= 50],
-    ["defi", "📅", "Au rendez-vous", "Relever un défi du jour", () => S.defi.n >= 1],
-    ["defi7", "🗓️", "Fidèle", "Relever 7 défis du jour", () => S.defi.n >= 7],
-    ["plume", "🪶", "Plume d'or", "10/10 à Qui a dit ?", () => S.rec.cit >= 10],
-    ["lexico", "📚", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
-    ["globe", "🧭", "Globe-trotteur", `9/10 à ${COLL.croiseTitre}`, () => S.rec.monde >= 9],
-    ["repenti", "🩹", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
-    ["demeleur", "🧚", "Démêleur", "10/10 à Légende ou histoire ?", () => S.rec.leg >= 10],
-    ["cartographe", "🗺️", "Cartographe", "400 points à Où ça s'est passé ?", () => S.rec.ou >= 400],
-    ["archiviste", "📜", "Archiviste", "8/10 aux Documents d'époque", () => S.rec.doc >= 8],
+    ["flamme3", "flamme", "Assidu", "3 jours de suite", () => S.serie >= 3],
+    ["flamme7", "flamme", "Semaine parfaite", "7 jours de suite", () => S.serie >= 7],
+    ["flamme30", "flamme", "Inarrêtable", "30 jours de suite", () => S.serie >= 30],
+    ["cent", "coche", "Centurion", "100 bonnes réponses", () => S.stats.ok >= 100],
+    ["mille", "ampoule", "Mémoire d'éléphant", "1 000 bonnes réponses", () => S.stats.ok >= 1000],
+    ["chrono", "chrono", "Maître du temps", "10 cartes en Chronologie", () => S.rec.chrono >= 10],
+    ["sniper", "annee", "Dans le mille", "Trouver une année exacte", () => S.stats.exact >= 1],
+    ["limier", "loupe", "Fin limier", "15/15 à Qui suis-je ?", () => S.rec.qui >= 15],
+    ["survivant", "survie", "Survivant", "25 points en Survie", () => S.rec.survie >= 25],
+    ["couronne", "rois", "Généalogiste", "10/10 aux Successions", () => S.rec.rois >= 10],
+    ["cartes", "cartes", "Bonne mémoire", "Maîtriser 50 cartes", () => maitrisees() >= 50],
+    ["defi", "defi", "Au rendez-vous", "Relever un défi du jour", () => S.defi.n >= 1],
+    ["defi7", "defi", "Fidèle", "Relever 7 défis du jour", () => S.defi.n >= 7],
+    ["plume", "plume", "Plume d'or", "10/10 à Qui a dit ?", () => S.rec.cit >= 10],
+    ["lexico", "lex", "Lexicographe", "10/10 au Mot juste", () => S.rec.lex >= 10],
+    ["globe", "boussole", "Globe-trotteur", `9/10 à ${COLL.croiseTitre}`, () => S.rec.monde >= 9],
+    ["repenti", "erreurs", "Rattrapage", "Corriger 20 erreurs", () => S.stats.corrigees >= 20],
+    ["demeleur", "parchemin", "Démêleur", "10/10 à Légende ou histoire ?", () => S.rec.leg >= 10],
+    ["cartographe", "carte", "Cartographe", "400 points à Où ça s'est passé ?", () => S.rec.ou >= 400],
+    ["archiviste", "doc", "Archiviste", "8/10 aux Documents d'époque", () => S.rec.doc >= 8],
   ];
   function nouveauxBadges() {
     const gagnes = [];
@@ -501,8 +580,8 @@
         ${sceau ? `<div class="score">${esc(score)}</div>` : ""}
         ${detail ? `<p class="muted">${detail}</p>` : ""}
         <p class="gain">+${xp} XP</p>
-        ${apres > avant ? `<div class="nouveau"><span class="nouveau-ico">${RANGS[apres - 1][1]}</span><span>Nouveau rang : <b>${RANGS[apres - 1][0]}</b></span></div>` : ""}
-        ${badges.map((b) => `<div class="nouveau"><span class="nouveau-ico">${b[1]}</span><span>Badge obtenu : <b>${b[2]}</b><small>${b[3]}</small></span></div>`).join("")}
+        ${apres > avant ? `<div class="nouveau"><span class="nouveau-ico">${blason(apres)}</span><span>Nouveau rang : <b>${RANGS[apres - 1][0]}</b></span></div>` : ""}
+        ${badges.map((b) => `<div class="nouveau"><span class="nouveau-ico">${ico(b[1])}</span><span>Badge obtenu : <b>${b[2]}</b><small>${b[3]}</small></span></div>`).join("")}
         ${gainsHtml(gains)}
         ${gains.length ? `<a class="btn or large" href="#/collection" id="fin-boosters">Ouvrir ${gains.length > 1 ? "mes boosters" : "mon booster"}</a>` : ""}
         <div class="rangee">
@@ -1084,7 +1163,8 @@
      ============================================================ */
   function vueAccueil() {
     const n = niveau(S.xp);
-    const [rang, embleme] = RANGS[n - 1];
+    const [rang] = RANGS[n - 1];
+    const embleme = blason(n);
     const bas = seuil(n), haut = n < RANGS.length ? seuil(n + 1) : null;
     const pct = haut ? ((S.xp - bas) / (haut - bas)) * 100 : 100;
     const prochainIdx = P.findIndex((p, i) => ouvert(i) && !(S.etoiles[p.id] >= 1));
@@ -1244,7 +1324,7 @@
         ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}
         ${modeBtn("cartes", "cartes", "Cartes mémoire", "Dates, personnages et mots en répétition espacée.")}
         <h2 class="groupe">Objectifs du chapitre</h2>
-        <ul class="obj-liste">${objectifs().filter((o) => o.groupe === `chap:${id}`).map((o) => `<li class="${fait(o) ? "fait" : ""}"><span class="obj-puce p-${o.palier}${fait(o) ? " fait" : ""}">${fait(o) ? "✓" : PALIERS[o.palier][1]}</span><span>${esc(o.titre)}${o.prog && !fait(o) ? ` <small>${o.prog().join(" / ")}</small>` : ""}</span><small class="obj-gain">${PALIERS[o.palier][0]}</small></li>`).join("")}</ul>
+        <ul class="obj-liste">${objectifs().filter((o) => o.groupe === `chap:${id}`).map((o) => `<li class="${fait(o) ? "fait" : ""}"><span class="obj-puce p-${o.palier}${fait(o) ? " fait" : ""}">${fait(o) ? "✓" : icoPalier(o.palier)}</span><span>${esc(o.titre)}${o.prog && !fait(o) ? ` <small>${o.prog().join(" / ")}</small>` : ""}</span><small class="obj-gain">${PALIERS[o.palier][0]}</small></li>`).join("")}</ul>
         ${e && suiv && ouvert(idx + 1) ? `<a class="btn second large" href="#/p/${suiv.id}">Chapitre suivant : ${esc(suiv.titre)}</a>` : ""}`;
     }
     return `
@@ -1281,7 +1361,7 @@
     return `
       <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : `Les questions portent sur tes ${pluriel(n, "chapitre")} ouvert${n > 1 ? "s" : ""}.`}</p></header>
       <h2 class="groupe">Collection</h2>
-      <a class="mode" href="#/collection">${ico("collection")}<span><b>Ma collection</b><small>${pluriel(KC.catalogue().liste.filter((c) => KC.etat().cartes[c.id]).length, "carte")} sur ${KC.catalogue().liste.length}${KC.etat().boosters.length ? ` · ${pluriel(KC.etat().boosters.length, "booster")} à ouvrir` : ""}</small></span>${KC.etat().boosters.length ? `<span class="rec">${KC.etat().boosters.length} ✦</span>` : ""}</a>
+      <a class="mode" href="#/collection">${ico("collection")}<span><b>Ma collection</b><small>${pluriel(KC.catalogue().liste.filter((c) => KC.etat().cartes[c.id]).length, "carte")} sur ${KC.catalogue().liste.length}${KC.etat().boosters.length ? ` · ${pluriel(KC.etat().boosters.length, "booster")} à ouvrir` : ""}</small></span>${KC.etat().boosters.length ? `<span class="rec">${pluriel(KC.etat().boosters.length, "booster")}</span>` : ""}</a>
       <a class="mode" href="#/objectifs">${ico("objectifs")}<span><b>Objectifs</b><small>Remplis-les pour gagner des boosters bronze, argent, or et légendaires.</small></span><span class="rec">${objectifs().filter(fait).length}/${objectifs().length}</span></a>
       <h2 class="groupe">Arcade</h2>
       ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", S.rec.chrono ? `record ${S.rec.chrono}` : "")}
@@ -1336,7 +1416,9 @@
       }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
     }
     const vide = `<p class="muted" id="vide" hidden>Aucun résultat.</p>`;
-    const tabs = [["frise", "Événements"], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ...(ROIS.length ? [["rois", "Souverains"]] : [])];
+    // L'histoire croisée (France et monde) est rangée ici, en premier onglet après les événements.
+    if (onglet === "croise") corps = vueMonde().replace(/^\s*<header class="entete">[\s\S]*?<\/header>/, `<p class="chapo">${esc(COLL.croiseIntro)}</p>`);
+    const tabs = [["frise", "Événements"], ["croise", COLL.croiseTitre], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ...(ROIS.length ? [["rois", "Souverains"]] : [])];
     return `
       <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${LIEUX.length} lieux, ${PERS.length} personnages, ${DOCS.length} documents, ${LEX.length} mots et ${CIT.length} citations${ROIS.length ? `, ${ROIS.length} chefs d'État` : ""}.</p></header>
       <div class="onglets">${tabs.map(([k, l]) => `<button class="${onglet === k ? "actif" : ""}" data-frise="${k}">${l}</button>`).join("")}</div>
@@ -1354,7 +1436,7 @@
         <div><b>${taux}<small> %</small></b><span>de réussite</span></div>
       </div>
       <h2 class="groupe">Badges <small>${Object.keys(S.badges).length} sur ${BADGES.length}</small></h2>
-      <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="medaille">${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small></div>`).join("")}</div>
+      <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="medaille">${ico(b[1])}</span><b>${b[2]}</b><small>${b[3]}</small></div>`).join("")}</div>
 
       <h2 class="groupe">Histoire explorée</h2>
       ${basculeCollection()}
@@ -1392,10 +1474,10 @@
     else if (route === "fils") { html = vueFils(); tab = "parcours"; }
     else if (route === "fil") { html = vueFil(a); tab = "parcours"; }
     else if (route === "p" && PAR_ID[a]) { html = vuePeriode(a, b || "lecon"); tab = "parcours"; }
-    else if (route === "monde") { html = vueMonde(); tab = "monde"; }
+    else if (route === "monde") { ongletFrise = "croise"; history.replaceState(null, "", "#/frise"); html = vueFrise(ongletFrise); tab = "frise"; }
     else if (route === "jeux") { html = vueJeux(); tab = "jeux"; }
-    else if (route === "collection") { html = vueCollection(); tab = "jeux"; }
-    else if (route === "objectifs") { html = vueObjectifs(); tab = "jeux"; }
+    else if (route === "collection") { html = vueCollection(); tab = "collection"; }
+    else if (route === "objectifs") { html = vueObjectifs(); tab = "collection"; }
     else if (route === "frise") { html = vueFrise(ongletFrise); tab = "frise"; }
     else if (route === "profil") { html = vueProfil(); tab = "profil"; }
     else { html = vueAccueil(); tab = "accueil"; }
@@ -1420,7 +1502,7 @@
       cartes: () => cartesMemoire(pids),
       cit: () => serie("cit", "Qui a dit ?", "cit", pids),
       lex: () => serie("lex", "Le mot juste", "lex", pids),
-      liens: () => avantApres(pid ? [pid] : location.hash.startsWith("#/monde") && ereMonde && ereMonde !== "tout" ? P.filter((p) => p.ere === ereMonde).map((p) => p.id) : pids),
+      liens: () => avantApres(pid ? [pid] : location.hash.startsWith("#/frise") && ongletFrise === "croise" && ereMonde && ereMonde !== "tout" ? P.filter((p) => p.ere === ereMonde).map((p) => p.id) : pids),
       erreurs: mesErreurs,
       ou: () => ouCa(pids),
       leg: () => legendeOuHistoire(pid ? [pid] : a_fil === "legendes" ? P.map((p) => p.id) : pids),
@@ -1504,8 +1586,6 @@
 
   /* Icônes de la barre de navigation. */
   $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = ico(l.dataset.tab); });
-  const navCroise = $('#nav a[data-tab="monde"]');
-  if (navCroise) navCroise.lastChild.textContent = COLL.autre;
   document.title = COLL.marque;
 
   window.addEventListener("hashchange", () => { document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0); });
@@ -1552,15 +1632,19 @@
     const legende = c.fiab.includes("l") ? " · légende" : "";
     let visuel, corps;
     if (c.sorte === "p") {
-      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono" aria-hidden="true">${esc(initiales(c.nom))}</span><span class="cc-fam">${c.fam[2]} ${c.fam[1]}</span>${marques}</div>`;
+      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono" aria-hidden="true">${esc(initiales(c.nom))}</span><span class="cc-fam">${ico(c.fam[2])}${c.fam[1]}</span>${marques}</div>`;
       corps = `${mini ? "" : `<p class="cc-role">${esc(c.role)} <span>${esc(c.date)}</span></p>`}
         <dl class="cc-valeurs">${KC.STATS.map(([k, nom]) => `<div><dt>${nom}</dt><dd><i style="width:${c.stats[k]}%"></i><b>${c.stats[k]}</b></dd></div>`).join("")}</dl>`;
     } else if (c.sorte === "e") {
-      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${c.emoji || "📅"}</span><span class="cc-fam">◷ Événement</span>${marques}</div>`;
+      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(ICONE_CHAP[c.pid] || "defi")}</span><span class="cc-fam">${ico("defi")}Événement</span>${marques}</div>`;
       corps = `<p class="cc-date">${esc(an(c.annee))}${legende}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
+    } else if (c.sorte === "o") {
+      const icoType = { "Œuvre d'art": "palette", Monument: "colonne", Objet: "amphore", Invention: "ampoule", Texte: "plume", Fossile: "biface" }[c.type] || "palette";
+      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(icoType)}</span><span class="cc-fam">${ico(icoType)}${esc(c.type)}</span>${marques}</div>`;
+      corps = `<p class="cc-date">${esc(c.date)}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
     } else {
       fondsCartes();
-      visuel = `<div class="cc-portrait cc-lieu">${miniCarte(c)}<span class="cc-fam">⌖ Lieu</span>${marques}</div>`;
+      visuel = `<div class="cc-portrait cc-lieu">${miniCarte(c)}<span class="cc-fam">${ico("repere")}Lieu</span>${marques}</div>`;
       corps = `<p class="cc-date">${esc(an(c.annee))}${legende}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
     }
     return `<article class="${cls}" data-carte="${esc(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${KC.SORTES[c.sorte][0].toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}">
@@ -1608,7 +1692,8 @@
   }
 
   /* ---------- Objectifs ---------- */
-  const PALIERS = { bronze: ["Bronze", "🥉"], argent: ["Argent", "🥈"], or: ["Or", "🥇"], legendaire: ["Légendaire", "👑"] };
+  const PALIERS = { bronze: ["Bronze", "medaille"], argent: ["Argent", "medaille"], or: ["Or", "medaille"], legendaire: ["Légendaire", "rois"] };
+  const icoPalier = (pal) => ico(PALIERS[pal][1], `pal-${pal}`);
   const meilleur = (mode) => S.res.jeu[mode] || 0;
   const meilleurChap = (pid, mode) => ((S.res.chap[pid] || {})[mode]) || 0;
   const pct = (r) => `${Math.round(r * 100)} %`;
@@ -1678,7 +1763,7 @@
     if (gains.length) KC.sauver();
     return gains;
   }
-  const gainsHtml = (gains) => gains.map((o) => `<div class="nouveau"><span class="nouveau-ico">${PALIERS[o.palier][1]}</span><span>Booster ${PALIERS[o.palier][0].toLowerCase()} gagné<small>${esc(o.titre)}${o.pid ? ` · ${esc(titreChap(COLL.id, o.pid))}` : ""}</small></span></div>`).join("");
+  const gainsHtml = (gains) => gains.map((o) => `<div class="nouveau"><span class="nouveau-ico">${icoPalier(o.palier)}</span><span>Booster ${PALIERS[o.palier][0].toLowerCase()} gagné<small>${esc(o.titre)}${o.pid ? ` · ${esc(titreChap(COLL.id, o.pid))}` : ""}</small></span></div>`).join("");
 
   // Note le meilleur résultat de chaque jeu, au total et par chapitre.
   function noterResultat(r) {
@@ -1694,11 +1779,11 @@
   function vueObjectifs() {
     const L = objectifs();
     const n = L.filter(fait).length;
-    const puce = (o) => `<span class="obj-puce p-${o.palier}${fait(o) ? " fait" : ""}" title="${esc(o.titre)} : booster ${PALIERS[o.palier][0].toLowerCase()}">${fait(o) ? "✓" : PALIERS[o.palier][1]}</span>`;
+    const puce = (o) => `<span class="obj-puce p-${o.palier}${fait(o) ? " fait" : ""}" title="${esc(o.titre)} : booster ${PALIERS[o.palier][0].toLowerCase()}">${fait(o) ? "✓" : icoPalier(o.palier)}</span>`;
     const ligne = (o) => `<li class="${fait(o) ? "fait" : ""}">${puce(o)}<span>${esc(o.titre)}${o.prog && !fait(o) ? ` <small>${o.prog().join(" / ")}</small>` : ""}</span><small class="obj-gain">${PALIERS[o.palier][0]}</small></li>`;
     return `
       <header class="entete"><h1>Objectifs</h1><p>${n} sur ${L.length} remplis dans l'histoire ${esc(COLL.dansAutre === "en France" ? "du monde" : "de France")}. Chaque objectif donne un booster de cartes : plus il est difficile, meilleur est le booster.</p></header>
-      <div class="paliers-legende">${Object.entries(KC.BOOSTERS).map(([k, b]) => `<span><b>${PALIERS[k][1]} ${b.nom}</b> ${b.n} cartes${b.min ? `, dont une ${NOM_RARETE[KC.RARETES[b.min][0]].toLowerCase()} ou mieux` : ""}</span>`).join("")}</div>
+      <div class="paliers-legende">${Object.entries(KC.BOOSTERS).map(([k, b]) => `<span>${icoPalier(k)}<b>${b.nom}</b> ${b.n} cartes${b.min ? `, dont une ${NOM_RARETE[KC.RARETES[b.min][0]].toLowerCase()} ou mieux` : ""}</span>`).join("")}</div>
       <p class="muted">Et chaque jour, le défi du jour rapporte un booster bronze.</p>
       <h2 class="groupe">Jeux</h2>
       <ul class="obj-jeux">${JEUX_OBJ.map(([k, nom]) => { const os = L.filter((o) => o.groupe === `jeu:${k}`); return `<li><span><b>${esc(nom)}</b><small>meilleur : ${pct(meilleur(k))}</small></span><span class="obj-puces">${os.map(puce).join("")}</span></li>`; }).join("")}</ul>
@@ -1720,9 +1805,9 @@
     const a = (xs) => xs.filter((c) => E.cartes[c.id]).length;
     const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<span class="r-${r}">${gemmes(r)} ${nom} <b>${a(xs)}/${xs.length}</b></span>`; }).join("");
     return `
-      <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements et lieux des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
+      <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
       <div class="raretes">${parRarete}</div>
-      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><span class="b-ico" aria-hidden="true">${PALIERS[b.palier][1]}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
+      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}
       ${Object.keys(COLLECTIONS).length > 1 ? `<div class="bascule" role="group" aria-label="Histoire">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === colAlbum ? "actif" : ""}" aria-pressed="${c.id === colAlbum}" data-album="${c.id}">${esc(c.nom)}</button>`).join("")}</div>` : ""}
       <div class="puces filtres-album">${[["tout", "Tout"], ...Object.entries(KC.SORTES).map(([k, v]) => [k, v[1]])].map(([k, l]) => `<button class="${k === sorteAlbum ? "actif" : ""}" data-sorte="${k}">${l}</button>`).join("")}</div>
@@ -1768,7 +1853,7 @@
           <div class="paquet-haut"><span class="rainure"></span></div>
           <div class="paquet-corps">
             <span class="paquet-logo">Chroniques</span>
-            <span class="paquet-ico">${PALIERS[pal][1]}</span>
+            <span class="paquet-ico">${ico("logo")}</span>
             <b>${esc(titre)}</b>
             <small>${PALIERS[pal][0]} · ${r.tirees.length} cartes</small>
           </div>
@@ -1831,7 +1916,7 @@
     function sortirCartes() {
       const pile = r.tirees.map((t, j) => `
         <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
-          <div class="face-dos b-${pal}"><span>${PALIERS[pal][1]}</span><small>Chroniques</small></div>
+          <div class="face-dos b-${pal}"><span>${ico("logo")}</span><small>Chroniques</small></div>
           <div class="face-avant">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
         </div>`).join("");
       $(".scene-paquet").insertAdjacentHTML("beforeend", `<div class="pile" id="pile">${pile}</div><div class="revelees" id="revelees" aria-live="polite"></div>`);

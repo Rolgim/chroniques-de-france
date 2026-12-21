@@ -69,14 +69,14 @@ window.HDF = window.creerCollection({
   croiseIntro: "Deux histoires côte à côte. À gauche ce qui se passe en France, à droite ailleurs ; chaque événement du monde dit ce qu'il change pour la France.",
   carteNom: "Carte de France",
   seuilKm: 300,
-  tour: ["🗺️", "Tour de France"],
+  tour: ["carte", "Tour de France"],
   eres: [
-    ["antique", "🏺", "Antiquaire", "Préhistoire et Antiquité"],
-    ["medieval", "🏰", "Médiéviste", "Moyen Âge"],
-    ["moderne", "☀️", "Courtisan", "Temps modernes"],
-    ["revolution", "🗽", "Sans-culotte", "Révolution et Empire"],
-    ["xix", "🚂", "Enfant du siècle", "XIXe siècle"],
-    ["xx", "🌍", "Contemporain", "XXe et XXIe siècles"],
+    ["antique", "amphore", "Antiquaire", "Préhistoire et Antiquité"],
+    ["medieval", "chateau", "Médiéviste", "Moyen Âge"],
+    ["moderne", "soleil", "Courtisan", "Temps modernes"],
+    ["revolution", "drapeau", "Sans-culotte", "Révolution et Empire"],
+    ["xix", "train", "Enfant du siècle", "XIXe siècle"],
+    ["xx", "monde", "Contemporain", "XXe et XXIe siècles"],
   ],
 });
 Object.assign(window.HDF, {

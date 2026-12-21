@@ -4,6 +4,16 @@
    Seuls les personnages morts avant l'invention de la photographie sont illustrés : ce sont des œuvres d'art, jamais des photos de personnes. */
 HDF.wiki = {
  "pers": {
+  "L'homme de Tautavel": "Homme de Tautavel",
+  "L'homme de Néandertal": "Homme de Néandertal",
+  "L'homme de Cro-Magnon": "Homme de Cro-Magnon",
+  "La Dame de Brassempouy": "Dame de Brassempouy",
+  "Brennus": "Brennus (IVe siècle av. J.-C.)",
+  "L'empereur Claude": "Claude (empereur romain)",
+  "Clotilde": "Clotilde (épouse de Clovis Ier)",
+  "Pharamond": "Pharamond",
+  "Le roi Gradlon": "Gradlon",
+  "Roland": "Chanson de Roland",
   "Vercingétorix": "Vercingétorix",
   "Jules César": "Jules César",
   "Saint Martin de Tours": "Martin de Tours",
