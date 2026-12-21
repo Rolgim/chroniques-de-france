@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v18";
+const VERSION = "chroniques-v19";
 // Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
 const IMAGES = "chroniques-images";
 const FICHIERS = [
@@ -61,7 +61,9 @@ const FICHIERS = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // « reload » : on va chercher chaque fichier sur le serveur, jamais dans le cache HTTP du navigateur,
+  // pour ne jamais installer une version à moitié ancienne.
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -72,7 +74,9 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-/* Cache d'abord, puis rafraîchissement en arrière-plan. */
+/* Cache d'abord, sans rafraîchir les fichiers un par un en arrière-plan : on mélangerait l'ancienne
+   et la nouvelle version (nouvelle page, ancien script). Une nouvelle version arrive d'un bloc,
+   par l'installation d'un nouveau service worker quand VERSION change. */
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method === "GET" && new URL(req.url).hostname === "upload.wikimedia.org") {
@@ -91,10 +95,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const enCache = await cache.match(req, { ignoreSearch: true });
-      const reseau = fetch(req)
-        .then((rep) => { if (rep.ok) cache.put(req, rep.clone()); return rep; })
-        .catch(() => enCache || cache.match("index.html"));
-      return enCache || reseau;
+      if (enCache) return enCache;
+      return fetch(req).catch(() => cache.match("index.html"));
     })
   );
 });
