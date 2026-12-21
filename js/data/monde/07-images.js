@@ -1,6 +1,7 @@
 /* Monde : images (titres d'articles de Wikipédia en français). Personnages morts avant 1840 seulement : œuvres d'art, jamais de photos de personnes. */
 HM.wiki = {
  "pers": {
+  "Théodora": "Théodora (impératrice, épouse de Justinien Ier)",
   "Lucy": "Lucy (australopithèque)",
   "Toumaï": "Toumaï",
   "Hammurabi": "Hammurabi",
