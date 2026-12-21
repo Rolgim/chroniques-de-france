@@ -566,8 +566,14 @@ a.mode { text-decoration: none; color: inherit; }
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
   cursor: pointer; text-align: left;
 }
-.carte-col.r-rare { border-color: var(--bleu); }
-.carte-col.r-legendaire { border-color: var(--ocre); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocre) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--ocre) 25%, transparent); }
+.carte-col { --rar: var(--ligne); }
+.r-peu { --rar: #5f9a63; }
+.r-rare { --rar: #3f6fa8; }
+.r-epique { --rar: #8a4fb0; }
+.r-legendaire { --rar: #c49a1e; }
+.carte-col.r-peu, .carte-col.r-rare, .carte-col.r-epique, .carte-col.r-legendaire { border-color: var(--rar); }
+.carte-col.r-epique { box-shadow: 0 0 0 1px var(--rar); }
+.carte-col.r-legendaire { box-shadow: 0 0 0 2px color-mix(in srgb, var(--rar) 40%, transparent), 0 6px 18px color-mix(in srgb, var(--rar) 30%, transparent); background: linear-gradient(170deg, color-mix(in srgb, var(--rar) 10%, var(--surface)), var(--surface) 45%); }
 .carte-col.f-souverain { --fam: #6b3a7d; }
 .carte-col.f-guerrier { --fam: #a62639; }
 .carte-col.f-croyant { --fam: #a87d12; }
@@ -578,8 +584,8 @@ a.mode { text-decoration: none; color: inherit; }
 .carte-col header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .carte-col header b { font-family: var(--serif); font-size: 1.12rem; font-weight: 600; line-height: 1.15; }
 .gemme { color: var(--muted); font-size: .7rem; letter-spacing: 1px; white-space: nowrap; }
-.r-rare .gemme { color: var(--bleu); }
-.r-legendaire .gemme { color: var(--ocre); }
+.gemme { color: var(--rar, var(--muted)); }
+.r-commune .gemme { color: var(--muted); }
 .cc-portrait {
   position: relative; aspect-ratio: 4 / 3; border-radius: 9px; overflow: hidden;
   background: var(--fam); display: grid; place-items: center;
@@ -630,7 +636,7 @@ a.mode { text-decoration: none; color: inherit; }
 }
 .booster .b-ico { font-size: 1.4rem; color: #dcb558; }
 .booster b { font-family: var(--serif); font-size: 1.05rem; line-height: 1.2; }
-.booster small { opacity: .8; font-size: .78rem; }
+.booster small { color: rgba(255, 255, 255, .82); font-size: .78rem; }
 .vide-boosters { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 22px; background: var(--surface); border: 1px dashed var(--ligne); border-radius: var(--r); }
 .vide-boosters p { margin: 0; color: var(--muted); }
 .ouverture { text-align: center; }
@@ -644,31 +650,55 @@ a.mode { text-decoration: none; color: inherit; }
 .carte-zoom .cz .carte-col { max-width: none; }
 .carte-zoom .cz > p { color: #e6e9e3; font-family: var(--serif); font-size: 1rem; line-height: 1.55; margin: 12px 2px 0; text-align: left; }
 
-/* Duel */
-.champ { display: grid; gap: 6px; margin: 0 0 18px; font-size: .9rem; color: var(--muted); }
-.champ input { font: inherit; font-size: 1.05rem; color: var(--encre); padding: 10px 12px; border: 1.5px solid var(--ligne); border-radius: var(--r); background: var(--surface); }
-.duel-choix { display: grid; gap: 10px; margin-bottom: 22px; }
-.regles { padding-left: 20px; line-height: 1.55; }
-.regles li { margin-bottom: 10px; }
-.etape { font-size: 1.05rem; }
-.qr-bloc { background: #fff; padding: 12px; border-radius: 12px; width: min(330px, 86vw); margin: 10px auto 16px; }
-.qr-bloc .qr { display: block; width: 100%; height: auto; }
-.scan { position: relative; width: min(360px, 90vw); aspect-ratio: 1; margin: 10px auto 14px; border-radius: 14px; overflow: hidden; background: #000; }
-.scan video { width: 100%; height: 100%; object-fit: cover; }
-.scan .viseur { position: absolute; inset: 16%; border: 3px solid rgba(255, 255, 255, .85); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .25); }
-.scan p { color: #fff; padding: 20px; }
-.code-texte { margin: 6px 0 16px; font-size: .9rem; color: var(--muted); }
-.code-texte textarea { width: 100%; font: .8rem/1.3 ui-monospace, monospace; padding: 8px; margin: 8px 0; border: 1px solid var(--ligne); border-radius: var(--r); background: var(--surface); color: var(--encre); word-break: break-all; }
-.centre { text-align: center; }
-.liste-chap { display: grid; gap: 8px; margin-bottom: 20px; }
-.chap-duel { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; text-align: left; padding: 10px 12px; border: 1.5px solid var(--ligne); border-radius: var(--r); background: var(--surface); color: var(--encre); cursor: pointer; }
-.chap-duel span { grid-row: span 2; font-size: 1.2rem; }
-.chap-duel b { font-family: var(--serif); font-weight: 600; }
-.chap-duel small { color: var(--muted); font-size: .8rem; }
-.chap-duel:hover { border-color: var(--bleu); }
-.adv-prog { font-size: .85rem; color: var(--muted); margin: -4px 0 10px; }
-.score-bataille { font-size: 1.1rem; text-align: center; }
-.score-bataille b { font-family: var(--serif); font-size: 1.5rem; }
-.face-a-face { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
-.face-a-face small { display: block; text-align: center; margin-bottom: 6px; color: var(--muted); font-size: .8rem; }
-.btn.collant { position: sticky; bottom: 12px; margin-top: 16px; }
+
+/* Cartes événements et lieux */
+.carte-col.s-e { --fam: #3d4a57; }
+.carte-col.s-l { --fam: #c9d4dd; }
+.cc-emoji { font-size: 3rem; }
+.carte-col.mini .cc-emoji { font-size: 1.7rem; }
+.cc-lieu { background: #c9d4dd; }
+.cc-lieu .mc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mc-voisins { fill: #e7ebe4; stroke: #b9c3bd; stroke-width: 1; }
+.mc-terre { fill: #f6f4ec; stroke: #8a979f; stroke-width: 1.2; }
+.mc-halo { fill: var(--carmin); opacity: .22; }
+.mc-point { fill: var(--carmin); stroke: #fff; stroke-width: 3; }
+.cc-date { margin: 0; font-family: var(--serif); font-size: 1rem; font-weight: 600; }
+.cc-desc { margin: 0; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.carte-col.mini .cc-date { font-size: .72rem; }
+.carte-col.dos .gemme { font-size: .55rem; color: var(--rar, var(--muted)); }
+.raretes { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 20px; font-size: .82rem; color: var(--muted); }
+.raretes b { color: var(--encre); font-weight: 600; }
+.filtres-album { margin: 0 0 10px; }
+.filtres-album button { min-height: 34px; padding: 0 12px; border: 1.5px solid var(--ligne); border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: .86rem; }
+.filtres-album button.actif { background: var(--encre); border-color: var(--encre); color: var(--papier); }
+
+/* Boosters par palier */
+.booster.b-bronze { background: linear-gradient(160deg, #9a6a3c, #3e2a1a 75%); }
+.booster.b-argent { background: linear-gradient(160deg, #8d99a3, #2c3740 75%); }
+.booster.b-or { background: linear-gradient(160deg, #c49a1e, #4a3608 75%); }
+.booster.b-legendaire { background: linear-gradient(160deg, #8a4fb0, #c49a1e 55%, #2a1638); }
+.carte-col.face-cachee.b-bronze { background: linear-gradient(160deg, #9a6a3c, #3e2a1a 75%); }
+.carte-col.face-cachee.b-argent { background: linear-gradient(160deg, #8d99a3, #2c3740 75%); }
+.carte-col.face-cachee.b-or { background: linear-gradient(160deg, #c49a1e, #4a3608 75%); }
+.carte-col.face-cachee.b-legendaire { background: linear-gradient(160deg, #8a4fb0, #c49a1e 55%, #2a1638); }
+
+/* Objectifs */
+.paliers-legende { display: grid; gap: 4px; font-size: .88rem; margin-bottom: 6px; }
+.paliers-legende b { font-weight: 600; margin-right: 4px; }
+.obj-jeux, .obj-chaps, .obj-liste { list-style: none; margin: 0 0 10px; padding: 0; }
+.obj-jeux li, .obj-chaps li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ligne); }
+.obj-jeux li b, .obj-chaps li b { font-family: var(--serif); font-weight: 600; }
+.obj-jeux small, .obj-chaps small { display: block; color: var(--muted); font-size: .8rem; }
+.obj-chaps a { text-decoration: none; color: inherit; }
+.obj-puces { display: flex; gap: 5px; flex-shrink: 0; }
+.obj-puce { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--ligne); font-size: .95rem; filter: grayscale(1); opacity: .55; }
+.obj-puce.fait { filter: none; opacity: 1; border-style: solid; color: #fff; font-weight: 700; font-size: .85rem; }
+.obj-puce.p-bronze.fait { background: #9a6a3c; border-color: #9a6a3c; }
+.obj-puce.p-argent.fait { background: #7d8a94; border-color: #7d8a94; }
+.obj-puce.p-or.fait { background: #c49a1e; border-color: #c49a1e; }
+.obj-puce.p-legendaire.fait { background: #8a4fb0; border-color: #8a4fb0; }
+.obj-liste li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ligne); }
+.obj-liste li.fait > span:nth-child(2) { color: var(--muted); text-decoration: line-through; }
+.obj-liste small { color: var(--muted); font-size: .8rem; }
+.obj-gain { font-size: .75rem; color: var(--muted); }
+.petit { font-size: .82rem; }
