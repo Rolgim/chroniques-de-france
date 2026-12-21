@@ -1,6 +1,6 @@
 HDF.add({
   id: "revolution", titre: "La Révolution française", sous: "1789 – 1799", debut: 1789, fin: 1799,
-  emoji: "🗽", ere: "Révolution et Empire",
+  ere: "Révolution et Empire",
   intro: "En dix ans, la France abolit les privilèges, proclame les droits de l'homme, renverse la monarchie et invente la République.",
   lecons: [
     ["1789, l'année sans pareille", "Le 5 mai, les *états généraux* s'ouvrent à Versailles. Le 17 juin, les députés du tiers état se proclament *Assemblée nationale* ; le 20, par le *serment du Jeu de paume*, ils jurent de donner une constitution au royaume. Le *14 juillet*, les Parisiens prennent la Bastille. Dans la nuit du *4 août*, l'Assemblée abolit les privilèges ; le 26, elle vote la *Déclaration des droits de l'homme et du citoyen*. En octobre, les Parisiennes ramènent le roi à Paris."],
@@ -60,7 +60,7 @@ HDF.add({
 
 HDF.add({
   id: "empire", titre: "Consulat et Empire", sous: "1799 – 1815", debut: 1799, fin: 1815,
-  emoji: "🦅", ere: "Révolution et Empire",
+  ere: "Révolution et Empire",
   intro: "Napoléon Bonaparte stabilise la France, se couronne empereur, domine l'Europe… puis tout s'effondre de Moscou à Waterloo.",
   lecons: [
     ["Le Consulat : les « masses de granit »", "Premier consul, Bonaparte veut terminer la Révolution en gardant ses acquis. Il crée les *préfets* et la *Banque de France* (1800), signe le *Concordat* avec le pape (1801), fonde les *lycées* et la *Légion d'honneur* (1802). Le *Code civil* (1804) unifie le droit : égalité devant la loi, propriété, mais aussi autorité du mari sur la femme. En 1802, il rétablit l'esclavage dans les colonies."],
@@ -118,7 +118,7 @@ HDF.add({
 
 HDF.add({
   id: "monarchies", titre: "Restauration et monarchie de Juillet", sous: "1815 – 1848", debut: 1815, fin: 1848,
-  emoji: "⚜️", ere: "XIXe siècle",
+  ere: "XIXe siècle",
   intro: "Les rois reviennent, mais la France a changé : entre héritage révolutionnaire et tentation du retour en arrière, deux révolutions éclatent.",
   lecons: [
     ["La Restauration", "Après Waterloo, *Louis XVIII*, frère de Louis XVI, règne en respectant la *Charte* de 1814 : égalité civile, libertés, deux Chambres élues par les plus riches (suffrage censitaire). Mais les *ultras* veulent revenir à l'Ancien Régime. Leur chef devient roi en 1824 : *Charles X* se fait sacrer à Reims et indemnise les émigrés. En 1830, la France s'empare d'Alger, début de la colonisation de l'Algérie."],
@@ -176,7 +176,7 @@ HDF.add({
 
 HDF.add({
   id: "secondempire", titre: "IIe République et Second Empire", sous: "1848 – 1870", debut: 1848, fin: 1870,
-  emoji: "🚂", ere: "XIXe siècle",
+  ere: "XIXe siècle",
   intro: "Le suffrage universel porte au pouvoir le neveu de Napoléon. Sous son règne, la France s'industrialise et Paris se transforme.",
   lecons: [
     ["La IIe République", "En février 1848, le gouvernement provisoire, avec le poète *Lamartine*, prend des mesures historiques : *suffrage universel masculin*, liberté de la presse, abolition de la peine de mort en matière politique et, grâce à *Victor Schœlcher*, *abolition de l'esclavage* (27 avril). Mais la fermeture des Ateliers nationaux provoque l'insurrection ouvrière de *juin 1848*, écrasée dans le sang. En décembre, *Louis-Napoléon Bonaparte* est élu président avec 74 % des voix."],
@@ -233,7 +233,7 @@ HDF.add({
 
 HDF.add({
   id: "troisieme", titre: "La IIIe République", sous: "1870 – 1914", debut: 1870, fin: 1914,
-  emoji: "🏫", ere: "XIXe siècle",
+  ere: "XIXe siècle",
   intro: "Née de la défaite, la République s'enracine par l'école, les libertés et les symboles, traverse l'affaire Dreyfus et bâtit un empire colonial.",
   lecons: [
     ["L'année terrible", "Après Sedan, Paris assiégé résiste quatre mois ; Gambetta quitte la ville en ballon. Le 18 janvier 1871, l'*Empire allemand* est proclamé à Versailles. La France perd l'*Alsace-Moselle*. Les Parisiens, humiliés, se soulèvent le 18 mars : c'est la *Commune*, gouvernement populaire qu'Adolphe *Thiers* écrase lors de la *Semaine sanglante* (21-28 mai) : au moins 10 000 morts."],

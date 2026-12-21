@@ -1,6 +1,6 @@
 HDF.add({
   id: "prehistoire", titre: "La Préhistoire", sous: "Des origines à 600 av. J.-C.", debut: -1000000, fin: -600,
-  emoji: "🦣", ere: "Préhistoire et Antiquité",
+  ere: "Préhistoire et Antiquité",
   intro: "Bien avant la France, des humains vivent sur ce territoire : ils taillent la pierre, domptent le feu, peignent les grottes puis deviennent agriculteurs.",
   lecons: [
     ["Les premiers habitants", "Les plus anciennes traces humaines du territoire ont environ *un million d'années* (grotte du Vallonnet, près de Menton). Vers 450 000 av. J.-C., l'*homme de Tautavel*, dans les Pyrénées-Orientales, chasse le cheval et le rhinocéros mais ne connaît pas encore le feu. Celui-ci est maîtrisé vers 400 000 av. J.-C., comme le montrent les foyers de *Terra Amata* à Nice. Le feu change tout : cuire, s'éclairer, se chauffer, se protéger."],
@@ -52,7 +52,7 @@ HDF.add({
 
 HDF.add({
   id: "gaule", titre: "Gaule celtique et romaine", sous: "600 av. J.-C. – 476", debut: -600, fin: 476,
-  emoji: "🏛️", ere: "Préhistoire et Antiquité",
+  ere: "Préhistoire et Antiquité",
   intro: "Des peuples gaulois indépendants à la conquête de César, puis cinq siècles de civilisation gallo-romaine.",
   lecons: [
     ["Les Gaulois", "Vers 600 av. J.-C., des Grecs de Phocée fondent *Massalia* (Marseille) et introduisent la vigne et l'écriture. L'intérieur est peuplé de Celtes que les Romains nomment *Gaulois* : une soixantaine de peuples (Arvernes, Éduens, Parisii…) souvent rivaux. Excellents artisans, ils inventent le tonneau et la cotte de mailles. Leurs *druides* sont à la fois prêtres, juges et savants. En 390 av. J.-C., le chef Brennus s'empare même de Rome."],
@@ -108,7 +108,7 @@ HDF.add({
 
 HDF.add({
   id: "merovingiens", titre: "Les Mérovingiens", sous: "481 – 751", debut: 481, fin: 751,
-  emoji: "⚔️", ere: "Moyen Âge",
+  ere: "Moyen Âge",
   intro: "Clovis fonde le royaume des Francs et s'allie à l'Église : la première dynastie royale est née.",
   lecons: [
     ["Clovis, roi des Francs", "En 481, *Clovis* succède à son père Childéric comme roi des Francs saliens, autour de Tournai. Il bat le Romain Syagrius à *Soissons* (486), les Alamans à Tolbiac, puis les Wisigoths à *Vouillé* (507), étendant son royaume du Rhin aux Pyrénées. Poussé par son épouse *Clotilde*, il se fait baptiser à Reims par l'évêque Remi, vers 496. Ce baptême lui vaut le soutien de l'Église et des populations gallo-romaines."],
@@ -159,7 +159,7 @@ HDF.add({
 
 HDF.add({
   id: "carolingiens", titre: "Les Carolingiens", sous: "751 – 987", debut: 751, fin: 987,
-  emoji: "👑", ere: "Moyen Âge",
+  ere: "Moyen Âge",
   intro: "De Pépin le Bref à Charlemagne, un empire renaît en Occident… avant de se morceler sous les coups des partages et des Vikings.",
   lecons: [
     ["Pépin et l'alliance avec le pape", "En 751, *Pépin le Bref* se fait élire roi et, nouveauté capitale, se fait *sacrer* : l'huile sainte fait de lui l'élu de Dieu. En 754, le pape Étienne II le sacre à nouveau à Saint-Denis. En échange, Pépin combat les Lombards et donne au pape des terres en Italie : c'est l'origine des États pontificaux."],
@@ -213,7 +213,7 @@ HDF.add({
 
 HDF.add({
   id: "capetiens", titre: "Les Capétiens", sous: "987 – 1328", debut: 987, fin: 1328,
-  emoji: "🏰", ere: "Moyen Âge",
+  ere: "Moyen Âge",
   intro: "Partis d'un petit domaine autour de Paris, les Capétiens bâtissent patiemment le royaume de France au temps des cathédrales et des croisades.",
   lecons: [
     ["Des rois d'abord faibles", "En 987, *Hugues Capet* ne contrôle qu'un petit domaine entre Paris et Orléans ; ses vassaux, ducs de Normandie ou d'Aquitaine, sont plus puissants que lui. Mais les Capétiens ont deux atouts : le *sacre* de Reims, qui les rend sacrés, et la chance d'avoir toujours un fils, associé au trône du vivant de son père. La société s'organise autour du *seigneur*, de son château, de ses vassaux et de ses paysans."],

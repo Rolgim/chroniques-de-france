@@ -25,17 +25,17 @@
 
   const SORTES = { p: ["Personnage", "Personnages"], e: ["Événement", "Événements"], l: ["Lieu", "Lieux"] };
 
-  // [id, nom, emblème, motif reconnu dans le rôle]
+  // [id, nom, icône, motif reconnu dans le rôle]
   const FAMILLES = [
-    ["souverain", "Gouvernant", "♛", /\broi\b|\brois\b|\breine\b|empereur|impératrice|pharaon|sultan|calife|tsar|shogun|\bkhan\b|président|chancelier|premier ministre|première ministre|dirigeant|souverain|régent|\bprince|\bduc\b|duchesse|monarque|\bconsul\b|maire du palais|ministre|homme d'état|chef du gouvernement|chef de l'état/i],
-    ["guerrier", "Guerrier", "⚔", /général|maréchal|chef de guerre|conquistador|militaire|connétable|amiral|soldat|chevalier|conquérant|guerri|capitaine|aviat|pilote/i],
-    ["croyant", "Croyant", "✚", /saint|sainte|prophète|évêque|pape|moine|abbé|abbesse|prêtre|religieu|théolog|réformateur|bouddha|apôtre|cardinal|pasteur|prédicat|mystique|ermite/i],
-    ["savant", "Savant", "✦", /savant|mathémati|astronom|médecin|physicien|chimiste|ingénieur|invent|naturaliste|paléo|généticien|philosophe|scientifique|biologiste|chercheu|géographe|cartographe|archéolog|économiste|historien|informaticien/i],
-    ["artiste", "Artiste", "♪", /poète|poétesse|écrivain|romanc|peintre|sculpt|compositeur|musicien|architecte|dramaturge|cinéaste|chanteu|autrice|auteur|actric|acteur|photograph|danseu|conteu|couturi|styliste/i],
-    ["explorateur", "Explorateur", "⚓", /navigat|explorat|voyageu|cosmonaute|astronaute|aventuri/i],
-    ["insoumis", "Insoumis", "✊", /révolution|militant|abolition|syndical|féminis|résist|insurg|rebelle|opposant|libérat|indépendance|droits|esclave|révolté|tribun|leader/i],
+    ["souverain", "Gouvernant", "rois", /\broi\b|\brois\b|\breine\b|empereur|impératrice|pharaon|sultan|calife|tsar|shogun|\bkhan\b|président|chancelier|premier ministre|première ministre|dirigeant|souverain|régent|\bprince|\bduc\b|duchesse|monarque|\bconsul\b|maire du palais|ministre|homme d'état|chef du gouvernement|chef de l'état/i],
+    ["guerrier", "Guerrier", "epees", /général|maréchal|chef de guerre|conquistador|militaire|connétable|amiral|soldat|chevalier|conquérant|guerri|capitaine|aviat|pilote/i],
+    ["croyant", "Croyant", "lampe", /saint|sainte|prophète|évêque|pape|moine|abbé|abbesse|prêtre|religieu|théolog|réformateur|bouddha|apôtre|cardinal|pasteur|prédicat|mystique|ermite/i],
+    ["savant", "Savant", "compas", /savant|mathémati|astronom|médecin|physicien|chimiste|ingénieur|invent|naturaliste|paléo|généticien|philosophe|scientifique|biologiste|chercheu|géographe|cartographe|archéolog|économiste|historien|informaticien/i],
+    ["artiste", "Artiste", "palette", /poète|poétesse|écrivain|romanc|peintre|sculpt|compositeur|musicien|architecte|dramaturge|cinéaste|chanteu|autrice|auteur|actric|acteur|photograph|danseu|conteu|couturi|styliste/i],
+    ["explorateur", "Explorateur", "boussole", /navigat|explorat|voyageu|cosmonaute|astronaute|aventuri/i],
+    ["insoumis", "Insoumis", "drapeau", /révolution|militant|abolition|syndical|féminis|résist|insurg|rebelle|opposant|libérat|indépendance|droits|esclave|révolté|tribun|leader/i],
   ];
-  const FAMILLE_DEFAUT = ["figure", "Figure", "◆", null];
+  const FAMILLE_DEFAUT = ["figure", "Figure", "losange", null];
   const M = (fam, noms) => noms.split("|").map((n) => [n, fam]);
   // Personnages dont le rôle, écrit comme un surnom, ne dit pas la famille.
   const MANUEL = Object.fromEntries([
@@ -101,7 +101,7 @@
           if ((!wikiEv[e[1]] && !enFil && !liens.has(e[1])) || vus.has("e" + e[1]) || exclus.has(`${col.id}:e:${e[1]}`)) return;
           vus.add("e" + e[1]);
           const poids = (wikiEv[e[1]] ? 3 : 0) + (enFil ? 3 : 0) + (liens.has(e[1]) ? 2 : 0) + compte(texte, e[1].toLowerCase()) + (hache(e[1]) % 100) / 100;
-          evs.push({ id: `${col.id}:e:${e[1]}`, sorte: "e", col: col.id, colNom: col.nom, pid: p.id, chapitre: p.titre, emoji: p.emoji, nom: e[1], annee: e[0], desc: e[2], fiab: e[3] || "", wiki: wikiEv[e[1]], poids });
+          evs.push({ id: `${col.id}:e:${e[1]}`, sorte: "e", col: col.id, colNom: col.nom, pid: p.id, chapitre: p.titre, nom: e[1], annee: e[0], desc: e[2], fiab: e[3] || "", wiki: wikiEv[e[1]], poids });
         });
       });
       (col.lieux || []).forEach((l) => {

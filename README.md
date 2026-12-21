@@ -146,5 +146,9 @@ manifest.webmanifest    déclaration de l'application installable
 icons/                  icônes
 ```
 
+La barre du bas compte six onglets : Accueil, Parcours, Jeux, Frise (où figure aussi l'histoire croisée
+France et monde), Profil et Collection. L'interface n'utilise aucun emoji : tous les pictogrammes sont
+dessinés en SVG (table `TRACES` de `js/app.js`).
+
 La progression est enregistrée dans le navigateur de l'appareil (`localStorage`) ; l'onglet Profil permet
 de l'exporter et de l'importer.

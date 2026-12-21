@@ -815,3 +815,31 @@ a.mode { text-decoration: none; color: inherit; }
   .paquet-haut::after, .paquet-corps::after, .paquet.vibre, .carte3d.dessus, .scene-paquet.rayons::before { animation: none !important; }
   .paquet-haut, .paquet-corps, .carte3d, .carte3d.retournee, .carte3d.rangee-out { transition: none !important; }
 }
+
+/* ============================================================
+   Pictogrammes dessinés (à la place des emoji)
+   ============================================================ */
+.blason { color: var(--ocre); border-color: color-mix(in srgb, var(--ocre) 45%, var(--ligne)); }
+.blason .ico, .nouveau-ico .blason-svg { width: 30px; height: 30px; }
+.nouveau-ico { display: grid; place-items: center; color: var(--ocre); }
+.nouveau-ico .ico { width: 30px; height: 30px; }
+.medaille { color: var(--ocre); }
+.medaille .ico { width: 28px; height: 28px; }
+.badge.off .medaille { color: var(--muted); }
+.ico.pal-bronze { color: #9a6a3c; }
+.ico.pal-argent { color: #7d8a94; }
+.ico.pal-or { color: #b88d12; }
+.ico.pal-legendaire { color: #8a4fb0; }
+.paliers-legende .ico { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.booster .b-ico .ico { width: 30px; height: 30px; color: #f2d98a; }
+.obj-puce .ico { width: 17px; height: 17px; }
+.obj-puce { filter: none; }
+.obj-puce.fait .ico { display: none; }
+.cc-fam { display: inline-flex; align-items: center; gap: 4px; }
+.cc-fam .ico { width: 13px; height: 13px; stroke-width: 2; }
+.carte-col.mini .cc-fam .ico { width: 10px; height: 10px; }
+.cc-emoji .ico { width: 64px; height: 64px; color: rgba(255, 255, 255, .85); stroke-width: 1.2; }
+.carte-col.mini .cc-emoji .ico { width: 34px; height: 34px; }
+.paquet-ico .ico { width: 74px; height: 74px; color: #fff; stroke-width: 1.1; }
+.face-dos span .ico { width: 70px; height: 70px; color: #fff; stroke-width: 1.1; }
+.carte-col.face-cachee span .ico { width: 54px; height: 54px; }

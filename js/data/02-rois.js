@@ -1,6 +1,6 @@
 HDF.add({
   id: "centans", titre: "La guerre de Cent Ans", sous: "1328 – 1453", debut: 1328, fin: 1453,
-  emoji: "🛡️", ere: "Moyen Âge",
+  ere: "Moyen Âge",
   intro: "Cent seize ans de conflit entre rois de France et d'Angleterre, sur fond de peste, de révoltes et de guerre civile.",
   lecons: [
     ["Deux rois pour une couronne", "En 1328, Charles IV meurt sans fils. Les grands écartent *Édouard III* d'Angleterre, petit-fils de Philippe le Bel par sa mère, et choisissent *Philippe VI de Valois*. En 1337, Édouard revendique la couronne : la guerre commence. Les archers anglais écrasent la chevalerie française à *Crécy* (1346) puis à *Poitiers* (1356), où le roi Jean le Bon est capturé. Au même moment, la *peste noire* (1347-1352) tue au moins un tiers de la population."],
@@ -59,7 +59,7 @@ HDF.add({
 
 HDF.add({
   id: "renaissance", titre: "La Renaissance", sous: "1453 – 1559", debut: 1453, fin: 1559,
-  emoji: "🎨", ere: "Temps modernes",
+  ere: "Temps modernes",
   intro: "Le royaume se relève, découvre l'Italie et ses artistes, l'imprimerie, de nouveaux mondes… et un roi bâtisseur : François Ier.",
   lecons: [
     ["Louis XI, l'universelle aragne", "*Louis XI* (1461-1483), rusé et peu chevaleresque, préfère la diplomatie à la bataille. Son grand rival, le duc de Bourgogne *Charles le Téméraire*, meurt devant Nancy en 1477 : le roi récupère la Bourgogne et la Picardie, puis hérite de l'Anjou et de la Provence. Par le mariage de Charles VIII puis de Louis XII avec *Anne de Bretagne*, le dernier grand fief indépendant se rapproche de la couronne."],
@@ -120,7 +120,7 @@ HDF.add({
 
 HDF.add({
   id: "religion", titre: "Guerres de Religion et Henri IV", sous: "1559 – 1610", debut: 1559, fin: 1610,
-  emoji: "✝️", ere: "Temps modernes",
+  ere: "Temps modernes",
   intro: "Pendant près de quarante ans, catholiques et protestants s'entretuent. Henri IV ramène la paix par l'édit de Nantes.",
   lecons: [
     ["Un royaume déchiré", "Après la mort d'Henri II, trois de ses fils règnent tour à tour sous l'influence de leur mère, *Catherine de Médicis*. Les protestants, ou *huguenots*, représentent environ un Français sur dix, dont de grands nobles. Le massacre de *Wassy* par les hommes du duc de Guise (1562) ouvre huit guerres de Religion, où s'affrontent aussi les grandes familles pour le contrôle du pouvoir."],
@@ -177,7 +177,7 @@ HDF.add({
 
 HDF.add({
   id: "grandsiecle", titre: "Le Grand Siècle", sous: "1610 – 1715", debut: 1610, fin: 1715,
-  emoji: "☀️", ere: "Temps modernes",
+  ere: "Temps modernes",
   intro: "De Richelieu à Louis XIV, la monarchie devient absolue et la France domine l'Europe par ses armes, ses arts et sa langue.",
   lecons: [
     ["Louis XIII et Richelieu", "Louis XIII a huit ans à la mort d'Henri IV ; sa mère Marie de Médicis est régente. À partir de 1624, le roi s'appuie sur le *cardinal de Richelieu*, qui poursuit trois buts : ruiner le parti protestant (siège de *La Rochelle*, 1628), abaisser l'orgueil des grands et lutter contre les Habsbourg. Il fonde l'*Académie française* en 1635. Les impôts explosent et les révoltes paysannes se multiplient."],
@@ -239,7 +239,7 @@ HDF.add({
 
 HDF.add({
   id: "lumieres", titre: "Le siècle des Lumières", sous: "1715 – 1789", debut: 1715, fin: 1789,
-  emoji: "💡", ere: "Temps modernes",
+  ere: "Temps modernes",
   intro: "Les philosophes contestent l'absolutisme et l'intolérance, tandis que la monarchie, endettée, n'arrive pas à se réformer.",
   lecons: [
     ["La Régence et Louis XV", "Louis XV n'a que cinq ans en 1715 : son cousin Philippe d'Orléans assure la *Régence*, période de liberté des mœurs et de spéculation (faillite du banquier *Law* en 1720). D'abord « Bien-Aimé », Louis XV devient impopulaire. La *guerre de Sept Ans* (1756-1763) est un désastre : la France perd le Canada et l'Inde au profit de l'Angleterre. Elle acquiert toutefois la Lorraine (1766) et la Corse (1768)."],
