@@ -58,6 +58,7 @@ window.HDF = window.creerCollection({
   autre: "Monde",
   dansAutre: "dans le monde",
   croiseTitre: "France et monde",
+  lienAvec: "Lien avec la France",
   croiseIntro: "Deux histoires côte à côte. À gauche ce qui se passe en France, à droite ailleurs ; chaque événement du monde dit ce qu'il change pour la France.",
   carteNom: "Carte de France",
   seuilKm: 300,

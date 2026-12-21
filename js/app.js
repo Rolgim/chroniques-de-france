@@ -31,7 +31,7 @@
     ? (COLL.monde || []).map((m, i) => ({ i, y: m[0], t: m[1], reg: m[2], d: m[3], lien: m[4], pid: m[5], pi: IDX[m[5]], f: m[6] || "", approx: (m[6] || "").includes("a") }))
     : COLLECTIONS.france.periodes.flatMap((p) => p.ev).filter((e) => !(e[3] || "").includes("l")).map((e) => {
         const ch = P.find((p) => p.debut <= e[0] && e[0] <= p.fin);
-        return ch && { y: e[0], t: e[1], reg: "France", d: e[2], lien: "", pid: ch.id, pi: IDX[ch.id], f: e[3] || "", approx: (e[3] || "").includes("a") };
+        return ch && { y: e[0], t: e[1], reg: "France", d: e[2], lien: (COLL.liens || {})[e[1]] || "", pid: ch.id, pi: IDX[ch.id], f: e[3] || "", approx: (e[3] || "").includes("a") };
       }).filter(Boolean).map((m, i) => ({ ...m, i }));
   const DOCS = (COLL.documents || []).map((d, i) => ({ i, titre: d[0], y: d[1], src: d[2], txt: d[3], q: d[4], bonne: d[5], fausses: d[6], expl: d[7], pid: d[8], pi: IDX[d[8]] }));
   const LIEUX = (COLL.lieux || []).map((l, i) => ({ i, nom: l[0], lat: l[1], lon: l[2], y: l[3], d: l[4], pid: l[5], pi: IDX[l[5]], legende: l[6] === "l" }));
@@ -394,7 +394,7 @@
     const autres = MONDE.filter((x) => Math.abs(x.pi - m.pi) >= 3 && (x.y < p.debut || x.y > p.fin));
     if (autres.length < 3) return null;
     const ch = melange([m, ...tirage(uniques(autres, (x) => x.t), 3)]);
-    return { tag: COLL.croiseTitre, q: `Pendant la période « ${p.titre} » (${p.sous}), lequel de ces événements se produit ${COLL.dansAutre} ?`, ch: ch.map((x) => x.t), rep: ch.indexOf(m), expl: `${an(m.y)} : ${m.d}${m.lien ? ` Lien avec la France : ${m.lien}` : ""}` };
+    return { tag: COLL.croiseTitre, q: `Pendant la période « ${p.titre} » (${p.sous}), lequel de ces événements se produit ${COLL.dansAutre} ?`, ch: ch.map((x) => x.t), rep: ch.indexOf(m), expl: `${an(m.y)} : ${m.d}${m.lien ? ` ${COLL.lienAvec} : ${m.lien}` : ""}` };
   }
   function qAvantApres(m, e) {
     const avant = m.y < e.y;

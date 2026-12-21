@@ -37,7 +37,7 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   et précolombiens, grandes découvertes, Ottomans et Moghols, Lumières, révolutions atlantiques, industrie, impérialisme,
   guerres mondiales, guerre froide, monde actuel). Environ 320 dates, 120 personnages, 150 QCM, 95 vrai ou faux,
   110 lieux sur une carte du monde, 66 mots de lexique, 30 citations, 12 documents, 6 fils rouges et 18 récits
-  « légende ou histoire ? ». La frise croisée y montre le monde à gauche et la France à droite. Tous les jeux fonctionnent
+  « légende ou histoire ? ». La frise croisée y montre le monde à gauche et la France à droite, et près de 80 grands événements français y expliquent leur lien avec le reste du monde. Tous les jeux fonctionnent
   dans les deux histoires.
 - **Images agrandissables** : chaque image s'ouvre en grand au toucher, avec sa légende (titre de l'œuvre) et son crédit.
 - **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.

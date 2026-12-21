@@ -9,6 +9,7 @@ window.HM = window.creerCollection({
   autre: "France",
   dansAutre: "en France",
   croiseTitre: "Monde et France",
+  lienAvec: "Lien avec le monde",
   croiseIntro: "Deux histoires côte à côte. À gauche ce qui se passe dans le monde, à droite au même moment en France.",
   carteNom: "Carte du monde",
   seuilKm: 2000,

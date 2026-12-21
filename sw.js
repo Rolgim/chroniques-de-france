@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v9";
+const VERSION = "chroniques-v10";
 // Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
 const IMAGES = "chroniques-images";
 const FICHIERS = [
@@ -37,6 +37,7 @@ const FICHIERS = [
   "js/data/monde/06-bases.js",
   "js/data/monde/07-images.js",
   "js/data/monde/12-fond-carte.js",
+  "js/data/monde/08-liens.js",
   "fonts/spectral-latin-400-normal.woff2",
   "fonts/spectral-latin-400-italic.woff2",
   "fonts/spectral-latin-600-normal.woff2",
