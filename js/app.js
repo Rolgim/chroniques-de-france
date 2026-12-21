@@ -1514,7 +1514,7 @@
   const NOMS_COL = Object.fromEntries(Object.values(COLLECTIONS).map((c) => [c.id, c.nom]));
   const titreChap = (col, pid) => { const p = (COLLECTIONS[col] || COLL).periodes.find((x) => x.id === pid); return p ? p.titre : pid; };
   const initiales = (nom) => {
-    const mots = nom.replace(/\(.*?\)/g, "").replace(/^(L'|Le |La |Saint |Sainte )/i, "").split(/[ ,-]+/).filter((m) => /^[A-ZÀ-ÖØ-Þ]/.test(m));
+    const mots = nom.replace(/\(.*?\)/g, "").replace(/^(L'|Le |La |Saint |Sainte )/i, "").split(/[ ,-]+/).map((m) => m.replace(/^(d'|l')/i, "")).filter((m) => /^[A-ZÀ-ÖØ-Þ]/.test(m));
     // « Louis XIV » → « L XIV » : le numéro dit qui c'est.
     if (mots[1] && /^[IVXL]+(er|e)?$/.test(mots[1])) return `${mots[0][0]} ${mots[1].replace(/er|e$/, "")}`;
     return mots.slice(0, 2).map((m) => m[0]).join("") || nom[0];

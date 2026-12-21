@@ -642,7 +642,7 @@ a.mode { text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .ouverture-cartes .vient { animation: none; } }
 .carte-zoom .cz { width: min(340px, 92vw); max-height: 92vh; overflow: auto; cursor: default; }
 .carte-zoom .cz .carte-col { max-width: none; }
-.carte-zoom .cz p { color: #e6e9e3; font-family: var(--serif); font-size: 1rem; line-height: 1.55; margin: 12px 2px 0; text-align: left; }
+.carte-zoom .cz > p { color: #e6e9e3; font-family: var(--serif); font-size: 1rem; line-height: 1.55; margin: 12px 2px 0; text-align: left; }
 
 /* Duel */
 .champ { display: grid; gap: 6px; margin: 0 0 18px; font-size: .9rem; color: var(--muted); }
