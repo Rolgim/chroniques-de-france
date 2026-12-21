@@ -1204,10 +1204,12 @@
       const cits = CIT.filter((c) => c.pid === id);
       corps = `<p class="chapo">${esc(p.intro)}</p>` +
         p.lecons.map(([t, x], k) => `<article class="lecon"><h3><span>${k + 1}</span>${esc(t)}</h3><p>${riche(x)}</p></article>`).join("") +
+        (p.vie ? `<section class="vie"><h3>Vivre à cette époque</h3>${p.vie.map(([t, x]) => `<article><h4>${esc(t)}</h4><p>${riche(x)}</p></article>`).join("")}</section>` : "") +
         (p.savez.length ? `<aside class="encadre"><h3>Le saviez-vous ?</h3><ul>${p.savez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>` : "") +
         (cits.length ? `<section class="citations"><h3>Ils l'ont dit</h3>${cits.map((c) => citHtml(c)).join("")}</section>` : "") +
         (DOCS.some((d) => d.pid === id) ? `<section class="documents"><h3>Documents d'époque</h3>${DOCS.filter((d) => d.pid === id).map(docHtml).join("")}</section>` : "") +
         (p.sources.length ? `<aside class="encadre sources"><h3>D'où vient ce qu'on sait ?</h3><ul>${p.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : "") +
+        ((COLL.lire || {})[id] ? `<section class="lire"><h3>Pour aller plus loin</h3><ul>${COLL.lire[id].map(([t, a, g, x]) => `<li><span class="genre">${esc(g)}</span><b>${esc(t)}</b>, ${esc(a)}<small>${esc(x)}</small></li>`).join("")}</ul></section>` : "") +
         (mots.length ? `<section class="mots"><h3>Mots-clés</h3><dl>${mots.map((l) => `<div><dt>${esc(l.mot)}</dt><dd>${esc(l.def)}</dd></div>`).join("")}</dl></section>` : "") +
         (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`);
     } else if (onglet === "dates") {

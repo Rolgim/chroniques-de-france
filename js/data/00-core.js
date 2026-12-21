@@ -30,6 +30,13 @@ window.creerCollection = function (meta) {
     periodes: [], citations: [], lexique: [], monde: [], documents: [], lieux: [], themes: [], recits: [], souverains: [],
     wiki: { pers: {}, chap: {}, ev: {} },
     add(p) { p.savez = p.savez || []; p.sources = p.sources || []; this.periodes.push(p); },
+    // Vie des gens : trois volets (gagner sa vie, croire, le pouvoir au quotidien) + questions.
+    vivre(id, travail, croire, pouvoir, plus = {}) {
+      const p = this.periodes.find((x) => x.id === id);
+      if (!p) throw new Error("Chapitre inconnu : " + id);
+      p.vie = [["Gagner sa vie", travail], ["Croire", croire], ["Le pouvoir au quotidien", pouvoir]];
+      this.enrichir(id, plus);
+    },
     enrichir(id, plus) {
       const p = this.periodes.find((x) => x.id === id);
       if (!p) throw new Error("Chapitre inconnu : " + id);

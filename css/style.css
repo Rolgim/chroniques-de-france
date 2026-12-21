@@ -209,6 +209,12 @@ a.fil-ch:hover .fil-txt b { color: var(--bleu); }
 .lecon h3 span { font-size: .95rem; color: var(--carmin); font-variant-numeric: lining-nums; }
 .lecon p { font-family: var(--serif); font-size: 1.1rem; line-height: 1.72; max-width: 62ch; margin: 0; }
 .lecon strong { font-weight: 600; color: var(--bleu); }
+.vie { margin: 8px 0 30px; padding: 20px 20px 6px; background: var(--surface); border-left: 4px solid var(--vert); border-radius: 0 var(--r) var(--r) 0; }
+.vie > h3 { font-size: 1.25rem; margin: 0 0 14px; color: var(--vert); }
+.vie article { margin-bottom: 16px; }
+.vie h4 { font-family: var(--sans); font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--encre); margin: 0 0 4px; }
+.vie p { font-family: var(--serif); font-size: 1.05rem; line-height: 1.68; max-width: 62ch; margin: 0; }
+.vie strong { font-weight: 600; color: var(--vert); }
 .encadre { background: var(--surface); border: 1px solid var(--ligne); border-top: 3px solid var(--ocre); border-radius: var(--r); padding: 16px 18px; margin: 0 0 26px; }
 .encadre h3 { font-style: italic; color: var(--ocre); margin-bottom: 8px; }
 .encadre ul { margin: 0; padding-left: 18px; }
@@ -537,3 +543,12 @@ input[type=range] { width: 100%; height: 40px; accent-color: var(--bleu); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Pour aller plus loin */
+.lire { margin: 0 0 30px; }
+.lire h3 { font-size: 1.25rem; margin-bottom: 10px; }
+.lire ul { list-style: none; margin: 0; padding: 0; }
+.lire li { padding: 12px 0; border-top: 1px solid var(--ligne); font-size: 1rem; line-height: 1.45; }
+.lire li b { font-family: var(--serif); font-weight: 600; font-style: italic; font-size: 1.08rem; }
+.lire li small { display: block; color: var(--muted); font-size: .88rem; margin-top: 3px; }
+.lire .genre { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--ligne); font-size: .72rem; color: var(--muted); vertical-align: 2px; }
