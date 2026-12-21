@@ -96,6 +96,9 @@
     carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
     fil: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>',
+    duel: '<rect x="2.5" y="6" width="8" height="13" rx="1.5"/><rect x="13.5" y="6" width="8" height="13" rx="1.5"/><path d="M6.5 3.5h11"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/>',
+    collection: '<rect x="4" y="3" width="11" height="15" rx="2" transform="rotate(-8 9.5 10.5)"/><rect x="9" y="6" width="11" height="15" rx="2"/>',
     lecon: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
   };
   const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${TRACES[n]}</svg>`;
@@ -1267,6 +1270,9 @@
     const nbErr = Object.keys(S.erreurs).length;
     return `
       <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : `Les questions portent sur tes ${pluriel(n, "chapitre")} ouvert${n > 1 ? "s" : ""}.`}</p></header>
+      <h2 class="groupe">À deux</h2>
+      <a class="mode" href="#/duel">${ico("duel")}<span><b>Duel à deux</b><small>Deux téléphones, deux QR codes : réussissez un chapitre pour gagner des boosters.</small></span></a>
+      <a class="mode" href="#/collection">${ico("collection")}<span><b>Ma collection</b><small>${pluriel(KC.possedees().length, "carte")} sur ${KC.catalogue().liste.length}${KC.etat().boosters.length ? ` · ${pluriel(KC.etat().boosters.length, "booster")} à ouvrir` : ""}</small></span></a>
       <h2 class="groupe">Arcade</h2>
       ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", S.rec.chrono ? `record ${S.rec.chrono}` : "")}
       ${modeBtn("annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", S.rec.annee ? `record ${S.rec.annee}` : "")}
@@ -1378,6 +1384,8 @@
     else if (route === "p" && PAR_ID[a]) { html = vuePeriode(a, b || "lecon"); tab = "parcours"; }
     else if (route === "monde") { html = vueMonde(); tab = "monde"; }
     else if (route === "jeux") { html = vueJeux(); tab = "jeux"; }
+    else if (route === "collection") { html = vueCollection(); tab = "jeux"; }
+    else if (route === "duel") { html = vueDuel(); tab = "jeux"; }
     else if (route === "frise") { html = vueFrise(ongletFrise); tab = "frise"; }
     else if (route === "profil") { html = vueProfil(); tab = "profil"; }
     else { html = vueAccueil(); tab = "accueil"; }
@@ -1415,6 +1423,16 @@
     brancherCarte();
     chargerImages();
     $$("[data-collection]").forEach((b) => (b.onclick = () => changerCollection(b.dataset.collection)));
+    chargerPortraits();
+    $$("[data-album]").forEach((b) => (b.onclick = () => { colAlbum = b.dataset.album; rendre(); }));
+    $$("[data-booster]").forEach((b) => (b.onclick = () => ouvrirBooster(+b.dataset.booster)));
+    $$(".album [data-carte]").forEach((x) => { x.onclick = () => zoomCarte(x.dataset.carte); x.onkeydown = (e) => { if (e.key === "Enter") zoomCarte(x.dataset.carte); }; });
+    const ps = $("#pseudo");
+    if (ps) ps.onchange = () => { KC.etat().pseudo = ps.value.trim().slice(0, 20); KC.sauver(); };
+    const memo = () => { if (ps) { KC.etat().pseudo = ps.value.trim().slice(0, 20); KC.sauver(); } };
+    if ($("#duel-creer")) $("#duel-creer").onclick = () => { memo(); creerPartie(); };
+    if ($("#duel-rejoindre")) $("#duel-rejoindre").onclick = () => { memo(); rejoindrePartie(); };
+    if ($("#duel-salon")) $("#duel-salon").onclick = salon;
     $$("[data-ere-carte]").forEach((b) => (b.onclick = () => { ereCarte = b.dataset.ereCarte; rendre(); }));
     $$("[data-jeu]").forEach((b) => (b.onclick = () => lancer(b.dataset.jeu, pid)));
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
@@ -1486,6 +1504,409 @@
   window.addEventListener("hashchange", () => { document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0); });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; rendre(); });
   window.addEventListener("appinstalled", () => { invite = null; rendre(); toast("Application installée."); });
+
+  /* ============================================================
+     Cartes à collectionner, boosters et duel à deux
+     Les boosters se gagnent en réussissant un chapitre en duel, sur deux téléphones
+     reliés par QR code (voir js/p2p.js). La collection est commune aux deux histoires.
+     ============================================================ */
+  const KC = window.CARTES;
+  const NOMS_COL = Object.fromEntries(Object.values(COLLECTIONS).map((c) => [c.id, c.nom]));
+  const titreChap = (col, pid) => { const p = (COLLECTIONS[col] || COLL).periodes.find((x) => x.id === pid); return p ? p.titre : pid; };
+  const initiales = (nom) => {
+    const mots = nom.replace(/\(.*?\)/g, "").replace(/^(L'|Le |La |Saint |Sainte )/i, "").split(/[ ,-]+/).filter((m) => /^[A-ZÀ-ÖØ-Þ]/.test(m));
+    // « Louis XIV » → « L XIV » : le numéro dit qui c'est.
+    if (mots[1] && /^[IVXL]+(er|e)?$/.test(mots[1])) return `${mots[0][0]} ${mots[1].replace(/er|e$/, "")}`;
+    return mots.slice(0, 2).map((m) => m[0]).join("") || nom[0];
+  };
+  const gemmes = (r) => `<span class="gemme" aria-label="${KC.RARETES[r].nom}">${r === "legendaire" ? "◆◆◆" : r === "rare" ? "◆◆" : "◆"}</span>`;
+
+  function carteHtml(c, { mini = false, nb = 0, nouvelle = false, choisie = false } = {}) {
+    const [famId, famNom, famIco] = c.fam;
+    return `<article class="carte-col r-${c.rarete} f-${famId}${mini ? " mini" : ""}${choisie ? " choisie" : ""}" data-carte="${esc(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, carte ${KC.RARETES[c.rarete].nom.toLowerCase()}">
+      <header><b>${esc(c.nom)}</b>${gemmes(c.rarete)}</header>
+      <div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono" aria-hidden="true">${esc(initiales(c.nom))}</span><span class="cc-fam">${famIco} ${famNom}</span>${nb > 1 ? `<span class="cc-nb">×${nb}</span>` : ""}${nouvelle ? `<span class="cc-neuve">Nouvelle</span>` : ""}</div>
+      ${mini ? "" : `<p class="cc-role">${esc(c.role)} <span>${esc(c.dates)}</span></p>`}
+      <dl class="cc-valeurs">${KC.STATS.map(([k, nom]) => `<div><dt>${nom}</dt><dd><i style="width:${c.stats[k]}%"></i><b>${c.stats[k]}</b></dd></div>`).join("")}</dl>
+      ${mini ? "" : `<footer>${esc(c.colNom)} · ${esc(c.chapitre)}<span>${String(c.num).padStart(3, "0")}/${c.total}</span></footer>`}
+    </article>`;
+  }
+  const dosHtml = (c) => `<div class="carte-col dos" aria-label="Carte non découverte"><span>?</span><small>${String(c.num).padStart(3, "0")}</small></div>`;
+
+  // Portraits des cartes : même source et même cache que les autres images.
+  function chargerPortraits() {
+    const cibles = $$("[data-portrait]");
+    if (!cibles.length || !S.opt.images) return;
+    const remplir = () => cibles.forEach((f) => {
+      const x = IMG[f.dataset.portrait];
+      if (!x || !f.isConnected || f.querySelector("img")) return;
+      const img = document.createElement("img");
+      img.src = x.src; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.onerror = () => img.remove();
+      f.prepend(img);
+      f.classList.add("avec-image");
+    });
+    remplir();
+    if (cibles.some((f) => !(f.dataset.portrait in IMG)) && navigator.onLine !== false) {
+      infosImages(cibles.map((f) => f.dataset.portrait)).then(remplir).catch(() => {});
+    }
+  }
+
+  function zoomCarte(id) {
+    const c = KC.catalogue().parId[id];
+    if (!c) return;
+    const v = document.createElement("div");
+    v.className = "visionneuse carte-zoom";
+    v.setAttribute("role", "dialog");
+    v.setAttribute("aria-modal", "true");
+    v.setAttribute("aria-label", c.nom);
+    v.innerHTML = `<button class="fermer" aria-label="Fermer">✕</button><div class="cz">${carteHtml(c, { nb: KC.etat().cartes[id] || 0 })}<p>${esc(c.desc)}</p></div>`;
+    const fermer = () => { v.remove(); document.removeEventListener("keydown", clavier); };
+    const clavier = (e) => { if (e.key === "Escape") fermer(); };
+    v.onclick = (e) => { if (!e.target.closest(".cz p")) fermer(); };
+    document.addEventListener("keydown", clavier);
+    document.body.appendChild(v);
+    v.querySelector(".fermer").focus();
+    chargerPortraits();
+  }
+
+  let colAlbum = COLL.id;
+  function vueCollection() {
+    const E = KC.etat();
+    const tout = KC.catalogue().liste;
+    const liste = tout.filter((c) => c.col === colAlbum);
+    const n = liste.filter((c) => E.cartes[c.id]).length;
+    const parChap = (COLLECTIONS[colAlbum] || COLL).periodes.map((p) => [p, liste.filter((c) => c.pid === p.id)]);
+    return `
+      <header class="entete"><h1>Ma collection</h1><p>${pluriel(tout.filter((c) => E.cartes[c.id]).length, "carte")} sur ${tout.length}. Les boosters se gagnent en réussissant un chapitre en <a href="#/duel">duel à deux</a>.</p></header>
+      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster" data-booster="${i}"><span class="b-ico" aria-hidden="true">✦</span><b>${esc(titreChap(b.col, b.pid))}</b><small>${esc(NOMS_COL[b.col] || "")} · 4 cartes</small></button>`).join("")}</div></section>`
+        : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/duel">Lancer un duel</a></div>`}
+      ${Object.keys(COLLECTIONS).length > 1 ? `<div class="bascule" role="group" aria-label="Histoire">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === colAlbum ? "actif" : ""}" aria-pressed="${c.id === colAlbum}" data-album="${c.id}">${esc(c.nom)}</button>`).join("")}</div>` : ""}
+      <p class="muted album-compte">${n} / ${liste.length} cartes · ${esc(NOMS_COL[colAlbum])}</p>
+      ${parChap.map(([p, cs]) => `<section class="album-chap"><h3>${esc(p.titre)} <small>${cs.filter((c) => E.cartes[c.id]).length}/${cs.length}${E.reussis[`${colAlbum}:${p.id}`] ? " · niveau réussi" : ""}</small></h3>
+        <div class="album">${cs.map((c) => (E.cartes[c.id] ? carteHtml(c, { mini: true, nb: E.cartes[c.id] }) : dosHtml(c))).join("")}</div></section>`).join("")}`;
+  }
+
+  // Ouverture d'un booster : on retourne les cartes une à une.
+  function ouvrirBooster(i) {
+    const r = KC.ouvrirBooster(i);
+    if (!r) return rendre();
+    document.body.classList.add("en-jeu");
+    let k = -1;
+    const montrer = () => {
+      app.innerHTML = `<div class="ouverture">
+        <p class="jeu-titre">Booster <span>${esc(titreChap(r.booster.col, r.booster.pid))}</span></p>
+        <div class="ouverture-cartes">${r.tirees.map((t, j) => j <= k ? `<div class="${j === k ? "vient" : ""}">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>` : `<div class="carte-col dos face-cachee"><span>✦</span></div>`).join("")}</div>
+        ${k < r.tirees.length - 1 ? `<button class="btn large" id="retourner">${k < 0 ? "Ouvrir le booster" : "Carte suivante"}</button>` : `<div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${KC.etat().boosters.length ? `<button class="btn" id="booster-suivant">Booster suivant</button>` : ""}</div>`}
+      </div>`;
+      chargerPortraits();
+      const b = $("#retourner");
+      if (b) { b.onclick = () => { k++; const t = r.tirees[k]; if (t.carte.rarete !== "commune") sonFin(); else sonOk(); if (t.carte.rarete === "legendaire") confettis(); montrer(); }; b.focus(); }
+      const v = $("#vers-album");
+      if (v) v.onclick = () => { colAlbum = r.booster.col; document.body.classList.remove("en-jeu"); location.hash = "#/collection"; rendre(); };
+      const s = $("#booster-suivant");
+      if (s) s.onclick = () => ouvrirBooster(0);
+      $$(".ouverture [data-carte]").forEach((x) => (x.onclick = () => zoomCarte(x.dataset.carte)));
+    };
+    montrer();
+  }
+
+  /* ---------- Duel à deux ---------- */
+  const PROTO = 1;
+  let D = null; // { lien, role, moi, adv: { nom, col, nb } }
+  const nbCartes = () => Object.keys(KC.etat().cartes).length;
+  const monPseudo = () => KC.etat().pseudo || "Joueur";
+
+  function vueDuel() {
+    const E = KC.etat();
+    const ok = window.P2P && window.P2P.disponible();
+    return `
+      <header class="entete"><h1>Duel à deux</h1><p>Deux téléphones côte à côte, sur le même Wi-Fi ou le partage de connexion de l'un des deux. On se relie en scannant deux QR codes, sans compte ni serveur.</p></header>
+      ${D && D.lien && D.lien.ouvert ? `<div class="nouveau"><span class="nouveau-ico">⚡</span><span>Connecté à <b>${esc(D.adv.nom)}</b></span></div><button class="btn large" id="duel-salon">Retour au salon</button>` : `
+      <label class="champ"><span>Ton nom de joueur</span><input id="pseudo" maxlength="20" autocomplete="nickname" value="${esc(E.pseudo || "")}" placeholder="Joueur"></label>
+      ${ok ? `<div class="duel-choix">
+        <button class="mode" id="duel-creer">${ico("duel")}<span><b>Créer la partie</b><small>Tu affiches un QR code, l'autre le scanne.</small></span></button>
+        <button class="mode" id="duel-rejoindre">${ico("qr")}<span><b>Rejoindre</b><small>Tu scannes le QR code de l'autre joueur.</small></span></button>
+      </div>` : `<p class="verdict ko">Ce navigateur ne permet pas de relier deux téléphones.</p>`}`}
+      <h2 class="groupe">Comment gagner des boosters</h2>
+      <ol class="regles">
+        <li><b>Quiz de chapitre</b> : 8 questions sur le même chapitre, en même temps sur les deux téléphones. 6 bonnes réponses ou plus : niveau réussi et un booster de ce chapitre. Le meilleur des deux en gagne un second.</li>
+        <li><b>Bataille de cartes</b> : chacun choisit 5 cartes de sa collection. À chaque manche, une valeur est tirée (pouvoir, savoir, audace ou renommée) : la carte la plus forte l'emporte.</li>
+        <li>Un booster contient 4 cartes des personnages du chapitre. Ta collection : ${pluriel(nbCartes(), "carte")} différente${nbCartes() > 1 ? "s" : ""}${E.boosters.length ? `, <a href="#/collection">${pluriel(E.boosters.length, "booster")} à ouvrir</a>` : ""}.</li>
+      </ol>`;
+  }
+
+  function ecranDuel(titre, corps) {
+    document.body.classList.add("en-jeu");
+    app.innerHTML = `<div class="jeu duel"><header class="jeu-top"><button class="x" id="quitter-duel" aria-label="Quitter le duel">✕</button><span class="jeu-info">${D && D.adv ? `Contre <b>${esc(D.adv.nom)}</b>` : "Duel à deux"}</span></header>
+      <p class="jeu-titre">${titre}</p>${corps}</div>`;
+    $("#quitter-duel").onclick = () => quitterDuel(true);
+    window.scrollTo(0, 0);
+  }
+  let arretCamera = null;
+  function couperCamera() { if (arretCamera) { arretCamera(); arretCamera = null; } }
+  function quitterDuel(prevenir) {
+    couperCamera();
+    if (D && D.lien) { if (prevenir) D.lien.envoyer({ t: "quitte" }); D.lien.surFermeture = null; D.lien.fermer(); }
+    D = null;
+    document.body.classList.remove("en-jeu");
+    location.hash = "#/duel";
+    rendre();
+  }
+  const erreurDuel = (e) => toast(e && e.message ? e.message : "La connexion n'a pas pu s'établir.");
+
+  // Zone de lecture : caméra, et collage d'un code en secours.
+  function zoneScan(id) {
+    return `<div class="scan"><video id="${id}" aria-label="Image de la caméra"></video><span class="viseur" aria-hidden="true"></span></div>
+      <details class="code-texte"><summary>Pas de caméra ? Coller le code</summary><textarea id="${id}-txt" rows="3" placeholder="CHRO1…"></textarea><button class="btn second" id="${id}-ok">Valider le code</button></details>`;
+  }
+  function lancerScan(id, trouve) {
+    const v = $("#" + id);
+    $("#" + id + "-ok").onclick = () => { const t = $("#" + id + "-txt").value.trim(); if (t) { couperCamera(); trouve(t); } };
+    window.P2P.scanner(v, trouve).then((stop) => (arretCamera = stop)).catch(() => {
+      v.parentElement.innerHTML = `<p class="muted">Caméra indisponible : autorise-la dans le navigateur, ou colle le code ci-dessous.</p>`;
+      const d = $(".code-texte"); if (d) d.open = true;
+    });
+  }
+  const qrBloc = (code) => `<div class="qr-bloc">${window.P2P.qrSvg(code)}</div><details class="code-texte"><summary>Copier le code en texte</summary><textarea readonly rows="3">${esc(code)}</textarea></details>`;
+
+  async function creerPartie() {
+    ecranDuel("Créer la partie", `<p class="muted centre">Préparation…</p>`);
+    try {
+      const h = await window.P2P.heberger();
+      D = { lien: h.lien, role: "hote", adv: null };
+      const etape2 = () => {
+        ecranDuel("Créer la partie", `<p class="etape"><b>2.</b> Scanne maintenant le QR code affiché sur l'autre téléphone.</p>${zoneScan("cam")}`);
+        lancerScan("cam", async (code) => {
+          ecranDuel("Connexion…", `<p class="muted centre">Connexion en cours…</p>`);
+          try { await h.accepter(code); } catch (e) { erreurDuel(e); return etape2(); }
+        });
+      };
+      ecranDuel("Créer la partie", `<p class="etape"><b>1.</b> Fais scanner ce code par l'autre joueur (bouton « Rejoindre »).</p>${qrBloc(h.code)}<button class="btn large" id="vers-scan">C'est fait : scanner sa réponse</button>`);
+      $("#vers-scan").onclick = etape2;
+      attendreConnexion(h.pret);
+    } catch (e) { erreurDuel(e); quitterDuel(false); }
+  }
+
+  function rejoindrePartie() {
+    ecranDuel("Rejoindre", `<p class="etape"><b>1.</b> Scanne le QR code affiché sur le téléphone de l'autre joueur.</p>${zoneScan("cam")}`);
+    lancerScan("cam", async (code) => {
+      try {
+        const g = await window.P2P.rejoindre(code);
+        D = { lien: g.lien, role: "invite", adv: null };
+        ecranDuel("Rejoindre", `<p class="etape"><b>2.</b> Montre ce code à l'autre joueur pour qu'il le scanne.</p>${qrBloc(g.code)}<p class="muted centre attente">En attente de la connexion…</p>`);
+        attendreConnexion(g.pret);
+      } catch (e) { erreurDuel(e); rejoindrePartie(); }
+    });
+  }
+
+  function attendreConnexion(pret) {
+    const minuterie = setTimeout(() => { if (D && !D.lien.ouvert && $(".attente")) $(".attente").textContent = "Toujours rien ? Vérifiez que les deux téléphones sont sur le même Wi-Fi (un Wi-Fi public bloque souvent ce genre de connexion ; le partage de connexion de l'un des deux fonctionne)."; }, 15000);
+    pret.then((L) => {
+      clearTimeout(minuterie);
+      couperCamera();
+      L.surFermeture = () => { toast("La connexion avec l'autre joueur est coupée."); D = null; document.body.classList.remove("en-jeu"); location.hash = "#/duel"; rendre(); };
+      L.surMessage(recevoir);
+      L.envoyer({ t: "salut", v: PROTO, nom: monPseudo(), col: COLL.id, nb: nbCartes() });
+    });
+  }
+
+  let ecoute = null; // gestionnaire de l'écran en cours
+  function recevoir(m) {
+    if (m.t === "salut") {
+      if (m.v !== PROTO) { toast("L'autre téléphone n'a pas la même version de l'appli : mettez-la à jour tous les deux."); return quitterDuel(true); }
+      D.adv = { nom: String(m.nom || "Joueur").slice(0, 20), col: m.col, nb: m.nb || 0 };
+      sonFin();
+      return salon();
+    }
+    if (m.t === "quitte") { toast(`${D && D.adv ? D.adv.nom : "L'autre joueur"} a quitté le duel.`); return quitterDuel(false); }
+    if (m.t === "nb" && D && D.adv) { D.adv.nb = m.nb; if (D.role === "hote" && !ecoute) salon(); }
+    if (m.t === "quiz") return duelQuiz(m);
+    if (m.t === "bataille") return choisirMain(m);
+    if (ecoute) ecoute(m);
+  }
+
+  // Salon : l'hôte choisit le jeu, l'invité attend.
+  function salon() {
+    ecoute = null;
+    if (D.role !== "hote") {
+      return ecranDuel("Salon", `<div class="nouveau"><span class="nouveau-ico">⚡</span><span>Connecté à <b>${esc(D.adv.nom)}</b></span></div><p class="muted centre">${esc(D.adv.nom)} choisit le jeu…</p>`);
+    }
+    const peutBattre = nbCartes() >= 5 && D.adv.nb >= 5;
+    ecranDuel("Salon", `
+      <div class="nouveau"><span class="nouveau-ico">⚡</span><span>Connecté à <b>${esc(D.adv.nom)}</b></span></div>
+      <h2 class="groupe">Quiz de chapitre</h2>
+      <p class="muted">Choisis le niveau à réussir. 6 bonnes réponses sur 8 donnent un booster de ce chapitre.</p>
+      <div class="liste-chap">${P.map((p) => `<button class="chap-duel" data-duel-chap="${p.id}"><span>${p.emoji || ""}</span><b>${esc(p.titre)}</b><small>${esc(p.sous)}${KC.etat().reussis[`${COLL.id}:${p.id}`] ? " · réussi" : ""}</small></button>`).join("")}</div>
+      <h2 class="groupe">Bataille de cartes</h2>
+      ${peutBattre ? `<button class="btn large" id="lancer-bataille">Lancer une bataille (5 cartes chacun)</button>` : `<p class="muted">Il faut au moins 5 cartes chacun pour jouer (${nbCartes()} pour toi, ${D.adv.nb} pour ${esc(D.adv.nom)}). Commencez par réussir des chapitres.</p>`}`);
+    $$("[data-duel-chap]").forEach((b) => (b.onclick = () => {
+      const pid = b.dataset.duelChap;
+      const qs = composer([pid], 8, { qcm: 3, vf: 1, qui: 2, date: 2 }).map(({ tag, q, ch, rep, expl, cls, doc }) => ({ tag, q, ch, rep, expl, cls, doc }));
+      const m = { t: "quiz", col: COLL.id, pid, titre: PAR_ID[pid].titre, qs };
+      D.lien.envoyer(m);
+      duelQuiz(m);
+    }));
+    const lb = $("#lancer-bataille");
+    if (lb) lb.onclick = () => {
+      const stats = Array.from({ length: 5 }, () => KC.STATS[rnd(KC.STATS.length)][0]);
+      const m = { t: "bataille", stats };
+      D.lien.envoyer(m);
+      choisirMain(m);
+    };
+  }
+
+  // Quiz en simultané : chacun répond à son rythme, on voit la progression de l'autre.
+  function duelQuiz(m) {
+    const total = m.qs.length;
+    let i = 0, ok = 0, fini = false;
+    const adv = { i: 0, ok: 0, fini: false, score: null };
+    const infoAdv = () => `${esc(D.adv.nom)} : ${adv.ok}/${adv.i}${adv.fini ? " · terminé" : ""}`;
+    ecoute = (x) => {
+      if (x.t === "rep") { adv.i = x.i + 1; adv.ok += x.ok ? 1 : 0; const e = $("#adv-prog"); if (e) e.textContent = infoAdv(); }
+      if (x.t === "fini") { adv.fini = true; adv.score = x.ok; adv.ok = x.ok; adv.i = total; if (fini) resultat(); else { const e = $("#adv-prog"); if (e) e.textContent = infoAdv(); } }
+    };
+    function poser() {
+      if (i >= total) {
+        fini = true;
+        D.lien.envoyer({ t: "fini", ok });
+        if (adv.fini) return resultat();
+        return ecranDuel(esc(m.titre), `<div class="fin"><div class="sceau">${ok}/${total}</div><p class="muted" id="adv-prog">${infoAdv()}</p><p>En attente de ${esc(D.adv.nom)}…</p></div>`);
+      }
+      const q = m.qs[i];
+      ecranDuel(`${esc(m.titre)} <span>${i + 1} / ${total}</span>`, `
+        <p class="adv-prog" id="adv-prog">${infoAdv()}</p>
+        ${q.doc ? `<figure class="document"><figcaption><b>${esc(q.doc.titre)}</b>${esc(q.doc.src)}</figcaption><blockquote>${esc(q.doc.txt)}</blockquote></figure>` : ""}
+        <h2 class="question ${q.cls === "citation" ? "cite" : ""}">${esc(q.q)}</h2>
+        <div class="choix ${q.cls || ""}">${q.ch.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c)}</span></button>`).join("")}</div>
+        <div id="verdict"></div>`);
+      $$(".choix button").forEach((b) => (b.onclick = () => {
+        const k = +b.dataset.k, juste = k === q.rep;
+        $$(".choix button").forEach((x) => (x.disabled = true));
+        $$(".choix button")[q.rep].classList.add("bon");
+        if (!juste) b.classList.add("faux");
+        if (juste) { ok++; sonOk(); } else sonKo();
+        D.lien.envoyer({ t: "rep", i, ok: juste });
+        i++;
+        $("#verdict").innerHTML = `<div class="verdict ${juste ? "ok" : "ko"}"><b>${juste ? "Exact." : "Raté."}</b><p>${esc(q.expl || "")}</p><button class="btn large" id="continuer">${i >= total ? "Voir le résultat" : "Question suivante"}</button></div>`;
+        $("#continuer").onclick = poser;
+        $("#continuer").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }));
+    }
+    function resultat() {
+      ecoute = null;
+      const reussi = ok >= Math.ceil(total * 0.75);
+      const gagne = ok > adv.score;
+      const n = reussi ? (gagne ? 2 : 1) : 0;
+      if (n) KC.gagnerBooster(m.col, m.pid, n);
+      const E = KC.etat();
+      E.duels.joues++; if (gagne) E.duels.gagnes++;
+      KC.sauver();
+      S.xp += 10 + ok * 3 + (gagne ? 15 : 0); marquerJour(); sauver();
+      ecranDuel(esc(m.titre), `<div class="fin">
+        <div class="sceau">${ok}/${total}</div>
+        <h2>${gagne ? "Victoire !" : ok === adv.score ? "Égalité" : `${esc(D.adv.nom)} l'emporte`}</h2>
+        <p class="muted">${esc(D.adv.nom)} : ${adv.score}/${total}</p>
+        ${n ? `<div class="nouveau"><span class="nouveau-ico">✦</span><span>Niveau réussi : <b>${pluriel(n, "booster")}</b> « ${esc(m.titre)} »${gagne ? "<small>Un booster de plus pour le vainqueur.</small>" : ""}</span></div>`
+          : `<p>Il fallait ${Math.ceil(total * 0.75)} bonnes réponses pour réussir le niveau et gagner un booster.</p>`}
+        <div class="rangee">${n ? `<button class="btn second" id="ouvrir-maintenant">Ouvrir mes boosters</button>` : ""}<button class="btn" id="retour-salon">Retour au salon</button></div>
+      </div>`);
+      if (n) { confettis(); sonFin(); }
+      const om = $("#ouvrir-maintenant");
+      if (om) om.onclick = () => { D.lien.envoyer({ t: "nb", nb: nbCartes() }); ouvrirBoosterDuel(); };
+      $("#retour-salon").onclick = () => { D.lien.envoyer({ t: "nb", nb: nbCartes() }); salon(); };
+    }
+    poser();
+  }
+  // Ouvre les boosters gagnés pendant un duel, puis revient au salon.
+  function ouvrirBoosterDuel() {
+    const r = KC.ouvrirBooster(0);
+    if (!r) return salon();
+    let k = -1;
+    const montrer = () => {
+      ecranDuel(`Booster <span>${esc(titreChap(r.booster.col, r.booster.pid))}</span>`, `<div class="ouverture"><div class="ouverture-cartes">${r.tirees.map((t, j) => j <= k ? `<div class="${j === k ? "vient" : ""}">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>` : `<div class="carte-col dos face-cachee"><span>✦</span></div>`).join("")}</div>
+        ${k < r.tirees.length - 1 ? `<button class="btn large" id="retourner">${k < 0 ? "Ouvrir le booster" : "Carte suivante"}</button>` : `<button class="btn large" id="suite">${KC.etat().boosters.length ? "Booster suivant" : "Retour au salon"}</button>`}</div>`);
+      chargerPortraits();
+      const b = $("#retourner");
+      if (b) b.onclick = () => { k++; const t = r.tirees[k]; t.carte.rarete !== "commune" ? sonFin() : sonOk(); if (t.carte.rarete === "legendaire") confettis(); montrer(); };
+      const s = $("#suite");
+      if (s) s.onclick = () => { D.lien.envoyer({ t: "nb", nb: nbCartes() }); KC.etat().boosters.length ? ouvrirBoosterDuel() : salon(); };
+    };
+    montrer();
+  }
+
+  // Bataille : chacun choisit 5 cartes, puis 5 manches sur une valeur tirée au sort.
+  function choisirMain(m) {
+    const choix = [];
+    let adv = null;
+    const possedees = KC.possedees().sort((a, b) => (b.stats.pouvoir + b.stats.savoir + b.stats.audace + b.stats.renom) - (a.stats.pouvoir + a.stats.savoir + a.stats.audace + a.stats.renom));
+    ecoute = (x) => { if (x.t === "main") { adv = x.ids.map((id) => KC.catalogue().parId[id]).filter(Boolean); if (choix.length === 5 && $("#pret").disabled) jouer(); } };
+    const dessiner = () => {
+      ecranDuel("Bataille <span>choisis 5 cartes</span>", `
+        <p class="muted">Valeurs tirées pour les 5 manches : <b>${m.stats.map((s) => KC.STATS.find((x) => x[0] === s)[1]).join(", ")}</b>.</p>
+        <div class="album main-choix">${possedees.map((c) => carteHtml(c, { mini: true, choisie: choix.includes(c.id) })).join("")}</div>
+        <button class="btn large collant" id="pret" ${choix.length === 5 ? "" : "disabled"}>${choix.length === 5 ? "Prêt !" : `${choix.length} / 5 cartes`}</button>`);
+      chargerPortraits();
+      $$(".main-choix [data-carte]").forEach((el) => (el.onclick = () => {
+        const id = el.dataset.carte, j = choix.indexOf(id);
+        if (j >= 0) choix.splice(j, 1); else if (choix.length < 5) choix.push(id);
+        dessiner();
+      }));
+      $("#pret").onclick = () => {
+        D.lien.envoyer({ t: "main", ids: choix });
+        $("#pret").disabled = true;
+        $("#pret").textContent = `En attente de ${D.adv.nom}…`;
+        if (adv) jouer();
+      };
+    };
+    function jouer() {
+      const main = choix.map((id) => KC.catalogue().parId[id]);
+      let n = 0, moi = 0, lui = 0, monCoup = null, sonCoup = null;
+      ecoute = (x) => { if (x.t === "joue" && x.n === n) { sonCoup = KC.catalogue().parId[x.id]; if (monCoup) reveler(); } };
+      const manche = () => {
+        if (n >= m.stats.length) return finBataille();
+        monCoup = null; sonCoup = null;
+        const stat = KC.STATS.find((x) => x[0] === m.stats[n]);
+        ecranDuel(`Manche ${n + 1} / ${m.stats.length} <span>${stat[1]}</span>`, `
+          <p class="score-bataille">Toi <b>${moi}</b> – <b>${lui}</b> ${esc(D.adv.nom)}</p>
+          <p class="muted">Joue la carte qui a le plus de <b>${stat[1].toLowerCase()}</b>. ${esc(D.adv.nom)} choisit en même temps.</p>
+          <div class="album main-jeu">${main.map((c) => carteHtml(c, { mini: true })).join("")}</div>`);
+        chargerPortraits();
+        $$(".main-jeu [data-carte]").forEach((el) => (el.onclick = () => {
+          if (monCoup) return;
+          monCoup = KC.catalogue().parId[el.dataset.carte];
+          main.splice(main.indexOf(monCoup), 1);
+          D.lien.envoyer({ t: "joue", n, id: monCoup.id });
+          if (sonCoup) reveler(); else { el.classList.add("choisie"); $(".main-jeu").insertAdjacentHTML("afterend", `<p class="muted centre">En attente de ${esc(D.adv.nom)}…</p>`); }
+        }));
+      };
+      const reveler = () => {
+        const k = m.stats[n], a = monCoup.stats[k], b = sonCoup.stats[k];
+        if (a > b) moi++; else if (b > a) lui++;
+        a > b ? sonOk() : b > a ? sonKo() : null;
+        const stat = KC.STATS.find((x) => x[0] === k)[1];
+        ecranDuel(`Manche ${n + 1} / ${m.stats.length} <span>${stat}</span>`, `
+          <p class="score-bataille">Toi <b>${moi}</b> – <b>${lui}</b> ${esc(D.adv.nom)}</p>
+          <div class="face-a-face"><div><small>Toi · ${stat} ${a}</small>${carteHtml(monCoup, { mini: true })}</div><div><small>${esc(D.adv.nom)} · ${stat} ${b}</small>${carteHtml(sonCoup, { mini: true })}</div></div>
+          <p class="verdict ${a > b ? "ok" : b > a ? "ko" : ""}"><b>${a > b ? "Manche gagnée." : b > a ? "Manche perdue." : "Égalité."}</b></p>
+          <button class="btn large" id="manche-suivante">${n + 1 >= m.stats.length ? "Résultat" : "Manche suivante"}</button>`);
+        chargerPortraits();
+        $("#manche-suivante").onclick = () => { n++; manche(); };
+      };
+      const finBataille = () => {
+        ecoute = null;
+        const E = KC.etat();
+        E.batailles.joues++; if (moi > lui) E.batailles.gagnes++;
+        KC.sauver();
+        S.xp += moi > lui ? 40 : 15; marquerJour(); sauver();
+        ecranDuel("Bataille", `<div class="fin"><div class="sceau">${moi} – ${lui}</div><h2>${moi > lui ? "Victoire !" : moi === lui ? "Égalité" : `${esc(D.adv.nom)} l'emporte`}</h2><p class="gain">+${moi > lui ? 40 : 15} XP</p><button class="btn large" id="retour-salon">Retour au salon</button></div>`);
+        if (moi > lui) { confettis(); sonFin(); }
+        $("#retour-salon").onclick = salon;
+      };
+      manche();
+    }
+    dessiner();
+  }
 
   charger();
   appliquerTheme();

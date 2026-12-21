@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v11";
+const VERSION = "chroniques-v12";
 // Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
 const IMAGES = "chroniques-images";
 const FICHIERS = [
@@ -8,6 +8,10 @@ const FICHIERS = [
   "index.html",
   "manifest.webmanifest",
   "css/style.css",
+  "js/vendor/qrcode.js",
+  "js/vendor/jsQR.js",
+  "js/cartes.js",
+  "js/p2p.js",
   "js/app.js",
   "js/data/00-core.js",
   "js/data/01-origines.js",

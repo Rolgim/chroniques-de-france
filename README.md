@@ -42,6 +42,12 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 - **Vivre à cette époque** : dans chacun des 40 chapitres, trois volets sur la vie des gens ordinaires (gagner sa vie,
   croire, le pouvoir au quotidien), avec leurs questions et un fil rouge « La vie des gens » dans chaque histoire.
 - **Pour aller plus loin** : 145 livres conseillés, 3 à 5 par chapitre (romans, récits, BD, textes d'époque, livres d'histoire).
+- **Cartes à collectionner et duel à deux** : 332 cartes (un personnage par carte, des deux histoires), en 8 familles
+  et 3 raretés calculées à partir des données. Les boosters (4 cartes d'un chapitre) se gagnent uniquement en réussissant
+  un chapitre en duel : deux téléphones se relient en scannant deux QR codes, puis jouent en direct sur le même Wi-Fi
+  (WebRTC, sans serveur). Deux jeux : quiz de chapitre en simultané (6/8 = niveau réussi, un booster de plus au vainqueur)
+  et bataille de cartes en 5 manches. Code : `js/cartes.js` (catalogue, raretés, boosters), `js/p2p.js` (connexion),
+  bibliothèques QR dans `js/vendor/` (qrcode-generator, MIT ; jsQR, Apache 2.0).
 - **Images agrandissables** : chaque image s'ouvre en grand au toucher, avec sa légende (titre de l'œuvre) et son crédit.
 - **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.
 ## Lancer en local
