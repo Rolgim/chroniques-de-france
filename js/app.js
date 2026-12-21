@@ -1731,35 +1731,168 @@
         <div class="album">${cs.map((c) => (E.cartes[c.id] ? carteHtml(c, { mini: true, nb: E.cartes[c.id] }) : dosHtml(c))).join("")}</div></section>` : ""; }).join("")}`;
   }
 
-  // Ouverture d'un booster : on retourne les cartes une à une.
+  // Bruit de papier qui se déchire : un souffle filtré, plus ou moins fort selon la vitesse du geste.
+  function sonDechire(force = 1) {
+    if (!S.opt.son) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const d = 0.08 + 0.12 * force, n = Math.floor(audio.sampleRate * d);
+      const buf = audio.createBuffer(1, n, audio.sampleRate), x = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.35) * (1 - i / n);
+      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = buf; f.type = "bandpass"; f.frequency.value = 1800 + Math.random() * 1400; f.Q.value = 0.9;
+      g.gain.value = 0.18 * force;
+      src.connect(f).connect(g).connect(audio.destination);
+      src.start();
+    } catch (e) { /* pas d'audio */ }
+  }
+
+  /* Ouverture d'un booster :
+     1. on déchire le haut du paquet en glissant le doigt (ou d'un appui, au clavier) ;
+     2. les cartes sortent face cachée et on les retourne une à une ;
+     3. un récapitulatif montre tout le tirage. */
   function ouvrirBooster(i) {
     const r = KC.ouvrirBooster(i);
     if (!r) return rendre();
     document.body.classList.add("en-jeu");
-    let k = -1;
+    const pal = r.booster.palier;
     const titre = r.booster.pid ? titreChap(r.booster.col, r.booster.pid) : `Histoire ${r.booster.col === "france" ? "de France" : "du monde"}`;
-    const montrer = () => {
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const meilleure = Math.max(...r.tirees.map((t) => KC.RANG[t.carte.rarete]));
+
+    // --- 1. Le paquet ---
+    app.innerHTML = `<div class="ouverture">
+      <p class="jeu-titre">Booster ${PALIERS[pal][0].toLowerCase()} <span>${esc(titre)}</span></p>
+      <div class="scene-paquet">
+        <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">
+          <div class="paquet-haut"><span class="rainure"></span></div>
+          <div class="paquet-corps">
+            <span class="paquet-logo">Chroniques</span>
+            <span class="paquet-ico">${PALIERS[pal][1]}</span>
+            <b>${esc(titre)}</b>
+            <small>${PALIERS[pal][0]} · ${r.tirees.length} cartes</small>
+          </div>
+          <span class="dechirure" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="consigne" id="consigne">Fais glisser ton doigt le long du haut du paquet pour le déchirer.</p>
+    </div>`;
+    const paquet = $("#paquet");
+    let p = 0, depart = null, ouvert = false, dernierSon = 0;
+    const regler = (v) => { p = Math.max(p, Math.min(1, v)); paquet.style.setProperty("--p", p.toFixed(3)); };
+    const dechirer = () => {
+      if (ouvert) return;
+      ouvert = true;
+      regler(1);
+      sonDechire(1.3);
+      if (navigator.vibrate && S.opt.son) navigator.vibrate(30);
+      paquet.classList.add("dechire");
+      $("#consigne").textContent = "";
+      setTimeout(sortirCartes, calme ? 0 : 650);
+    };
+    paquet.addEventListener("pointerdown", (e) => {
+      if (ouvert) return;
+      depart = { x: e.clientX, p };
+      paquet.setPointerCapture(e.pointerId);
+    });
+    paquet.addEventListener("pointermove", (e) => {
+      if (!depart || ouvert) return;
+      const largeur = paquet.getBoundingClientRect().width;
+      const avant = p;
+      regler(depart.p + Math.abs(e.clientX - depart.x) / (largeur * 0.8));
+      const t = performance.now();
+      if (p > avant && t - dernierSon > 70) { sonDechire(Math.min(1, (p - avant) * 12)); dernierSon = t; }
+      if (p >= 1) dechirer();
+    });
+    const lacher = () => {
+      if (!depart || ouvert) return;
+      depart = null;
+      // Un simple appui sans glisser ouvre aussi le paquet, d'un geste automatique.
+      if (p < 0.08) autoDechirer(); else if (p > 0.7) dechirer();
+    };
+    paquet.addEventListener("pointerup", lacher);
+    paquet.addEventListener("pointercancel", () => (depart = null));
+    paquet.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoDechirer(); } });
+    function autoDechirer() {
+      if (ouvert || calme) return dechirer();
+      const t0 = performance.now(), base = p;
+      const pas = (t) => {
+        if (ouvert) return;
+        regler(base + (1 - base) * Math.min(1, (t - t0) / 420));
+        if (Math.random() < 0.35) sonDechire(0.5);
+        if (p >= 1) dechirer(); else requestAnimationFrame(pas);
+      };
+      requestAnimationFrame(pas);
+    }
+    paquet.focus();
+
+    // --- 2. Les cartes, une à une ---
+    let k = 0;
+    function sortirCartes() {
+      const pile = r.tirees.map((t, j) => `
+        <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
+          <div class="face-dos b-${pal}"><span>${PALIERS[pal][1]}</span><small>Chroniques</small></div>
+          <div class="face-avant">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
+        </div>`).join("");
+      $(".scene-paquet").insertAdjacentHTML("beforeend", `<div class="pile" id="pile">${pile}</div><div class="revelees" id="revelees" aria-live="polite"></div>`);
+      chargerPortraits();
+      $("#consigne").textContent = "Touche la carte pour la retourner.";
+      requestAnimationFrame(() => $("#pile").classList.add("sortie"));
+      brancherCarte();
+    }
+    function carteDuDessus() { return $(`.carte3d[data-k="${k}"]`); }
+    function brancherCarte() {
+      const el = carteDuDessus();
+      if (!el) return;
+      el.tabIndex = 0;
+      el.classList.add("dessus");
+      el.focus({ preventScroll: true });
+      const action = () => {
+        if (!el.classList.contains("retournee")) return retourner(el);
+        ranger(el);
+      };
+      el.onclick = action;
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); action(); } };
+    }
+    function retourner(el) {
+      const t = r.tirees[k];
+      const rang = KC.RANG[t.carte.rarete];
+      el.classList.add("retournee", `eclat-${t.carte.rarete}`);
+      setTimeout(() => {
+        rang >= 2 ? sonFin() : sonOk();
+        if (rang >= 4) { confettis(); $(".scene-paquet").classList.add("rayons"); }
+        if (rang >= 3 && navigator.vibrate && S.opt.son) navigator.vibrate(rang >= 4 ? [40, 60, 40] : 40);
+      }, calme ? 0 : 260);
+      $("#consigne").textContent = `${NOM_RARETE[t.carte.rarete]}${t.nouvelle ? " · nouvelle carte" : ""}. ${k < r.tirees.length - 1 ? "Touche-la pour passer à la suivante." : "Touche-la pour voir tout le tirage."}`;
+    }
+    function ranger(el) {
+      el.classList.remove("dessus");
+      $(".scene-paquet").classList.remove("rayons");
+      el.classList.add("rangee-out");
+      el.onclick = null; el.onkeydown = null; el.tabIndex = -1;
+      $("#revelees").insertAdjacentHTML("beforeend", `<span class="mini-revelee r-${r.tirees[k].carte.rarete}" title="${esc(r.tirees[k].carte.nom)}">${gemmes(r.tirees[k].carte.rarete)}</span>`);
+      k++;
+      setTimeout(() => (k < r.tirees.length ? brancherCarte() : recap()), calme ? 0 : 280);
+    }
+
+    // --- 3. Récapitulatif ---
+    function recap() {
+      const gains = verifierObjectifs();
+      if (gains.length) sauver();
       app.innerHTML = `<div class="ouverture">
-        <p class="jeu-titre">Booster ${PALIERS[r.booster.palier][0].toLowerCase()} <span>${esc(titre)}</span></p>
-        <div class="ouverture-cartes">${r.tirees.map((t, j) => j <= k ? `<div class="${j === k ? "vient" : ""}">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>` : `<div class="carte-col dos face-cachee b-${r.booster.palier}"><span>${PALIERS[r.booster.palier][1]}</span></div>`).join("")}</div>
-        ${k < r.tirees.length - 1 ? `<button class="btn large" id="retourner">${k < 0 ? "Ouvrir le booster" : "Carte suivante"}</button>` : `<div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${KC.etat().boosters.length ? `<button class="btn" id="booster-suivant">Booster suivant</button>` : ""}</div>`}
+        <p class="jeu-titre">Booster ${PALIERS[pal][0].toLowerCase()} <span>${esc(titre)}</span></p>
+        <div class="ouverture-cartes recap">${r.tirees.map((t) => carteHtml(t.carte, { nouvelle: t.nouvelle })).join("")}</div>
+        ${gainsHtml(gains)}
+        <div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${KC.etat().boosters.length ? `<button class="btn" id="booster-suivant">Booster suivant (${KC.etat().boosters.length})</button>` : ""}</div>
       </div>`;
       chargerPortraits();
-      const b = $("#retourner");
-      if (b) { b.onclick = () => { k++; const t = r.tirees[k]; KC.RANG[t.carte.rarete] >= 2 ? sonFin() : sonOk(); if (KC.RANG[t.carte.rarete] >= 4) confettis(); montrer(); }; b.focus(); }
-      if (k === r.tirees.length - 1) {
-        // Un album de chapitre complété peut lui-même rapporter un booster.
-        const gains = verifierObjectifs();
-        if (gains.length) { sauver(); $(".ouverture-cartes").insertAdjacentHTML("afterend", gainsHtml(gains)); }
-      }
-      const v = $("#vers-album");
-      if (v) v.onclick = () => { colAlbum = r.booster.col; document.body.classList.remove("en-jeu"); location.hash = "#/collection"; rendre(); };
+      $("#vers-album").onclick = () => { colAlbum = r.booster.col; document.body.classList.remove("en-jeu"); location.hash = "#/collection"; rendre(); };
       const s = $("#booster-suivant");
-      if (s) s.onclick = () => ouvrirBooster(0);
+      if (s) { s.onclick = () => ouvrirBooster(0); s.focus(); }
       $$(".ouverture [data-carte]").forEach((x) => (x.onclick = () => zoomCarte(x.dataset.carte)));
-    };
-    montrer();
+    }
   }
+
 
   charger();
   appliquerTheme();
