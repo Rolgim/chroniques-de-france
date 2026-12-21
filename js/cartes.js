@@ -23,7 +23,7 @@
   // Part de chaque rareté dans une histoire, de la plus prestigieuse à la plus courante.
   const PARTS = [["legendaire", 0.06], ["epique", 0.12], ["rare", 0.22], ["peu", 0.28], ["commune", 1]];
 
-  const SORTES = { p: ["Personnage", "Personnages"], e: ["Événement", "Événements"], l: ["Lieu", "Lieux"] };
+  const SORTES = { p: ["Personnage", "Personnages"], e: ["Événement", "Événements"], l: ["Lieu", "Lieux"], o: ["Œuvre", "Œuvres et trésors"] };
 
   // [id, nom, icône, motif reconnu dans le rôle]
   const FAMILLES = [
@@ -83,8 +83,13 @@
       const liens = new Set(Object.keys(col.liens || {}));
       const wikiEv = (col.wiki && col.wiki.ev) || {};
       const valeurs = V[col.id] || {};
-      const pers = [], evs = [], lieux = [];
+      const pers = [], evs = [], lieux = [], oeuvres = [];
       const vus = new Set();
+      const PLUS = window.CARTES_PLUS || {};
+      // Tous les rois, y compris ceux qu'aucune leçon ne présente : chacun dans le chapitre où commence son règne.
+      const titresPers = new Set(Object.values((col.wiki && col.wiki.pers) || {}));
+      const rois = col.id === "france" ? (PLUS.rois || []).filter((r) => !titresPers.has(r[4])) : [];
+      const souverain = FAMILLES.find((f) => f[0] === "souverain");
 
       col.periodes.forEach((p) => {
         p.pers.forEach((x) => {
@@ -95,10 +100,17 @@
           pers.push({ id: `${col.id}:p:${x[0]}`, sorte: "p", col: col.id, colNom: col.nom, pid: p.id, chapitre: p.titre, nom: x[0], date: x[1], role: x[2], desc: x[3], fiab: x[5] || "", fam,
             stats: { pouvoir: v[0], savoir: v[1], audace: v[2], renom: v[3] }, wiki: col.wiki && col.wiki.pers[x[0]], poids: v[3] * 10 + (v[0] + v[1] + v[2]) / 30 });
         });
+        rois.filter((r) => { const an = parseInt(r[1], 10); return an >= p.debut && an < p.fin; }).forEach((r) => {
+          if (vus.has("p" + r[0])) return;
+          vus.add("p" + r[0]);
+          const v = r[5];
+          pers.push({ id: `${col.id}:p:${r[0]}`, sorte: "p", col: col.id, colNom: col.nom, pid: p.id, chapitre: p.titre, nom: r[0], date: r[1], role: r[2], desc: r[3], fiab: "", fam: souverain,
+            stats: { pouvoir: v[0], savoir: v[1], audace: v[2], renom: v[3] }, wiki: r[4], poids: v[3] * 10 + (v[0] + v[1] + v[2]) / 30 });
+        });
         p.ev.forEach((e) => {
-          // Les grands événements : ceux illustrés par un tableau, repris dans un fil rouge ou reliés à l'autre histoire.
+          // Tous les événements ; ceux illustrés, repris dans un fil rouge ou reliés à l'autre histoire pèsent plus lourd.
           const enFil = fils.has(`${p.id}:${e[0]}`);
-          if ((!wikiEv[e[1]] && !enFil && !liens.has(e[1])) || vus.has("e" + e[1]) || exclus.has(`${col.id}:e:${e[1]}`)) return;
+          if (vus.has("e" + e[1]) || exclus.has(`${col.id}:e:${e[1]}`)) return;
           vus.add("e" + e[1]);
           const poids = (wikiEv[e[1]] ? 3 : 0) + (enFil ? 3 : 0) + (liens.has(e[1]) ? 2 : 0) + compte(texte, e[1].toLowerCase()) + (hache(e[1]) % 100) / 100;
           evs.push({ id: `${col.id}:e:${e[1]}`, sorte: "e", col: col.id, colNom: col.nom, pid: p.id, chapitre: p.titre, nom: e[1], annee: e[0], desc: e[2], fiab: e[3] || "", wiki: wikiEv[e[1]], poids });
@@ -112,16 +124,28 @@
         lieux.push({ id: `${col.id}:l:${l[0]}`, sorte: "l", col: col.id, colNom: col.nom, pid: l[5], chapitre: p.titre, nom: l[0], lat: l[1], lon: l[2], annee: l[3], desc: l[4], fiab: l[6] || "", poids: compte(texte, court) + (hache(l[0]) % 100) / 100 });
       });
 
+      // Œuvres, monuments, objets, inventions et textes, rangés par chapitre (le premier cité est le plus célèbre).
+      for (const [pid, liste] of Object.entries((PLUS.oeuvres || {})[col.id] || {})) {
+        const p = col.periodes.find((x) => x.id === pid);
+        if (!p) continue;
+        liste.forEach((o, i) => {
+          if (vus.has("o" + o[0]) || exclus.has(`${col.id}:o:${o[0]}`)) return;
+          vus.add("o" + o[0]);
+          oeuvres.push({ id: `${col.id}:o:${o[0]}`, sorte: "o", col: col.id, colNom: col.nom, pid, chapitre: p.titre, nom: o[0], date: o[1], type: o[2], desc: o[3], wiki: o[4], fiab: "",
+            poids: (liste.length - i) + compte(texte, o[0].toLowerCase()) / 2 + (hache(o[0]) % 100) / 100 });
+        });
+      }
+
       const rangs = (V.rangs || {})[col.id] || {};
       for (const [r, ids] of Object.entries(rangs)) for (const k of ids) {
-        const c = [...evs, ...lieux].find((x) => `${x.sorte}:${x.nom}` === k);
+        const c = [...evs, ...lieux, ...oeuvres].find((x) => `${x.sorte}:${x.nom}` === k);
         if (c) c.rarete = r; else if (typeof console !== "undefined") console.warn("Carte inconnue dans rangs :", col.id, k);
       }
-      [pers, evs, lieux].forEach(classer);
-      const toutes = [...pers, ...evs, ...lieux];
+      [pers, evs, lieux, oeuvres].forEach(classer);
+      const toutes = [...pers, ...evs, ...lieux, ...oeuvres];
       // Numérotation : par chapitre, puis personnages, événements, lieux.
       const ordreChap = Object.fromEntries(col.periodes.map((p, i) => [p.id, i]));
-      const ordreSorte = { p: 0, e: 1, l: 2 };
+      const ordreSorte = { p: 0, e: 1, l: 2, o: 3 };
       toutes.sort((a, b) => ordreChap[a.pid] - ordreChap[b.pid] || ordreSorte[a.sorte] - ordreSorte[b.sorte]);
       toutes.forEach((c, i) => { c.num = i + 1; c.total = toutes.length; delete c.poids; });
       liste.push(...toutes);

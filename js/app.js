@@ -205,7 +205,7 @@
      est demandée à l'affichage puis gardée en mémoire sur l'appareil.
      ============================================================ */
   const WIKI = COLL.wiki || { pers: {}, chap: {}, ev: {} };
-  const IMG_CLE = "chroniques-de-france-images-v2";
+  const IMG_CLE = "chroniques-de-france-images-v3";
   let IMG = {};
   try { IMG = JSON.parse(localStorage.getItem(IMG_CLE) || "{}"); } catch (e) { IMG = {}; }
   const texteSeul = (h) => {
@@ -216,7 +216,28 @@
   };
   const api = (base, params) => fetch(`${base}?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", ...params })}`).then((r) => r.json());
   async function infosImages(titres) {
-    const manquants = [...new Set(titres)].filter((t) => !(t in IMG));
+    const tous = [...new Set(titres)].filter((t) => !(t in IMG));
+    // « Fichier:… » désigne directement une œuvre précise de Commons (un portrait peint, par exemple).
+    const directs = tous.filter((t) => t.startsWith("Fichier:"));
+    for (let k = 0; k < directs.length; k += 50) {
+      const lot = directs.slice(k, k + 50);
+      const c = await api("https://commons.wikimedia.org/w/api.php", { prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "640", iiextmetadatafilter: "Artist|LicenseShortName|ObjectName|ImageDescription", titles: lot.map((t) => "File:" + t.slice(8)).join("|") });
+      const norm = {};
+      for (const n of c.query.normalized || []) norm[n.to] = n.from;
+      const res = {};
+      for (const pg of c.query.pages || []) {
+        const ii = pg.imageinfo && pg.imageinfo[0];
+        const cle = "Fichier:" + (norm[pg.title] || pg.title).replace(/^File:/, "");
+        if (!ii) { res[cle] = null; continue; }
+        const m = ii.extmetadata || {};
+        const titreOeuvre = texteSeul(m.ObjectName && m.ObjectName.value);
+        const desc = texteSeul(m.ImageDescription && m.ImageDescription.value);
+        res[cle] = { src: ii.thumburl || ii.url, f: pg.title.replace(/^File:/, ""), a: texteSeul(m.Artist && m.Artist.value).slice(0, 80), l: (m.LicenseShortName && m.LicenseShortName.value) || "",
+          t: (titreOeuvre && !/\.(jpe?g|png|svg|tiff?)$/i.test(titreOeuvre) ? titreOeuvre : desc).slice(0, 180) };
+      }
+      for (const t of lot) IMG[t] = res[t] || res["Fichier:" + t.slice(8).replace(/_/g, " ")] || null;
+    }
+    const manquants = tous.filter((t) => !t.startsWith("Fichier:"));
     for (let k = 0; k < manquants.length; k += 50) {
       const lot = manquants.slice(k, k + 50);
       const r = await api("https://fr.wikipedia.org/w/api.php", { redirects: "1", prop: "pageimages", piprop: "thumbnail|name", pithumbsize: "640", pilicense: "free", titles: lot.join("|") });
@@ -1617,6 +1638,10 @@
     } else if (c.sorte === "e") {
       visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(ICONE_CHAP[c.pid] || "defi")}</span><span class="cc-fam">${ico("defi")}Événement</span>${marques}</div>`;
       corps = `<p class="cc-date">${esc(an(c.annee))}${legende}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
+    } else if (c.sorte === "o") {
+      const icoType = { "Œuvre d'art": "palette", Monument: "colonne", Objet: "amphore", Invention: "ampoule", Texte: "plume", Fossile: "biface" }[c.type] || "palette";
+      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(icoType)}</span><span class="cc-fam">${ico(icoType)}${esc(c.type)}</span>${marques}</div>`;
+      corps = `<p class="cc-date">${esc(c.date)}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
     } else {
       fondsCartes();
       visuel = `<div class="cc-portrait cc-lieu">${miniCarte(c)}<span class="cc-fam">${ico("repere")}Lieu</span>${marques}</div>`;
@@ -1780,7 +1805,7 @@
     const a = (xs) => xs.filter((c) => E.cartes[c.id]).length;
     const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<span class="r-${r}">${gemmes(r)} ${nom} <b>${a(xs)}/${xs.length}</b></span>`; }).join("");
     return `
-      <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements et lieux des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
+      <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
       <div class="raretes">${parRarete}</div>
       ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}

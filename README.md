@@ -42,9 +42,10 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 - **Vivre à cette époque** : dans chacun des 40 chapitres, trois volets sur la vie des gens ordinaires (gagner sa vie,
   croire, le pouvoir au quotidien), avec leurs questions et un fil rouge « La vie des gens » dans chaque histoire.
 - **Pour aller plus loin** : 145 livres conseillés, 3 à 5 par chapitre (romans, récits, BD, textes d'époque, livres d'histoire).
-- **Cartes à collectionner** : 885 cartes des deux histoires, en trois sortes (personnages, grands événements illustrés,
-  lieux sur une mini-carte) et cinq raretés (commune, peu commune, rare, épique, légendaire). Valeurs des personnages et
-  raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Les cartes viennent de
+- **Cartes à collectionner** : 1 774 cartes des deux histoires (une quarantaine à une soixantaine par chapitre), en quatre
+  sortes (personnages, dont tous les rois de France ; événements ; lieux sur une mini-carte ; œuvres et trésors) et cinq raretés (commune, peu commune, rare, épique, légendaire). Valeurs des personnages et
+  raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Rois, œuvres et portraits peints (jamais de photographies) sont dans `js/cartes-plus.js` ; une image
+  « Fichier:… » y désigne une œuvre précise de Wikimedia Commons. Les cartes viennent de
   boosters (bronze, argent, or, légendaire) gagnés en remplissant 164 objectifs par histoire : lire chaque leçon,
   étoiles à l'épreuve, 80 % dans 3 jeux d'un chapitre, compléter l'album d'un chapitre, médailles bronze, argent et or
   dans chaque jeu, ères, séries de jours, badges… et un booster par défi du jour. Code : `js/cartes.js`.

@@ -654,6 +654,7 @@ a.mode { text-decoration: none; color: inherit; }
 /* Cartes événements et lieux */
 .carte-col.s-e { --fam: #3d4a57; }
 .carte-col.s-l { --fam: #c9d4dd; }
+.carte-col.s-o { --fam: #6b4f33; }
 .cc-emoji { font-size: 3rem; }
 .carte-col.mini .cc-emoji { font-size: 1.7rem; }
 .cc-lieu { background: #c9d4dd; }
