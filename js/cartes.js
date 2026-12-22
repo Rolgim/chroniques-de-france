@@ -48,6 +48,52 @@
     ...M("explorateur", "Samuel de Champlain|Bellovèse|Marcel Ravidat"),
   ]);
 
+  // Cartes qui montraient deux fois la même chose : [carte retirée, carte gardée].
+  // Celles déjà gagnées passent sur la carte gardée.
+  const FUSIONS = [
+    ["france:e:Homme de Tautavel", "france:p:L'homme de Tautavel"],
+    ["france:e:Dame de Brassempouy", "france:p:La Dame de Brassempouy"],
+    ["france:e:Peintures de la grotte Chauvet", "france:l:Grotte Chauvet"],
+    ["france:e:Mains peintes de la grotte Cosquer", "france:l:Grotte Cosquer"],
+    ["france:e:Peintures de la grotte de Lascaux", "france:l:Lascaux"],
+    ["france:e:Peintures de la grotte de Niaux", "france:o:Grotte de Niaux"],
+    ["france:e:Cairn de Barnenez", "france:l:Barnenez"],
+    ["france:e:Alignements de Carnac", "france:l:Carnac"],
+    ["france:e:Pharamond, premier roi légendaire des Francs", "france:p:Pharamond"],
+    ["france:l:Gévaudan", "france:e:La Bête du Gévaudan"],
+    ["france:e:Childéric III, dernier roi mérovingien", "france:p:Childéric III"],
+    ["monde:e:Lucy", "monde:p:Lucy"],
+    ["monde:e:Toumaï vit au Tchad", "monde:p:Toumaï"],
+    ["monde:l:Toumaï (désert du Djourab)", "monde:p:Toumaï"],
+    ["monde:o:Maîtrise du feu", "monde:e:Maîtrise du feu"],
+    ["monde:e:Sargon d'Akkad", "monde:p:Sargon d'Akkad"],
+    ["monde:e:Akhenaton", "monde:p:Akhenaton"],
+    ["monde:e:Règne d'Hatchepsout", "monde:p:Hatchepsout"],
+    ["monde:l:Göbekli Tepe", "monde:e:Göbekli Tepe"],
+    ["monde:l:Çatal Höyük", "monde:e:Çatal Höyük"],
+    ["monde:e:Code de Hammurabi", "monde:o:Code de Hammurabi"],
+    ["monde:e:L'armée de terre cuite", "monde:o:Armée de terre cuite"],
+    ["monde:l:Xi'an (armée de terre cuite)", "monde:o:Armée de terre cuite"],
+    ["monde:o:Maison de la sagesse", "monde:e:La Maison de la sagesse"],
+    ["monde:o:Sūtra du Diamant", "monde:e:Le Sutra du diamant"],
+    ["monde:o:Le Dit du Genji", "monde:e:Le Dit du Genji"],
+    ["monde:l:Lalibela", "monde:e:Églises de Lalibela"],
+    ["monde:l:Cahokia", "monde:e:Cahokia"],
+    ["monde:e:Galion de Manille", "monde:o:Galion de Manille"],
+    ["monde:o:Mayflower", "monde:e:Le Mayflower"],
+    ["monde:e:Constitution des États-Unis", "monde:o:Constitution des États-Unis"],
+    ["monde:e:Déclaration d'indépendance des États-Unis", "monde:o:Déclaration d'indépendance"],
+    ["monde:o:L'Origine des espèces", "monde:e:L'Origine des espèces"],
+    ["monde:l:Pearl Harbor", "monde:e:Pearl Harbor"],
+    ["monde:e:Spoutnik", "monde:o:Spoutnik 1"],
+    ["monde:l:Agra (Taj Mahal)", "monde:o:Taj Mahal"],
+    ["monde:e:Teotihuacan à son apogée", "monde:l:Teotihuacan"],
+    ["monde:e:Grand Zimbabwe à son apogée", "monde:l:Grand Zimbabwe"],
+    ["monde:e:Règne de Justinien", "monde:p:Justinien"],
+  ];
+  // Un même nom pour deux choses différentes : on précise, sans changer l'identifiant.
+  const NOMS = { "france:o:Notre-Dame de Paris": "Notre-Dame de Paris, le roman", "france:l:Saint-Denis": "Basilique de Saint-Denis" };
+
   // Petit hachage stable (FNV-1a) : mêmes résultats sur tous les appareils.
   function hache(s) {
     let h = 2166136261;
@@ -142,8 +188,28 @@
         if (c) c.rarete = r; else if (typeof console !== "undefined") console.warn("Carte inconnue dans rangs :", col.id, k);
       }
       [pers, evs, lieux, oeuvres].forEach(classer);
-      const toutes = [...pers, ...evs, ...lieux, ...oeuvres];
-      toutes.forEach((c) => { if (!c.wiki) c.wiki = (PLUS.images || {})[c.id]; });
+      let toutes = [...pers, ...evs, ...lieux, ...oeuvres];
+      toutes.forEach((c) => { if (!c.wiki) c.wiki = (PLUS.images || {})[c.id]; if (NOMS[c.id]) c.nom = NOMS[c.id]; });
+      // Les doublons partent après le classement : les raretés ne bougent pas.
+      for (const [ancien, garde] of FUSIONS) {
+        const a = toutes.find((c) => c.id === ancien), b = toutes.find((c) => c.id === garde);
+        if (!a || !b) continue;
+        if (RANG[a.rarete] > RANG[b.rarete]) b.rarete = a.rarete;
+        if (!b.wiki) b.wiki = a.wiki;
+        toutes = toutes.filter((c) => c !== a);
+      }
+      // Deuxième série (js/cartes-suite.js), aux raretés choisies à la main.
+      const familles = [...FAMILLES, FAMILLE_DEFAUT];
+      for (const [pid, rangees] of Object.entries((window.CARTES_SUITE || {})[col.id] || {})) {
+        const p = col.periodes.find((x) => x.id === pid);
+        if (p) for (const r of rangees) {
+          const base = { id: `${col.id}:${r[0]}:${r[2]}`, sorte: r[0], rarete: r[1], nom: r[2], col: col.id, colNom: col.nom, pid, chapitre: p.titre, fiab: "", suite: true, wiki: r[r.length - 1] || undefined };
+          if (r[0] === "p") Object.assign(base, { date: r[3], role: r[4], fam: familles[r[5]], desc: r[7], stats: { pouvoir: r[6][0], savoir: r[6][1], audace: r[6][2], renom: r[6][3] } });
+          else if (r[0] === "e") Object.assign(base, { annee: r[3], desc: r[4] });
+          else Object.assign(base, { date: r[3], type: r[4], desc: r[5] });
+          toutes.push(base);
+        }
+      }
       // Numérotation : par chapitre, puis personnages, événements, lieux.
       const ordreChap = Object.fromEntries(col.periodes.map((p, i) => [p.id, i]));
       const ordreSorte = { p: 0, e: 1, l: 2, o: 3 };
@@ -156,14 +222,14 @@
   }
 
   /* ---------- Boosters ----------
-     Bronze : 4 cartes. Argent : 4 cartes, la dernière au moins rare.
-     Or : 5 cartes, la dernière au moins épique. Légendaire : 5 cartes, la dernière légendaire.
+     Bronze : 5 cartes. Argent : 5 cartes, la dernière au moins rare.
+     Or : 6 cartes, la dernière au moins épique. Légendaire : 6 cartes, la dernière légendaire.
      Poids de tirage par rareté : commune, peu commune, rare, épique, légendaire. */
   const BOOSTERS = {
-    bronze: { nom: "Bronze", n: 4, poids: [58, 30, 10, 2, 0], min: 0 },
-    argent: { nom: "Argent", n: 4, poids: [30, 34, 26, 9, 1], min: 2 },
-    or: { nom: "Or", n: 5, poids: [12, 28, 32, 20, 8], min: 3 },
-    legendaire: { nom: "Légendaire", n: 5, poids: [0, 0, 40, 40, 20], min: 4 },
+    bronze: { nom: "Bronze", n: 5, poids: [58, 30, 10, 2, 0], min: 0 },
+    argent: { nom: "Argent", n: 5, poids: [30, 34, 26, 9, 1], min: 2 },
+    or: { nom: "Or", n: 6, poids: [12, 28, 32, 20, 8], min: 3 },
+    legendaire: { nom: "Légendaire", n: 6, poids: [0, 0, 40, 40, 20], min: 4 },
   };
 
   // Cartes dont le titre a changé : on garde celles déjà gagnées.
@@ -171,15 +237,23 @@
     ["france:e:Exposition universelle de Paris", "france:e:Première Exposition universelle de Paris"],
     ["france:e:Démission du général de Gaulle", "france:e:De Gaulle quitte le gouvernement provisoire"],
   ];
-  const remplacer = (d) => { E = { ...VIDE(), ...d }; sauver(); };
+  const remplacer = (d) => { E = { ...VIDE(), ...d }; migrer(); sauver(); };
   const VIDE = () => ({ cartes: {}, boosters: [], objectifs: {}, ouverts: 0, dorees: {}, equipe: [], duel: {} });
   let E = null;
+  function migrer() {
+    let change = false;
+    for (const [ancien, nouveau] of [...RENOMMEES, ...FUSIONS]) {
+      if (E.cartes[ancien]) { E.cartes[nouveau] = (E.cartes[nouveau] || 0) + E.cartes[ancien]; delete E.cartes[ancien]; change = true; }
+      if (E.dorees[ancien]) { E.dorees[nouveau] = 1; delete E.dorees[ancien]; change = true; }
+    }
+    if (change) sauver();
+    return E;
+  }
   function etat() {
     if (E) return E;
     E = VIDE();
     try { E = { ...E, ...(JSON.parse(localStorage.getItem(CLE) || "null") || {}) }; } catch (e) { /* stockage indisponible */ }
-    for (const [ancien, nouveau] of RENOMMEES) if (E.cartes[ancien]) { E.cartes[nouveau] = (E.cartes[nouveau] || 0) + E.cartes[ancien]; delete E.cartes[ancien]; }
-    return E;
+    return migrer();
   }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* idem */ } }
 

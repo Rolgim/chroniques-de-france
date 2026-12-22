@@ -46,11 +46,11 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   lien. L'ami reçoit les mêmes questions et les réponses se comparent une à une. Tout est dans le lien : pas de serveur.
 - **Duel de cartes** : cinq personnages contre ceux de l'ordinateur, trois niveaux, équipe limitée à 15 points.
 - **Cartes dorées** : trois exemplaires d'une même carte se fondent en une version dorée, plus forte en duel.
-- **Cartes à collectionner** : 1 776 cartes des deux histoires (une quarantaine à une soixantaine par chapitre), en quatre
+- **Cartes à collectionner** : près de 3 000 cartes des deux histoires (de 50 à 90 par chapitre), en quatre
   sortes (personnages, dont tous les rois de France ; événements ; lieux sur une mini-carte ; œuvres et trésors) et cinq raretés (commune, peu commune, rare, épique, légendaire).
   L'époque donne la couleur et le motif de la carte, la rareté la matière du cadre (papier, encre, argent, nacre, or) ; sans
   image, une gravure guillochée est dessinée en SVG. En grand, la carte s'incline sous le doigt et se retourne. Valeurs des personnages et
-  raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Rois, œuvres et portraits peints (jamais de photographies) sont dans `js/cartes-plus.js` ; une image
+  raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Rois, œuvres et portraits peints (jamais de photographies) sont dans `js/cartes-plus.js`, la deuxième série dans `js/cartes-suite.js` ; une image
   « Fichier:… » y désigne une œuvre précise de Wikimedia Commons. Les cartes viennent de
   boosters (bronze, argent, or, légendaire) gagnés en remplissant plus de 160 objectifs par histoire : lire chaque leçon,
   étoiles à l'épreuve, 80 % dans 3 jeux d'un chapitre, compléter l'album d'un chapitre, médailles bronze, argent et or
