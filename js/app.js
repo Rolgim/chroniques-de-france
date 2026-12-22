@@ -221,10 +221,26 @@
     teinterBarre();
   }
   // La barre d'état du téléphone prend la couleur du haut de la page.
-  function teinterBarre() {
-    const c = getComputedStyle(document.body).getPropertyValue("--haut").trim() || getComputedStyle(document.body).backgroundColor;
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = c; });
+  // Le fond de la page (visible derrière la barre de gestes) prend celle du bas.
+  // On passe par un pixel de canvas : le téléphone ne comprend que les couleurs simples.
+  let pixel = null;
+  function couleurSimple(c) {
+    pixel = pixel || Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    pixel.fillStyle = "#000"; pixel.fillStyle = c; pixel.fillRect(0, 0, 1, 1);
+    return "#" + [...pixel.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => x.toString(16).padStart(2, "0")).join("");
   }
+  function teinterBarre() {
+    const sonde = document.body.appendChild(document.createElement("i"));
+    const lire = (v) => { sonde.style.color = `var(${v}, var(--papier))`; return couleurSimple(getComputedStyle(sonde).color); };
+    const haut = lire("--haut"), bas = lire("--bas");
+    sonde.remove();
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    metas.forEach((m, k) => { if (k) m.remove(); else { m.removeAttribute("media"); m.content = haut; } });
+    document.documentElement.style.backgroundColor = bas;
+  }
+  // Entrer dans un jeu ou en sortir change la page : la barre suit.
+  new MutationObserver(teinterBarre).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", teinterBarre);
 
   /* ============================================================
      Images de Wikimedia Commons
@@ -1186,7 +1202,7 @@
   const ligneDate = (y, t, d, f = "", txt = true, image = false) =>
     `<div class="date-ligne"${txt ? ` data-txt="${esc((an(y) + " " + t + " " + d).toLowerCase())}"` : ""}><span class="an">${f.includes("a") ? "<i>vers</i> " : ""}${an(y)}</span><div><b>${esc(t)}</b>${fiab(f)}<p>${esc(d)}</p>${image ? illu((WIKI.ev || {})[t], t, "vignette") : ""}</div></div>`;
   const evObj = (e) => ({ y: e[0], t: e[1], d: e[2], a: e[3] || "" });
-  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], x[0], "portrait")}<p>${esc(x[3])}</p></details>`;
+  const persoHtml = (x, txt = false) => `<details class="perso"${txt ? ` data-txt="${esc((x[0] + " " + x[2] + " " + x[3]).toLowerCase())}"` : ""}><summary><i class="initiales" aria-hidden="true">${esc(initiales(x[0]))}</i><b>${esc(x[0])}</b>${fiab(x[5])}<small>${esc(x[1])} · ${esc(x[2])}</small></summary>${illu(WIKI.pers[x[0]], x[0], "portrait")}<p>${esc(x[3])}</p></details>`;
   const citHtml = (c, txt = false) => `<figure${txt ? ` data-txt="${esc((c.txt + " " + c.aut + " " + c.ctx).toLowerCase())}"` : ""}><blockquote>${esc(c.txt)}</blockquote><figcaption>${esc(c.aut)}, ${an(c.y)}${douteuse(c) ? ` <span class="fiab debat">attribution douteuse</span>` : ""}<small>${esc(c.ctx)}</small></figcaption></figure>`;
   const docHtml = (d) => `<figure class="document"><figcaption><b>${esc(d.titre)}</b>${esc(d.src)}</figcaption><blockquote>${esc(d.txt)}</blockquote>
       <details><summary>${esc(d.q)}</summary><p><b>${esc(d.bonne)}.</b> ${esc(d.expl)}</p></details></figure>`;
@@ -1228,6 +1244,9 @@
   const fond = (graine) => { dessinsCartes(); return `<span class="fond" aria-hidden="true"><svg viewBox="0 0 100 100">${rosaceDe(graine)}</svg></span>`; };
   const epoqueChap = (p) => epoqueDe({ col: COLL.id, pid: p.id });
   const METAL = ["", "bronze", "argent", "or"];
+  // Bandeau de chapitre : une plaque qui se déplie (frise, album, souverains).
+  const bandeau = (titre, sous, droite, bas = "") => `<span class="plq">${fond(titre)}<span class="plq-txt"><b>${esc(titre)}</b>${sous ? `<small>${esc(sous)}</small>` : ""}</span><span class="bandeau-n">${droite}</span>${bas}</span>`;
+  const metalChap = (p) => METAL[S.etoiles[p.id] || 0] || "vide";
   // Les cartes possédées, les plus rares d'abord.
   const mesBelles = () => {
     const E = KC.etat(), prix = (c) => KC.RANG[c.rarete] + (KC.doree(c.id) ? 5 : 0);
@@ -1523,15 +1542,15 @@
     const recherche = (ph) => `<input class="recherche" id="filtre" type="search" placeholder="${ph}" aria-label="${ph}">`;
     if (onglet === "frise") {
       corps = recherche("Chercher une date, un mot…") + `<div id="liste">${P.map((p) => `
-          <details class="frise-chap" data-bloc${p === ici ? " open" : ""}>
-            <summary class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small><i>${p.ev.length}</i></summary>
-            ${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a)).join("")}
+          <details class="frise-chap ep-${epoqueChap(p)}" data-bloc${p === ici ? " open" : ""}>
+            <summary class="bandeau m-${metalChap(p)}">${bandeau(p.titre, p.sous, p.ev.length)}</summary>
+            <div class="frise-corps dates">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a)).join("")}</div>
           </details>`).join("")}</div>`;
     } else if (onglet === "pers") {
       corps = recherche("Chercher un personnage…") + `<div id="liste">${P.map((p) => `
-          <details class="frise-chap" data-bloc${p === ici ? " open" : ""}>
-            <summary class="frise-titre">${esc(p.titre)} <small>${esc(p.sous)}</small><i>${p.pers.length}</i></summary>
-            ${p.pers.map((x) => persoHtml(x, true)).join("")}
+          <details class="frise-chap ep-${epoqueChap(p)}" data-bloc${p === ici ? " open" : ""}>
+            <summary class="bandeau m-${metalChap(p)}">${bandeau(p.titre, p.sous, p.pers.length)}</summary>
+            <div class="frise-corps">${p.pers.map((x) => persoHtml(x, true)).join("")}</div>
           </details>`).join("")}</div>`;
     } else if (onglet === "lex") {
       const tries = LEX.slice().sort((a, b) => a.mot.localeCompare(b.mot, "fr"));
@@ -1544,19 +1563,19 @@
     } else if (onglet === "docs") {
       corps = `<section class="documents">${DOCS.slice().sort(parAn).map(docHtml).join("")}</section>`;
     } else {
-      let regime = "";
-      corps = `<section class="rois-liste">` + ROIS.map((r) => {
-        const titre = r[3] !== regime ? ((regime = r[3]), `<h2 class="frise-titre">${esc(r[3])}</h2>`) : "";
-        return `${titre}<div class="roi"><b>${esc(r[0])}</b><span>${r[1] === r[2] ? r[1] : `${r[1]} – ${r[2] ?? "…"}`}</span></div>`;
-      }).join("") + `</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
+      const regimes = [...new Set(ROIS.map((r) => r[3]))];
+      corps = `<section class="rois-liste">${regimes.map((g) => {
+        const rs = ROIS.filter((r) => r[3] === g), an0 = parseInt(rs[0][1], 10), p = P.find((x) => an0 >= x.debut && an0 < x.fin) || P[P.length - 1];
+        return `<section class="frise-chap ep-${epoqueChap(p)}"><h2 class="bandeau m-or">${bandeau(g, "", rs.length)}</h2><div class="frise-corps">${rs.map((r) => `<div class="roi"><b>${esc(r[0])}</b><span>${r[1] === r[2] ? r[1] : `${r[1]} – ${r[2] ?? "…"}`}</span></div>`).join("")}</div></section>`;
+      }).join("")}</section><p class="muted"><small>Liste simplifiée : tous les rois mérovingiens ne sont pas mentionnés, non plus que les chefs des gouvernements provisoires.</small></p>`;
     }
     const vide = `<p class="muted" id="vide" hidden>Aucun résultat.</p>`;
     // L'histoire croisée (France et monde) est rangée ici, en premier onglet après les événements.
     if (onglet === "croise") corps = vueMonde().replace(/^\s*<header class="entete">[\s\S]*?<\/header>/, `<p class="chapo">${esc(COLL.croiseIntro)}</p>`);
-    const tabs = [["frise", "Événements"], ["croise", COLL.croiseTitre], ["lieux", "Carte"], ["pers", "Personnages"], ["docs", "Documents"], ["lex", "Lexique"], ["cit", "Citations"], ...(ROIS.length ? [["rois", "Souverains"]] : [])];
+    const tabs = [["frise", "Événements", "chrono", "medieval"], ["croise", COLL.croiseTitre, "liens", "xx"], ["lieux", "Carte", "carte", "moderne"], ["pers", "Personnages", "qui", "revolution"], ["docs", "Documents", "doc", "origines"], ["lex", "Lexique", "lex", "xix"], ["cit", "Citations", "cit", "antique"], ...(ROIS.length ? [["rois", "Souverains", "rois", "medieval"]] : [])];
     return `
       <header class="entete"><h1>La grande frise</h1><p>${EV.length} dates, ${LIEUX.length} lieux, ${PERS.length} personnages, ${DOCS.length} documents, ${LEX.length} mots et ${CIT.length} citations${ROIS.length ? `, ${ROIS.length} chefs d'État` : ""}.</p></header>
-      <div class="onglets">${tabs.map(([k, l]) => `<button class="${onglet === k ? "actif" : ""}" data-frise="${k}">${l}</button>`).join("")}</div>
+      <div class="onglets rayon">${tabs.map(([k, l, i, ep]) => `<button class="ep-${ep}${onglet === k ? " actif" : ""}" aria-pressed="${onglet === k}" data-frise="${k}">${ico(i)}<span>${l}</span></button>`).join("")}</div>
       ${corps}${vide}`;
   }
 
@@ -1631,7 +1650,7 @@
     app.innerHTML = html;
     // Les écrans de jeu sont « en scène » (fond coloré selon le style) ; on lit sur des pages claires.
     const chap = route === "p" && PAR_ID[a] ? PAR_ID[a] : chapitreCourant();
-    document.body.className = `${["", "parcours", "fils", "jeux", "collection", "objectifs", "defi", "duel", "profil"].includes(route) ? "scene" : "page"} ep-${epoqueChap(chap)}`;
+    document.body.className = `${["", "parcours", "fils", "jeux", "frise", "monde", "collection", "objectifs", "defi", "duel", "profil"].includes(route) ? "scene" : "page"} ep-${epoqueChap(chap)}`;
     teinterBarre();
     const nb = $("#nav .nb"); if (nb) { nb.textContent = KC.etat().boosters.length; nb.hidden = !KC.etat().boosters.length; }
     $$("#nav a").forEach((l) => { const actif = l.dataset.tab === tab; l.classList.toggle("actif", actif); actif ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); });
@@ -2453,7 +2472,7 @@ const complete = d.format === 2 && d.histoires;
     const tout = KC.catalogue().liste;
     const liste = tout.filter((c) => c.col === colAlbum && (sorteAlbum === "tout" || c.sorte === sorteAlbum));
     const a = (xs) => xs.filter((c) => E.cartes[c.id]).length;
-    const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<span class="r-${r}">${gemmes(r)} ${nom} <b>${a(xs)}/${xs.length}</b></span>`; }).join("");
+    const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<li class="r-${r}" style="--a:${(a(xs) / xs.length).toFixed(3)}">${gemmes(r)}<b>${a(xs)}</b><small>sur ${xs.length}</small><span>${nom}</span></li>`; }).join("");
     const deplies = chapitresOuverts(liste);
     // La vitrine : les plus belles cartes déjà trouvées, les plus rares d'abord.
     const aDorer = tout.filter((c) => KC.dorable(c.id));
@@ -2461,8 +2480,9 @@ const complete = d.format === 2 && d.histoires;
     const belles = tout.filter((c) => E.cartes[c.id] && prix(c) >= 2).sort((x, y) => prix(y) - prix(x)).slice(0, 8);
     const vitrine = belles.length ? `<section class="vitrine" aria-label="Mes plus belles cartes"><h2 class="groupe">Mes plus belles cartes</h2><div class="vitrine-rang">${belles.map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : "";
     return `
-      <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
-      <div class="raretes">${parRarete}</div>
+      <header class="entete"><h1>Ma collection</h1><p>Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
+      <div class="total-cartes" style="--a:${(a(tout) / tout.length).toFixed(4)}"><b>${a(tout)}</b> cartes sur ${tout.length}<i></i></div>
+      <ul class="raretes">${parRarete}</ul>
       ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="paquet b-${b.palier}" data-booster="${i}" aria-label="Ouvrir le booster ${PALIERS[b.palier][0].toLowerCase()}, ${esc(titreBooster(b))}">${paquetHtml(b)}</button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}
       ${aDorer.length ? `<section class="vitrine" aria-label="Cartes à dorer"><h2 class="groupe">À dorer <small>${aDorer.length}</small></h2><p class="muted"><small>Tu as au moins trois exemplaires de ces cartes. Touche-en une pour la dorer.</small></p><div class="vitrine-rang">${aDorer.slice(0, 20).map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : ""}
@@ -2470,8 +2490,8 @@ const complete = d.format === 2 && d.histoires;
       ${Object.keys(COLLECTIONS).length > 1 ? `<div class="bascule" role="group" aria-label="Histoire">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === colAlbum ? "actif" : ""}" aria-pressed="${c.id === colAlbum}" data-album="${c.id}">${esc(c.nom)}</button>`).join("")}</div>` : ""}
       <div class="puces filtres-album">${[["tout", "Tout"], ...Object.entries(KC.SORTES).map(([k, v]) => [k, v[1]])].map(([k, l]) => `<button class="${k === sorteAlbum ? "actif" : ""}" data-sorte="${k}">${l}</button>`).join("")}</div>
       <p class="muted album-compte">${a(liste)} / ${liste.length} cartes</p>
-      ${(COLLECTIONS[colAlbum] || COLL).periodes.map((p) => { const cs = liste.filter((c) => c.pid === p.id); const o = deplies.has(p.id); return cs.length ? `<section class="album-chap"><h3><button data-deplier="${p.id}" aria-expanded="${o}">${esc(p.titre)} <small>${a(cs)}/${cs.length}</small></button><i class="avancee" style="--a:${(a(cs) / cs.length).toFixed(3)}"></i></h3>
-        ${o ? `<div class="album">${cs.map((c) => (E.cartes[c.id] ? carteHtml(c, { mini: true, nb: E.cartes[c.id] }) : dosHtml(c))).join("")}</div>` : ""}</section>` : ""; }).join("")}`;
+      ${(COLLECTIONS[colAlbum] || COLL).periodes.map((p) => { const cs = liste.filter((c) => c.pid === p.id); const o = deplies.has(p.id); const r = a(cs) / cs.length; return cs.length ? `<section class="album-chap ep-${epoqueDe({ col: colAlbum, pid: p.id })}"><h3><button class="bandeau m-${r === 1 ? "or" : r >= 0.5 ? "argent" : r >= 0.2 ? "bronze" : "vide"}" data-deplier="${p.id}" aria-expanded="${o}">${bandeau(p.titre, "", `${a(cs)}/${cs.length}`, `<i class="avancee" style="--a:${r.toFixed(3)}"></i>`)}</button></h3>
+        ${o ? `<div class="frise-corps"><div class="album">${cs.map((c) => (E.cartes[c.id] ? carteHtml(c, { mini: true, nb: E.cartes[c.id] }) : dosHtml(c))).join("")}</div></div>` : ""}</section>` : ""; }).join("")}`;
   }
 
   // Bruit de papier qui se déchire : un souffle filtré, plus ou moins fort selon la vitesse du geste.
@@ -2536,6 +2556,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
         <div class="revelees" id="revelees" aria-hidden="true">${r.tirees.map(() => "<i></i>").join("")}</div></footer>
     </div>`;
     const scene = $("#ouverture");
+    teinterBarre();
     const surLeHaut = (e) => { const b = $("#paquet"), q = b && !ouvert && b.contains(e.target) && b.getBoundingClientRect(); return !!q && e.clientY < q.top + q.height * 0.26; };
     mouvement(scene, { refuse: surLeHaut });
     chargerPortraits();
