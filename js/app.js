@@ -1630,8 +1630,8 @@
     }));
     $$(".onglets, .puces").forEach((o) => { const x = o.querySelector(".actif"); if (x && o.scrollWidth > o.clientWidth) o.scrollLeft = x.offsetLeft - (o.clientWidth - x.offsetWidth) / 2; });
     $$("[data-album]").forEach((b) => (b.onclick = () => { colAlbum = b.dataset.album; rendre(); }));
-    $$(".boosters-liste, .vitrine-rang").forEach((z) => mouvement(z, { ampl: 20, flotte: 0.7 }));
-    $$("[data-booster]").forEach((b) => (b.onclick = () => { demanderCapteur(); ouvrirBooster(+b.dataset.booster); }));
+    $$(".boosters-liste, .vitrine-rang").forEach((z) => mouvement(z, { ampl: 40, defile: true }));
+    $$("[data-booster]").forEach((b) => (b.onclick = () => ouvrirBooster(+b.dataset.booster)));
     $$("[data-sorte]").forEach((b) => (b.onclick = () => { sorteAlbum = b.dataset.sorte; rendre(); }));
     $$(".album [data-carte]").forEach((x) => { x.onclick = () => zoomCarte(x.dataset.carte); x.onkeydown = (e) => { if (e.key === "Enter") zoomCarte(x.dataset.carte); }; });
     $$(".album [data-manque]").forEach((x) => (x.onclick = () => voirManquante(x.dataset.manque)));
@@ -1861,64 +1861,59 @@ const complete = d.format === 2 && d.histoires;
     if (cibles.some((f) => !(cle(f) in IMG)) && navigator.onLine !== false) infosImages(cibles.map(cle)).then(remplir).catch(() => {});
   }
 
-  /* Mouvement des cartes et des boosters : ils suivent les petites rotations du téléphone,
-     sinon le doigt ou la souris, et flottent doucement quand rien ne bouge.
-     Pose --mx, --my (reflets) et --rx, --ry (inclinaison) sur la zone. */
-  const capteur = { t: -1e9, x: 0, y: 0, pret: false };
-  function ecouterCapteur() {
-    if (capteur.pret) return;
-    capteur.pret = true;
-    const D = Math.PI / 180;
-    addEventListener("deviceorientation", (e) => {
-      if (e.beta == null || e.gamma == null) return;
-      // On passe par la gravité : beta et gamma seuls sautent quand le téléphone est tenu droit.
-      const b = e.beta * D, g = e.gamma * D;
-      let x = Math.asin(Math.max(-1, Math.min(1, Math.cos(b) * Math.sin(g)))) / D, y = Math.atan2(Math.sin(b), Math.cos(b) * Math.cos(g)) / D;
-      const a = (screen.orientation && screen.orientation.angle) || 0;
-      if (a === 90) [x, y] = [y, -x]; else if (a === 270) [x, y] = [-y, x];
-      Object.assign(capteur, { x, y, t: performance.now() });
-    });
-  }
-  // iPhone : le capteur demande une autorisation, à la suite d'un appui.
-  function demanderCapteur() {
-    const D = window.DeviceOrientationEvent;
-    if (capteur.pret || !D) return;
-    if (typeof D.requestPermission === "function") D.requestPermission().then((x) => x === "granted" && ecouterCapteur()).catch(() => {});
-    else ecouterCapteur();
-  }
-  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") ecouterCapteur();
-
-  function mouvement(zone, { ampl = 24, flotte = 1 } = {}) {
+  /* Les cartes et les boosters se manipulent au doigt : on les fait pivoter en glissant,
+     ils reviennent en place comme un ressort quand on lâche.
+     Pose --mx, --my (reflets) et --rx, --ry (inclinaison) sur la zone.
+     refuse(e) : vrai si ce geste sert à autre chose (déchirer) ; defile : la zone penche quand on la fait défiler. */
+  function mouvement(zone, { ampl = 54, refuse = null, defile = false } = {}) {
     if (!zone || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
     const borne = (v) => Math.max(0, Math.min(1, v));
-    let fini = false, doigt = null, base = null, x = 0.5, y = 0.5, px = -1, py = -1, avant = 0;
-    zone.addEventListener("pointermove", (e) => { const b = zone.getBoundingClientRect(); doigt = [borne((e.clientX - b.left) / b.width), borne((e.clientY - b.top) / b.height)]; });
-    const lache = () => (doigt = null);
-    ["pointerleave", "pointercancel"].forEach((n) => zone.addEventListener(n, lache));
-    zone.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") lache(); });
+    let x = 0.5, y = 0.5, vx = 0, vy = 0, cx = 0.5, cy = 0.5, prise = null, glisse = false, actif = false, fini = false, avant = 0;
     const pas = (t) => {
       if (fini || !zone.isConnected) return;
-      requestAnimationFrame(pas);
-      const dt = Math.min(50, t - avant); avant = t;
-      let cx = 0.5 + 0.2 * flotte * Math.sin(t / 1300), cy = 0.5 + 0.16 * flotte * Math.cos(t / 1700);
-      if (doigt) [cx, cy] = doigt;
-      else if (performance.now() - capteur.t < 1000) {
-        base = base || { x: capteur.x, y: capteur.y };
-        // Le point de repos suit lentement la main : pas besoin de tenir le téléphone à plat.
-        const k = dt / 2500;
-        base.x += (capteur.x - base.x) * k; base.y += (capteur.y - base.y) * k;
-        cx = borne(0.5 + (capteur.x - base.x) / 15 + (cx - 0.5) * 0.35); cy = borne(0.5 + (capteur.y - base.y) / 15 + (cy - 0.5) * 0.35);
-      }
-      const v = 1 - Math.exp(-dt / 110);
-      x += (cx - x) * v; y += (cy - y) * v;
-      if (Math.abs(x - px) + Math.abs(y - py) < 0.0015) return;
-      px = x; py = y;
+      const dt = Math.min(0.032, (t - avant) / 1000 || 0.016); avant = t;
+      const [k, c] = prise ? [520, 42] : [150, 14];
+      vx += ((cx - x) * k - vx * c) * dt; vy += ((cy - y) * k - vy * c) * dt;
+      x += vx * dt; y += vy * dt;
+      const repos = !prise && Math.abs(cx - x) + Math.abs(cy - y) + Math.abs(vx) / 10 + Math.abs(vy) / 10 < 0.002;
+      if (repos) { x = cx; y = cy; vx = vy = 0; }
       const st = zone.style;
       st.setProperty("--mx", x.toFixed(3)); st.setProperty("--my", y.toFixed(3));
       st.setProperty("--ry", `${((x - 0.5) * ampl * 1.3).toFixed(2)}deg`); st.setProperty("--rx", `${((0.5 - y) * ampl).toFixed(2)}deg`);
+      if (repos) actif = false; else requestAnimationFrame(pas);
     };
-    requestAnimationFrame(pas);
-    return () => (fini = true);
+    const bouger = (a, b) => { cx = a; cy = b; if (!actif) { actif = true; avant = performance.now(); requestAnimationFrame(pas); } };
+    if (defile) {
+      let pos = zone.scrollLeft, fin;
+      zone.addEventListener("scroll", () => {
+        const d = zone.scrollLeft - pos; pos = zone.scrollLeft;
+        bouger(borne(0.5 - d / 45), 0.5);
+        clearTimeout(fin); fin = setTimeout(() => bouger(0.5, 0.5), 70);
+      }, { passive: true });
+      return () => (fini = true);
+    }
+    zone.addEventListener("pointerdown", (e) => { glisse = false; prise = refuse && refuse(e) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    const suivre = (e) => {
+      if (fini) return;
+      if (prise && e.pointerId === prise.id) {
+        const dx = e.clientX - prise.x, dy = e.clientY - prise.y;
+        if (Math.hypot(dx, dy) > 8) glisse = true;
+        bouger(borne(0.5 + dx / 260), borne(0.5 + dy / 300));
+      } else if (!prise && e.pointerType === "mouse" && !e.buttons && zone.contains(e.target)) {
+        // À la souris, un simple survol penche légèrement la carte.
+        const b = zone.getBoundingClientRect();
+        bouger(0.5 + (borne((e.clientX - b.left) / b.width) - 0.5) * 0.4, 0.5 + (borne((e.clientY - b.top) / b.height) - 0.5) * 0.4);
+      }
+    };
+    const lacher = (e) => { if (prise && e.pointerId === prise.id) { prise = null; bouger(0.5, 0.5); } };
+    // Sur la fenêtre : le doigt peut sortir de la carte sans la lâcher.
+    addEventListener("pointermove", suivre); addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
+    zone.addEventListener("pointerleave", () => { if (!prise) bouger(0.5, 0.5); });
+    // Un glissement n'est pas un appui : il ne retourne pas la carte.
+    zone.addEventListener("click", (e) => { if (glisse) { glisse = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    const arreter = () => { fini = true; removeEventListener("pointermove", suivre); removeEventListener("pointerup", lacher); removeEventListener("pointercancel", lacher); };
+    addEventListener("pointerdown", function menage() { if (!zone.isConnected) { arreter(); removeEventListener("pointerdown", menage); } });
+    return arreter;
   }
 
   function ouvrirVolet(c, classe, contenu) {
@@ -1951,7 +1946,6 @@ const complete = d.format === 2 && d.histoires;
   function zoomCarte(id) {
     const c = KC.catalogue().parId[id];
     if (!c) return;
-    demanderCapteur();
     const nb = KC.etat().cartes[id] || 0;
     const { v, surFermeture } = ouvrirVolet(c, "", `
       <div class="cz-carte" id="cz-carte"><div class="cz-incline"><div class="cz-tourne">
@@ -2443,15 +2437,15 @@ const complete = d.format === 2 && d.histoires;
     const L = KC.catalogue().liste.filter((c) => c.col === b.col && c.wiki && (b.pid ? c.pid === b.pid : c.rarete === "legendaire") && (c.sorte === "o" || c.sorte === "e"));
     return L.sort((x, y) => (IMG[y.wiki] ? 1 : 0) - (IMG[x.wiki] ? 1 : 0) || KC.RANG[y.rarete] - KC.RANG[x.rarete])[0];
   }
-  function paquetHtml(b) {
+  function paquetHtml(b, dechirable = false) {
     dessinsCartes();
     const c = illustrationBooster(b), titre = titreBooster(b), n = KC.BOOSTERS[b.palier].n;
-    return `<span class="pq-haut"></span>
-      <span class="pq-corps">
-        <span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg></span>
-        <span class="pq-sceau" aria-hidden="true">${ico("logo")}</span>
-        <span class="pq-titre"><i>Chroniques</i><b class="${titre.length > 26 ? "long" : ""}">${esc(titre)}</b><small>${PALIERS[b.palier][0]}, ${n} cartes</small></span>
-      </span>`;
+const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg></span>
+      <span class="pq-marque">Chroniques</span>
+      <span class="pq-titre"><b class="${titre.length > 26 ? "long" : ""}">${esc(titre)}</b><small>${n} cartes</small></span>
+      <span class="pq-palier">${PALIERS[b.palier][0]}</span><span class="pq-soudures"></span><span class="pq-volume"></span>`;
+    // La même face deux fois, découpée le long de la déchirure : fermé, on ne montre que la première, entière.
+    return `<span class="pq-part pq-corps">${face}</span>${dechirable ? `<span class="pq-part pq-haut" aria-hidden="true">${face}</span>` : ""}`;
   }
 
   /* Ouverture d'un booster, en plein écran :
@@ -2475,19 +2469,20 @@ const complete = d.format === 2 && d.histoires;
         <span class="ouv-rayons" aria-hidden="true"></span><span class="ouv-eclair" aria-hidden="true"></span>
         <div class="ouv-incline">
           <div class="pile" id="pile"></div>
-          <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">${paquetHtml(r.booster)}<span class="dechirure" aria-hidden="true"></span></div>
+          <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">${paquetHtml(r.booster, true)}<span class="dechirure" aria-hidden="true"></span></div>
         </div>
       </div>
-      <footer class="ouv-bas"><p class="consigne" id="consigne" role="status">Déchire le haut du paquet d'un glissement.</p><p class="revelation" id="revelation"></p>
+      <footer class="ouv-bas"><p class="consigne" id="consigne" role="status">Glisse le long du haut pour déchirer le paquet.</p><p class="revelation" id="revelation"></p>
         <div class="revelees" id="revelees" aria-hidden="true">${r.tirees.map(() => "<i></i>").join("")}</div></footer>
     </div>`;
     const scene = $("#ouverture");
-    mouvement(scene, { ampl: 34 });
+    const surLeHaut = (e) => { const b = $("#paquet"), q = b && !ouvert && b.contains(e.target) && b.getBoundingClientRect(); return !!q && e.clientY < q.top + q.height * 0.26; };
+    mouvement(scene, { refuse: surLeHaut });
     chargerPortraits();
     $("#ouv-passer").onclick = () => { ouvert = true; recap(); };
     const paquet = $("#paquet");
-    let p = 0, depart = null, ouvert = false, dernierSon = 0;
-    const regler = (v) => { p = Math.max(p, Math.min(1, v)); paquet.style.setProperty("--p", p.toFixed(3)); };
+    let p = 0, tire = false, depart = null, ouvert = false, dernierSon = 0;
+    const regler = (v) => { p = Math.max(p, Math.min(1, v)); paquet.style.setProperty("--p", p.toFixed(3)); if (p > 0) paquet.classList.add("entame"); };
     const dechirer = () => {
       if (ouvert) return;
       ouvert = true;
@@ -2500,14 +2495,15 @@ const complete = d.format === 2 && d.histoires;
       setTimeout(sortirCartes, calme ? 0 : 260);
     };
     paquet.addEventListener("pointerdown", (e) => {
-      if (ouvert) return;
-      depart = { x: e.clientX, p };
+      if (ouvert || !surLeHaut(e)) return;
+      depart = { x: e.clientX, p }; tire = false;
       paquet.setPointerCapture(e.pointerId);
     });
     paquet.addEventListener("pointermove", (e) => {
       if (!depart || ouvert) return;
       const largeur = paquet.getBoundingClientRect().width;
       const avant = p;
+      if (Math.abs(e.clientX - depart.x) > 8) tire = true;
       regler(depart.p + Math.abs(e.clientX - depart.x) / (largeur * 0.8));
       const t = performance.now();
       if (p > avant && t - dernierSon > 70) { sonDechire(Math.min(1, (p - avant) * 12)); dernierSon = t; }
@@ -2516,10 +2512,11 @@ const complete = d.format === 2 && d.histoires;
     const lacher = () => {
       if (!depart || ouvert) return;
       depart = null;
-      // Un simple appui sans glisser ouvre aussi le paquet, d'un geste automatique.
-      if (p < 0.08) autoDechirer(); else if (p > 0.7) dechirer();
+      if (p > 0.6) dechirer();
     };
     paquet.addEventListener("pointerup", lacher);
+    // Un simple appui, sans glisser, ouvre aussi le paquet.
+    paquet.addEventListener("click", () => { if (!tire) autoDechirer(); tire = false; });
     paquet.addEventListener("pointercancel", () => (depart = null));
     paquet.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoDechirer(); } });
     function autoDechirer() {
@@ -2602,11 +2599,11 @@ const complete = d.format === 2 && d.histoires;
         ${gainsHtml(gains)}</div>
         <footer class="ouv-bas"><div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${reste ? `<button class="btn" id="booster-suivant">Booster suivant (${reste})</button>` : ""}</div></footer>
       </div>`;
-      mouvement($(".ouverture-cartes"), { ampl: 22, flotte: 0.8 });
+      $$(".ouverture-cartes .carte-col").forEach((c) => mouvement(c));
       chargerPortraits();
       $("#vers-album").onclick = () => { colAlbum = r.booster.col; document.body.classList.remove("en-jeu"); if (location.hash === "#/collection") { rendre(); sortir(); window.scrollTo(0, 0); } else location.hash = "#/collection"; };
       const s = $("#booster-suivant");
-      if (s) { s.onclick = () => { demanderCapteur(); ouvrirBooster(0); }; s.focus(); }
+      if (s) { s.onclick = () => ouvrirBooster(0); s.focus(); }
       $$(".ouverture [data-carte]").forEach((x) => (x.onclick = () => zoomCarte(x.dataset.carte)));
     }
   }
