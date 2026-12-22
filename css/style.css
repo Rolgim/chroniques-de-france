@@ -602,45 +602,49 @@ a.mode { text-decoration: none; color: inherit; }
 
 /* ============================================================
    Boosters : paquets de la collection et ouverture en plein écran
-   --mx, --my, --rx, --ry sont posées par mouvement() (téléphone, doigt ou flottement)
+   --mx, --my, --rx, --ry sont posées par mouvement() : le doigt fait pivoter
    ============================================================ */
 .b-bronze { --g0: #f0c79b; --g1: #b87c46; --g2: #4a2c17; --halo: #7a4a24; }
 .b-argent { --g0: #f7fafc; --g1: #9fadb8; --g2: #2f3b45; --halo: #4d6474; }
 .b-or { --g0: #fff0b0; --g1: #d3a526; --g2: #553c06; --halo: #846312; }
 .b-legendaire { --g0: #f3d6ff; --g1: #a566d0; --g2: #2c1440; --halo: #6b3a8e; }
 
-.paquet { --p: 0; --mx: .5; --my: .5; position: relative; display: block; aspect-ratio: 5 / 7.6; padding: 0; border: 0; background: none; color: #fff; font: inherit; container-type: inline-size; text-align: center; }
-.pq-haut, .pq-corps { position: absolute; left: 0; right: 0; overflow: hidden; }
-.pq-haut, .pq-corps { background: linear-gradient(calc(95deg + var(--mx) * 60deg), var(--g1), var(--g0) 22%, var(--g1) 40%, var(--g2) 62%, var(--g1) 80%, var(--g0)); }
-/* Soudures striées, en haut et en bas */
-.pq-haut::before, .pq-corps::before { content: ""; position: absolute; left: 0; right: 0; height: 7cqw; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 .5cqw, rgba(255, 255, 255, .25) .5cqw 1cqw, transparent 1cqw 1.9cqw); z-index: 3; }
-.pq-haut::before { top: 0; }
-.pq-corps::before { bottom: 0; }
-/* Volume du sachet et reflet qui glisse avec l'inclinaison */
-.pq-haut::after, .pq-corps::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background:
-  linear-gradient(105deg, transparent calc(var(--mx) * 130% - 34%), rgba(255, 255, 255, .5) calc(var(--mx) * 130% - 15%), transparent calc(var(--mx) * 130% + 2%)),
-  linear-gradient(90deg, rgba(0, 0, 0, .42), rgba(255, 255, 255, .2) 7%, transparent 17%, transparent 84%, rgba(255, 255, 255, .13) 93%, rgba(0, 0, 0, .42)); }
-.pq-haut { top: 0; height: 13%; border-radius: 1.6cqw 1.6cqw 0 0; z-index: 2; transform-origin: 100% 100%; transform: translate(calc(var(--p) * 2cqw), calc(var(--p) * -4cqw)) rotate(calc(var(--p) * -7deg));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 96% 84%, 91% 97%, 87% 82%, 82% 100%, 77% 86%, 72% 96%, 68% 83%, 63% 100%, 58% 85%, 54% 97%, 49% 82%, 44% 99%, 40% 86%, 35% 96%, 30% 83%, 26% 100%, 21% 85%, 16% 97%, 12% 82%, 7% 98%, 3% 86%, 0 100%); }
-.pq-corps { top: 10.6%; bottom: 0; border-radius: 0 0 1.6cqw 1.6cqw;
-  clip-path: polygon(0 2.7%, 3% .3%, 7% 2.4%, 12% 0, 16% 2.2%, 21% .2%, 26% 2.7%, 30% 0, 35% 2%, 40% .4%, 44% 2.5%, 49% 0, 54% 2.2%, 58% .3%, 63% 2.7%, 68% 0, 72% 2%, 77% .4%, 82% 2.7%, 87% 0, 91% 2.2%, 96% .3%, 100% 2.7%, 100% 100%, 0 100%); }
-.pq-art { position: absolute; inset: 5cqw 5cqw 10.5cqw; overflow: hidden; border-radius: 1.6cqw; background: radial-gradient(circle at 50% 38%, var(--halo), var(--g2) 78%); box-shadow: 0 0 0 .7cqw var(--g0), 0 0 0 1.5cqw rgba(0, 0, 0, .35); }
-.pq-art img { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; object-fit: cover; object-position: 50% 28%; transform: translate(calc((.5 - var(--mx)) * 5%), calc((.5 - var(--my)) * 5%)); }
-.pq-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .12), transparent 26%, transparent 42%, var(--g2) 84%); }
-.pq-art .dos-rosace { opacity: .45; top: 38%; }
-.pq-sceau { position: absolute; left: 50%; top: 11cqw; z-index: 2; display: grid; place-items: center; width: 17cqw; height: 17cqw; margin-left: -8.5cqw; border-radius: 50%; color: #fff; background: var(--g2); box-shadow: 0 0 0 .7cqw var(--g0), 0 1.5cqw 4cqw rgba(0, 0, 0, .45); }
-.pq-sceau .ico { width: 10.5cqw; height: 10.5cqw; stroke-width: 1.2; }
-.pq-titre { position: absolute; left: 9cqw; right: 9cqw; bottom: 15cqw; z-index: 2; display: grid; gap: 1.4cqw; justify-items: center; text-shadow: 0 .4cqw 2cqw rgba(0, 0, 0, .7); }
-.pq-titre i { font-family: var(--serif); font-size: 6cqw; color: var(--g0); }
-.pq-titre b { font-family: var(--serif); font-weight: 600; font-size: 10.5cqw; line-height: 1.04; text-wrap: balance; }
-.pq-titre b.long { font-size: 8.4cqw; }
-.pq-titre small { font-size: 5cqw; color: #fff; }
+.paquet { --p: 0; --mx: .5; --my: .5; position: relative; display: block; aspect-ratio: 5 / 8.1; padding: 0; border: 0; background: none; color: #fff; font: inherit; container-type: inline-size; text-align: center; }
+.pq-part { position: absolute; inset: 0; overflow: hidden; background: var(--g2); }
+.pq-haut { transform-origin: 100% 12.6%; transform: translate(calc(var(--p) * 1cqw), calc(var(--p) * -3cqw)) rotate(calc(var(--p) * 9deg)); clip-path: polygon(0.00% 1.00% , 2.17% 0.00% , 4.35% 1.00% , 6.52% 0.00% , 8.70% 1.00% , 10.87% 0.00% , 13.04% 1.00% , 15.22% 0.00% , 17.39% 1.00% , 19.57% 0.00% , 21.74% 1.00% , 23.91% 0.00% , 26.09% 1.00% , 28.26% 0.00% , 30.43% 1.00% , 32.61% 0.00% , 34.78% 1.00% , 36.96% 0.00% , 39.13% 1.00% , 41.30% 0.00% , 43.48% 1.00% , 45.65% 0.00% , 47.83% 1.00% , 50.00% 0.00% , 52.17% 1.00% , 54.35% 0.00% , 56.52% 1.00% , 58.70% 0.00% , 60.87% 1.00% , 63.04% 0.00% , 65.22% 1.00% , 67.39% 0.00% , 69.57% 1.00% , 71.74% 0.00% , 73.91% 1.00% , 76.09% 0.00% , 78.26% 1.00% , 80.43% 0.00% , 82.61% 1.00% , 84.78% 0.00% , 86.96% 1.00% , 89.13% 0.00% , 91.30% 1.00% , 93.48% 0.00% , 95.65% 1.00% , 97.83% 0.00% , 100.00% 1.00%, 100.00% 12.31%, 96.15% 12.03%, 92.31% 12.07%, 88.46% 12.28%, 84.62% 13.14%, 80.77% 11.92%, 76.92% 13.31%, 73.08% 12.45%, 69.23% 12.72%, 65.38% 13.27%, 61.54% 12.79%, 57.69% 12.18%, 53.85% 12.04%, 50.00% 13.09%, 46.15% 12.49%, 42.31% 11.99%, 38.46% 11.95%, 34.62% 12.50%, 30.77% 11.91%, 26.92% 12.61%, 23.08% 11.94%, 19.23% 12.40%, 15.38% 12.65%, 11.54% 11.96%, 7.69% 12.83%, 3.85% 12.08%, 0.00% 12.34%); }
+.pq-corps { clip-path: polygon(0.00% 11.19%, 3.85% 10.93%, 7.69% 11.68%, 11.54% 10.81%, 15.38% 11.50%, 19.23% 11.25%, 23.08% 10.79%, 26.92% 11.46%, 30.77% 10.76%, 34.62% 11.35%, 38.46% 10.80%, 42.31% 10.84%, 46.15% 11.34%, 50.00% 11.94%, 53.85% 10.89%, 57.69% 11.03%, 61.54% 11.64%, 65.38% 12.12%, 69.23% 11.57%, 73.08% 11.30%, 76.92% 12.16%, 80.77% 10.77%, 84.62% 11.99%, 88.46% 11.13%, 92.31% 10.92%, 96.15% 10.88%, 100.00% 11.16%, 100.00% 99.00%, 97.83% 100.00%, 95.65% 99.00%, 93.48% 100.00%, 91.30% 99.00%, 89.13% 100.00%, 86.96% 99.00%, 84.78% 100.00%, 82.61% 99.00%, 80.43% 100.00%, 78.26% 99.00%, 76.09% 100.00%, 73.91% 99.00%, 71.74% 100.00%, 69.57% 99.00%, 67.39% 100.00%, 65.22% 99.00%, 63.04% 100.00%, 60.87% 99.00%, 58.70% 100.00%, 56.52% 99.00%, 54.35% 100.00%, 52.17% 99.00%, 50.00% 100.00%, 47.83% 99.00%, 45.65% 100.00%, 43.48% 99.00%, 41.30% 100.00%, 39.13% 99.00%, 36.96% 100.00%, 34.78% 99.00%, 32.61% 100.00%, 30.43% 99.00%, 28.26% 100.00%, 26.09% 99.00%, 23.91% 100.00%, 21.74% 99.00%, 19.57% 100.00%, 17.39% 99.00%, 15.22% 100.00%, 13.04% 99.00%, 10.87% 100.00%, 8.70% 99.00%, 6.52% 100.00%, 4.35% 99.00%, 2.17% 100.00%, 0.00% 99.00%); }
+/* Tant qu'on n'a pas commencé à déchirer, le sachet est d'une seule pièce */
+.paquet:not(.entame) .pq-haut { visibility: hidden; }
+.paquet:not(.entame) .pq-corps { clip-path: polygon(0.00% 1.00%, 2.17% 0.00%, 4.35% 1.00%, 6.52% 0.00%, 8.70% 1.00%, 10.87% 0.00%, 13.04% 1.00%, 15.22% 0.00%, 17.39% 1.00%, 19.57% 0.00%, 21.74% 1.00%, 23.91% 0.00%, 26.09% 1.00%, 28.26% 0.00%, 30.43% 1.00%, 32.61% 0.00%, 34.78% 1.00%, 36.96% 0.00%, 39.13% 1.00%, 41.30% 0.00%, 43.48% 1.00%, 45.65% 0.00%, 47.83% 1.00%, 50.00% 0.00%, 52.17% 1.00%, 54.35% 0.00%, 56.52% 1.00%, 58.70% 0.00%, 60.87% 1.00%, 63.04% 0.00%, 65.22% 1.00%, 67.39% 0.00%, 69.57% 1.00%, 71.74% 0.00%, 73.91% 1.00%, 76.09% 0.00%, 78.26% 1.00%, 80.43% 0.00%, 82.61% 1.00%, 84.78% 0.00%, 86.96% 1.00%, 89.13% 0.00%, 91.30% 1.00%, 93.48% 0.00%, 95.65% 1.00%, 97.83% 0.00%, 100.00% 1.00%, 100.00% 99.00%, 97.83% 100.00%, 95.65% 99.00%, 93.48% 100.00%, 91.30% 99.00%, 89.13% 100.00%, 86.96% 99.00%, 84.78% 100.00%, 82.61% 99.00%, 80.43% 100.00%, 78.26% 99.00%, 76.09% 100.00%, 73.91% 99.00%, 71.74% 100.00%, 69.57% 99.00%, 67.39% 100.00%, 65.22% 99.00%, 63.04% 100.00%, 60.87% 99.00%, 58.70% 100.00%, 56.52% 99.00%, 54.35% 100.00%, 52.17% 99.00%, 50.00% 100.00%, 47.83% 99.00%, 45.65% 100.00%, 43.48% 99.00%, 41.30% 100.00%, 39.13% 99.00%, 36.96% 100.00%, 34.78% 99.00%, 32.61% 100.00%, 30.43% 99.00%, 28.26% 100.00%, 26.09% 99.00%, 23.91% 100.00%, 21.74% 99.00%, 19.57% 100.00%, 17.39% 99.00%, 15.22% 100.00%, 13.04% 99.00%, 10.87% 100.00%, 8.70% 99.00%, 6.52% 100.00%, 4.35% 99.00%, 2.17% 100.00%, 0.00% 99.00%); }
+.pq-part > * { position: absolute; }
+/* L'illustration couvre tout le sachet, teintée en haut et en bas par la couleur du palier */
+.pq-art { inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 46%, var(--g1), var(--g2) 74%); }
+.pq-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; }
+.pq-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--g2) 9%, color-mix(in srgb, var(--g2) 62%, transparent) 21%, transparent 36%, transparent 48%, color-mix(in srgb, var(--g2) 82%, transparent) 68%, var(--g2) 82%); }
+.pq-art .dos-rosace { top: 47%; width: 118%; opacity: .5; }
+.pq-marque { left: 0; right: 0; top: 15.5%; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 17cqw; line-height: 1.1; color: var(--g0); text-shadow: 0 .3cqw 0 rgba(0, 0, 0, .35), 0 1cqw 4cqw rgba(0, 0, 0, .5); }
+.pq-titre { left: 8cqw; right: 8cqw; bottom: 21%; display: grid; gap: 2cqw; text-shadow: 0 .4cqw 2.4cqw rgba(0, 0, 0, .75); }
+.pq-titre b { font-family: var(--serif); font-weight: 600; font-size: 11cqw; line-height: 1.05; text-wrap: balance; }
+.pq-titre b.long { font-size: 9cqw; }
+.pq-titre small { font-size: 5.4cqw; color: #fff; }
+.pq-palier { left: 0; right: 0; bottom: 9.5%; padding: 1.7cqw 0; font-weight: 600; font-size: 5.6cqw; line-height: 1.2; color: var(--g2); background: linear-gradient(calc(90deg + var(--mx) * 30deg), var(--g1), var(--g0) calc(var(--mx) * 70% + 15%), var(--g1)); }
+/* Soudures : bandes métalliques finement pressées */
+.pq-soudures { inset: 0; background:
+  repeating-linear-gradient(90deg, rgba(0, 0, 0, .22) 0 .45cqw, rgba(255, 255, 255, .28) .45cqw .9cqw, transparent .9cqw 1.5cqw) top / 100% 7.6% no-repeat,
+  repeating-linear-gradient(90deg, rgba(0, 0, 0, .22) 0 .45cqw, rgba(255, 255, 255, .28) .45cqw .9cqw, transparent .9cqw 1.5cqw) bottom / 100% 6% no-repeat,
+  linear-gradient(calc(80deg + var(--mx) * 20deg), var(--g1), var(--g0) calc(var(--mx) * 80% + 10%), var(--g1)) top / 100% 7.6% no-repeat,
+  linear-gradient(calc(80deg + var(--mx) * 20deg), var(--g1), var(--g0) calc(var(--mx) * 80% + 10%), var(--g1)) bottom / 100% 6% no-repeat; }
+/* Sachet gonflé : bords dans l'ombre, plis près des soudures, reflet qui suit le geste */
+.pq-volume { inset: 0; background:
+  linear-gradient(102deg, transparent calc(var(--mx) * 170% - 62%), rgba(255, 255, 255, .34) calc(var(--mx) * 170% - 46%), rgba(255, 255, 255, .06) calc(var(--mx) * 170% - 38%), transparent calc(var(--mx) * 170% - 26%)),
+  linear-gradient(transparent 7.4%, rgba(0, 0, 0, .4) 7.7%, transparent 10.5%, transparent 91%, rgba(0, 0, 0, .38) 93.9%, transparent 94.2%),
+  linear-gradient(90deg, rgba(0, 0, 0, .5), rgba(255, 255, 255, .2) 5%, transparent 13%, transparent 87%, rgba(255, 255, 255, .16) 95%, rgba(0, 0, 0, .5)); }
 
 /* Dans la collection */
 .boosters-liste { --mx: .5; --my: .5; display: flex; gap: 18px; overflow-x: auto; margin: 0 -20px 20px; padding: 8px 20px 24px; scroll-snap-type: x proximity; }
 .boosters-liste .paquet { --mx: inherit; --my: inherit; flex: 0 0 152px; scroll-snap-align: center; cursor: pointer; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .3)); }
 .vitrine-rang { --mx: .5; --my: .5; }
-.vitrine-rang .carte-col, .ouverture-cartes .carte-col { --mx: inherit; --my: inherit; transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.vitrine-rang .carte-col { --mx: inherit; --my: inherit; transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 
 /* La scène remplit exactement l'écran, quelle que soit sa taille : rien ne défile */
 body:has(.ouverture) { overflow: hidden; }
@@ -659,14 +663,14 @@ body:has(.ouverture) { overflow: hidden; }
 .ouv-scene { position: relative; container-type: size; display: grid; place-items: center; perspective: 1000px; }
 .ouv-incline { position: relative; display: grid; place-items: center; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
 .ouv-incline > * { grid-area: 1 / 1; }
-.ouv-incline .paquet { --mx: inherit; --my: inherit; width: min(70cqw, 58cqh, 340px); cursor: grab; outline: none; transform: translateZ(40px); }
+.ouv-incline .paquet { --mx: inherit; --my: inherit; width: min(66cqw, 57cqh, 330px); cursor: grab; outline: none; }
 .ouv-incline .paquet::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -9%; height: 7%; border-radius: 50%; background: rgba(0, 0, 0, .6); filter: blur(12px); transform: translateX(calc((.5 - var(--mx)) * 30%)); }
-.ouv-incline .paquet:focus-visible .pq-art { outline: 3px solid #fff; }
-.dechirure { position: absolute; left: 0; top: 11.6%; z-index: 5; height: 4px; width: calc(var(--p) * 100%); border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .2), #fff); box-shadow: 0 0 14px 3px var(--g0); opacity: calc(var(--p) * 4); }
+.ouv-incline .paquet:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 8px; border-radius: 4px; }
+.dechirure { position: absolute; left: 0; top: 12.3%; z-index: 5; height: 4px; width: calc(var(--p) * 100%); border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .2), #fff); box-shadow: 0 0 14px 3px var(--g0); opacity: calc(var(--p) * 4); }
 .paquet.vibre:not(.dechire) { animation: frisson 2.4s ease-in-out infinite; }
-@keyframes frisson { 0%, 78%, 100% { transform: translateZ(40px); } 83% { transform: translateZ(40px) rotate(-2deg); } 88% { transform: translateZ(40px) rotate(2deg); } 93% { transform: translateZ(40px) rotate(-1.2deg); } }
+@keyframes frisson { 0%, 78%, 100% { transform: none; } 83% { transform: rotate(-2deg); } 88% { transform: rotate(2deg); } 93% { transform: rotate(-1.2deg); } }
 .paquet.dechire { pointer-events: none; }
-.paquet.dechire .pq-haut { transition: transform .6s cubic-bezier(.2, .7, .3, 1), opacity .5s .1s; transform: translate(50cqw, -75cqw) rotate(-48deg); opacity: 0; }
+.paquet.dechire .pq-haut { transition: transform .6s cubic-bezier(.2, .7, .3, 1), opacity .5s .1s; transform: translate(55cqw, -70cqw) rotate(58deg); opacity: 0; }
 .paquet.dechire .pq-corps { transition: transform .6s .12s cubic-bezier(.5, 0, .9, .6), opacity .3s .42s; transform: translateY(95cqw) rotate(5deg); opacity: 0; }
 .paquet.dechire .dechirure, .paquet.dechire::after { opacity: 0; transition: opacity .15s; }
 .ouv-eclair, .ouv-rayons { position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; translate: -50% -50%; }
@@ -711,6 +715,7 @@ body:has(.ouverture) { overflow: hidden; }
 .ouverture-cartes { --mx: .5; --my: .5; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; margin: 0 auto; max-width: 640px; }
 .ouverture-cartes .carte-col { flex: none; width: min(29cqw, 30cqh, 170px); margin: 0; }
 .ouverture-cartes.n3 .carte-col, .ouverture-cartes.n4 .carte-col { width: min(42cqw, 31cqh, 190px); }
+.ouverture-cartes .carte-col { --mx: .5; --my: .5; transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .recap .rangee { margin: 6px auto 0; max-width: 460px; }
 .recap .btn.second { color: #fff; border-color: rgba(255, 255, 255, .5); background: none; }
 @media (max-height: 620px) { .ouv-bas .revelation { -webkit-line-clamp: 2; height: 2.9em; } .ouv-haut { min-height: 48px; } }
