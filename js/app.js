@@ -1630,7 +1630,8 @@
     }));
     $$(".onglets, .puces").forEach((o) => { const x = o.querySelector(".actif"); if (x && o.scrollWidth > o.clientWidth) o.scrollLeft = x.offsetLeft - (o.clientWidth - x.offsetWidth) / 2; });
     $$("[data-album]").forEach((b) => (b.onclick = () => { colAlbum = b.dataset.album; rendre(); }));
-    $$("[data-booster]").forEach((b) => (b.onclick = () => ouvrirBooster(+b.dataset.booster)));
+    $$(".boosters-liste, .vitrine-rang").forEach((z) => mouvement(z, { ampl: 20, flotte: 0.7 }));
+    $$("[data-booster]").forEach((b) => (b.onclick = () => { demanderCapteur(); ouvrirBooster(+b.dataset.booster); }));
     $$("[data-sorte]").forEach((b) => (b.onclick = () => { sorteAlbum = b.dataset.sorte; rendre(); }));
     $$(".album [data-carte]").forEach((x) => { x.onclick = () => zoomCarte(x.dataset.carte); x.onkeydown = (e) => { if (e.key === "Enter") zoomCarte(x.dataset.carte); }; });
     $$(".album [data-manque]").forEach((x) => (x.onclick = () => voirManquante(x.dataset.manque)));
@@ -1860,26 +1861,64 @@ const complete = d.format === 2 && d.histoires;
     if (cibles.some((f) => !(cle(f) in IMG)) && navigator.onLine !== false) infosImages(cibles.map(cle)).then(remplir).catch(() => {});
   }
 
-  // La carte s'incline sous le doigt (ou avec le téléphone) et son reflet se déplace.
-  function incliner(zone, el) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-    const poser = (x, y) => {
-      el.style.setProperty("--mx", x.toFixed(3)); el.style.setProperty("--my", y.toFixed(3));
-      el.style.setProperty("--ry", `${((x - 0.5) * 26).toFixed(1)}deg`); el.style.setProperty("--rx", `${((0.5 - y) * 20).toFixed(1)}deg`);
-    };
+  /* Mouvement des cartes et des boosters : ils suivent les petites rotations du téléphone,
+     sinon le doigt ou la souris, et flottent doucement quand rien ne bouge.
+     Pose --mx, --my (reflets) et --rx, --ry (inclinaison) sur la zone. */
+  const capteur = { t: -1e9, x: 0, y: 0, pret: false };
+  function ecouterCapteur() {
+    if (capteur.pret) return;
+    capteur.pret = true;
+    const D = Math.PI / 180;
+    addEventListener("deviceorientation", (e) => {
+      if (e.beta == null || e.gamma == null) return;
+      // On passe par la gravité : beta et gamma seuls sautent quand le téléphone est tenu droit.
+      const b = e.beta * D, g = e.gamma * D;
+      let x = Math.asin(Math.max(-1, Math.min(1, Math.cos(b) * Math.sin(g)))) / D, y = Math.atan2(Math.sin(b), Math.cos(b) * Math.cos(g)) / D;
+      const a = (screen.orientation && screen.orientation.angle) || 0;
+      if (a === 90) [x, y] = [y, -x]; else if (a === 270) [x, y] = [-y, x];
+      Object.assign(capteur, { x, y, t: performance.now() });
+    });
+  }
+  // iPhone : le capteur demande une autorisation, à la suite d'un appui.
+  function demanderCapteur() {
+    const D = window.DeviceOrientationEvent;
+    if (capteur.pret || !D) return;
+    if (typeof D.requestPermission === "function") D.requestPermission().then((x) => x === "granted" && ecouterCapteur()).catch(() => {});
+    else ecouterCapteur();
+  }
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") ecouterCapteur();
+
+  function mouvement(zone, { ampl = 24, flotte = 1 } = {}) {
+    if (!zone || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
     const borne = (v) => Math.max(0, Math.min(1, v));
-    let doigt = false;
-    zone.addEventListener("pointermove", (e) => { doigt = true; const b = zone.getBoundingClientRect(); poser(borne((e.clientX - b.left) / b.width), borne((e.clientY - b.top) / b.height)); });
-    const repos = () => { doigt = false; poser(0.5, 0.5); };
-    zone.addEventListener("pointerleave", repos); zone.addEventListener("pointercancel", repos);
-    let base = null;
-    const pencher = (e) => {
-      if (doigt || e.beta == null || e.gamma == null) return;
-      base = base || { b: e.beta, g: e.gamma };
-      poser(borne(0.5 + (e.gamma - base.g) / 50), borne(0.5 + (e.beta - base.b) / 50));
+    let fini = false, doigt = null, base = null, x = 0.5, y = 0.5, px = -1, py = -1, avant = 0;
+    zone.addEventListener("pointermove", (e) => { const b = zone.getBoundingClientRect(); doigt = [borne((e.clientX - b.left) / b.width), borne((e.clientY - b.top) / b.height)]; });
+    const lache = () => (doigt = null);
+    ["pointerleave", "pointercancel"].forEach((n) => zone.addEventListener(n, lache));
+    zone.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") lache(); });
+    const pas = (t) => {
+      if (fini || !zone.isConnected) return;
+      requestAnimationFrame(pas);
+      const dt = Math.min(50, t - avant); avant = t;
+      let cx = 0.5 + 0.2 * flotte * Math.sin(t / 1300), cy = 0.5 + 0.16 * flotte * Math.cos(t / 1700);
+      if (doigt) [cx, cy] = doigt;
+      else if (performance.now() - capteur.t < 1000) {
+        base = base || { x: capteur.x, y: capteur.y };
+        // Le point de repos suit lentement la main : pas besoin de tenir le téléphone à plat.
+        const k = dt / 2500;
+        base.x += (capteur.x - base.x) * k; base.y += (capteur.y - base.y) * k;
+        cx = borne(0.5 + (capteur.x - base.x) / 15 + (cx - 0.5) * 0.35); cy = borne(0.5 + (capteur.y - base.y) / 15 + (cy - 0.5) * 0.35);
+      }
+      const v = 1 - Math.exp(-dt / 110);
+      x += (cx - x) * v; y += (cy - y) * v;
+      if (Math.abs(x - px) + Math.abs(y - py) < 0.0015) return;
+      px = x; py = y;
+      const st = zone.style;
+      st.setProperty("--mx", x.toFixed(3)); st.setProperty("--my", y.toFixed(3));
+      st.setProperty("--ry", `${((x - 0.5) * ampl * 1.3).toFixed(2)}deg`); st.setProperty("--rx", `${((0.5 - y) * ampl).toFixed(2)}deg`);
     };
-    addEventListener("deviceorientation", pencher);
-    return () => removeEventListener("deviceorientation", pencher);
+    requestAnimationFrame(pas);
+    return () => (fini = true);
   }
 
   function ouvrirVolet(c, classe, contenu) {
@@ -1912,9 +1951,10 @@ const complete = d.format === 2 && d.histoires;
   function zoomCarte(id) {
     const c = KC.catalogue().parId[id];
     if (!c) return;
+    demanderCapteur();
     const nb = KC.etat().cartes[id] || 0;
     const { v, surFermeture } = ouvrirVolet(c, "", `
-      <div class="cz-carte" id="cz-carte"><div class="cz-tourne">
+      <div class="cz-carte" id="cz-carte"><div class="cz-incline"><div class="cz-tourne">
         <div class="cz-recto">${carteHtml(c, { nb })}</div>
         <div class="cz-verso carte-verso ep-${epoqueDe(c)} r-${c.rarete}" inert><div>
           <b>${esc(c.nom)}</b>
@@ -1923,7 +1963,7 @@ const complete = d.format === 2 && d.histoires;
           <p class="cv-pied">${esc(c.colNom)}, ${esc(c.chapitre)}<br>${NOM_RARETE[c.rarete]}, n° ${c.num} sur ${c.total}</p>
           ${c.wiki && S.opt.images ? `<p class="cv-credit" data-credit="${attr(c.wiki)}"></p>` : ""}
         </div></div>
-      </div></div>
+      </div></div></div>
       <div class="cz-actions"><button class="btn" id="cz-retourner">Lire le verso</button>${lienLecon(c)}</div>
       <div class="cz-dorure" id="cz-dorure">${dorure(c.id)}</div>`);
     let dore = false;
@@ -1948,7 +1988,7 @@ const complete = d.format === 2 && d.histoires;
     };
     carte.onclick = tourner; bouton.onclick = tourner;
     brancherDorure();
-    const arretInclinaison = incliner(carte, carte);
+    const arretInclinaison = mouvement(carte);
     surFermeture(() => { arretInclinaison(); if (dore) { const y = window.scrollY; rendre(); window.scrollTo(0, y); } });
     chargerPortraits();
   }
@@ -2370,7 +2410,7 @@ const complete = d.format === 2 && d.histoires;
     return `
       <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
       <div class="raretes">${parRarete}</div>
-      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(b.pid || b.col)}</svg><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
+      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="paquet b-${b.palier}" data-booster="${i}" aria-label="Ouvrir le booster ${PALIERS[b.palier][0].toLowerCase()}, ${esc(titreBooster(b))}">${paquetHtml(b)}</button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}
       ${aDorer.length ? `<section class="vitrine" aria-label="Cartes à dorer"><h2 class="groupe">À dorer <small>${aDorer.length}</small></h2><p class="muted"><small>Tu as au moins trois exemplaires de ces cartes. Touche-en une pour la dorer.</small></p><div class="vitrine-rang">${aDorer.slice(0, 20).map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : ""}
       ${vitrine}
@@ -2397,7 +2437,24 @@ const complete = d.format === 2 && d.histoires;
     } catch (e) { /* pas d'audio */ }
   }
 
-  /* Ouverture d'un booster :
+  const titreBooster = (b) => (b.pid ? titreChap(b.col, b.pid) : `Histoire ${b.col === "france" ? "de France" : "du monde"}`);
+  // L'illustration du paquet : une œuvre ou une scène marquante du chapitre.
+  function illustrationBooster(b) {
+    const L = KC.catalogue().liste.filter((c) => c.col === b.col && c.wiki && (b.pid ? c.pid === b.pid : c.rarete === "legendaire") && (c.sorte === "o" || c.sorte === "e"));
+    return L.sort((x, y) => (IMG[y.wiki] ? 1 : 0) - (IMG[x.wiki] ? 1 : 0) || KC.RANG[y.rarete] - KC.RANG[x.rarete])[0];
+  }
+  function paquetHtml(b) {
+    dessinsCartes();
+    const c = illustrationBooster(b), titre = titreBooster(b), n = KC.BOOSTERS[b.palier].n;
+    return `<span class="pq-haut"></span>
+      <span class="pq-corps">
+        <span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg></span>
+        <span class="pq-sceau" aria-hidden="true">${ico("logo")}</span>
+        <span class="pq-titre"><i>Chroniques</i><b class="${titre.length > 26 ? "long" : ""}">${esc(titre)}</b><small>${PALIERS[b.palier][0]}, ${n} cartes</small></span>
+      </span>`;
+  }
+
+  /* Ouverture d'un booster, en plein écran :
      1. on déchire le haut du paquet en glissant le doigt (ou d'un appui, au clavier) ;
      2. les cartes sortent face cachée et on les retourne une à une ;
      3. un récapitulatif montre tout le tirage. */
@@ -2408,30 +2465,26 @@ const complete = d.format === 2 && d.histoires;
     if (r.booster.pid) (albumsOuverts[r.booster.col] = albumsOuverts[r.booster.col] || new Set()).add(r.booster.pid);
     document.body.classList.add("en-jeu");
     const pal = r.booster.palier;
-    const titre = r.booster.pid ? titreChap(r.booster.col, r.booster.pid) : `Histoire ${r.booster.col === "france" ? "de France" : "du monde"}`;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const meilleure = Math.max(...r.tirees.map((t) => KC.RANG[t.carte.rarete]));
 
     // --- 1. Le paquet ---
-    dessinsCartes();
-    app.innerHTML = `<div class="ouverture">
-      <p class="jeu-titre">Booster ${PALIERS[pal][0].toLowerCase()} <span>${esc(titre)}</span></p>
-      <div class="scene-paquet">
-        <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">
-          <div class="paquet-haut"><span class="rainure"></span></div>
-          <div class="paquet-corps">
-            <svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg>
-            <span class="paquet-logo">Chroniques</span>
-            <span class="paquet-ico">${ico("logo")}</span>
-            <b>${esc(titre)}</b>
-            <small>${PALIERS[pal][0]} · ${r.tirees.length} cartes</small>
-          </div>
-          <span class="dechirure" aria-hidden="true"></span>
+    app.innerHTML = `<div class="ouverture b-${pal}" id="ouverture">
+      <header class="ouv-haut"><p>${esc(titreBooster(r.booster))}</p><button id="ouv-passer">Tout révéler</button></header>
+      <div class="ouv-scene">
+        <span class="ouv-rayons" aria-hidden="true"></span><span class="ouv-eclair" aria-hidden="true"></span>
+        <div class="ouv-incline">
+          <div class="pile" id="pile"></div>
+          <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">${paquetHtml(r.booster)}<span class="dechirure" aria-hidden="true"></span></div>
         </div>
       </div>
-      <p class="consigne" id="consigne">Fais glisser ton doigt le long du haut du paquet pour le déchirer.</p>
-      <p class="revelation" id="revelation"></p>
+      <footer class="ouv-bas"><p class="consigne" id="consigne" role="status">Déchire le haut du paquet d'un glissement.</p><p class="revelation" id="revelation"></p>
+        <div class="revelees" id="revelees" aria-hidden="true">${r.tirees.map(() => "<i></i>").join("")}</div></footer>
     </div>`;
+    const scene = $("#ouverture");
+    mouvement(scene, { ampl: 34 });
+    chargerPortraits();
+    $("#ouv-passer").onclick = () => { ouvert = true; recap(); };
     const paquet = $("#paquet");
     let p = 0, depart = null, ouvert = false, dernierSon = 0;
     const regler = (v) => { p = Math.max(p, Math.min(1, v)); paquet.style.setProperty("--p", p.toFixed(3)); };
@@ -2443,7 +2496,8 @@ const complete = d.format === 2 && d.histoires;
       if (navigator.vibrate && S.opt.son) navigator.vibrate(30);
       paquet.classList.add("dechire");
       $("#consigne").textContent = "";
-      setTimeout(sortirCartes, calme ? 0 : 650);
+      scene.classList.add("ouvert");
+      setTimeout(sortirCartes, calme ? 0 : 260);
     };
     paquet.addEventListener("pointerdown", (e) => {
       if (ouvert) return;
@@ -2484,15 +2538,17 @@ const complete = d.format === 2 && d.histoires;
     // --- 2. Les cartes, une à une ---
     let k = 0;
     function sortirCartes() {
-      const pile = r.tirees.map((t, j) => `
+      if (!scene.isConnected || !$("#pile")) return;
+      $("#pile").innerHTML = r.tirees.map((t, j) => `
         <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
           <div class="face-dos b-${pal}">${dosCarte()}</div>
-          <div class="face-avant">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
+          <div class="face-avant" inert>${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
         </div>`).join("");
-      $(".scene-paquet").insertAdjacentHTML("beforeend", `<div class="pile" id="pile">${pile}</div><div class="revelees" id="revelees" aria-live="polite"></div>`);
       chargerPortraits();
       $("#consigne").textContent = "Touche la carte pour la retourner.";
-      requestAnimationFrame(() => $("#pile").classList.add("sortie"));
+      $("#pile").offsetWidth;
+      $("#pile").classList.add("sortie");
+      setTimeout(() => $("#paquet") && $("#paquet").remove(), calme ? 0 : 800);
       brancherCarte();
     }
     function carteDuDessus() { return $(`.carte3d[data-k="${k}"]`); }
@@ -2501,6 +2557,8 @@ const complete = d.format === 2 && d.histoires;
       if (!el) return;
       el.tabIndex = 0;
       el.classList.add("dessus");
+      $("#pile").style.setProperty("--k", k);
+      $("#consigne").textContent = "Touche la carte pour la retourner.";
       el.focus({ preventScroll: true });
       const action = () => {
         if (!el.classList.contains("retournee")) return retourner(el);
@@ -2513,40 +2571,42 @@ const complete = d.format === 2 && d.histoires;
       const t = r.tirees[k];
       const rang = KC.RANG[t.carte.rarete];
       el.classList.add("retournee", `eclat-${t.carte.rarete}`);
-      incliner(el, el.querySelector(".face-avant"));
       setTimeout(() => {
         rang >= 2 ? sonFin() : sonOk();
-        if (rang >= 4) { confettis(); $(".scene-paquet").classList.add("rayons"); }
+        if (rang >= 4) { confettis(); scene.classList.add("rayons"); }
         if (rang >= 3 && navigator.vibrate && S.opt.son) navigator.vibrate(rang >= 4 ? [40, 60, 40] : 40);
       }, calme ? 0 : 260);
-      $("#consigne").textContent = `${NOM_RARETE[t.carte.rarete]}${t.nouvelle ? " · nouvelle carte" : ""}. ${k < r.tirees.length - 1 ? "Touche-la pour passer à la suivante." : "Touche-la pour voir tout le tirage."}`;
+      $("#consigne").textContent = `${NOM_RARETE[t.carte.rarete]}${t.nouvelle ? " · nouvelle carte" : ""}. ${k < r.tirees.length - 1 ? "Touche pour la suivante." : "Touche pour voir le tirage."}`;
       $("#revelation").textContent = t.carte.desc;
     }
     function ranger(el) {
       el.classList.remove("dessus");
       $("#revelation").textContent = "";
-      $(".scene-paquet").classList.remove("rayons");
+      scene.classList.remove("rayons");
       el.classList.add("rangee-out");
       el.onclick = null; el.onkeydown = null; el.tabIndex = -1;
-      $("#revelees").insertAdjacentHTML("beforeend", `<span class="mini-revelee r-${r.tirees[k].carte.rarete}" title="${esc(r.tirees[k].carte.nom)}">${gemmes(r.tirees[k].carte.rarete)}</span>`);
+      const pt = $("#revelees").children[k];
+      pt.className = `vu r-${r.tirees[k].carte.rarete}`;
       k++;
-      setTimeout(() => (k < r.tirees.length ? brancherCarte() : recap()), calme ? 0 : 280);
+      setTimeout(() => { if (scene.isConnected && $("#pile")) k < r.tirees.length ? brancherCarte() : recap(); }, calme ? 0 : 280);
     }
 
     // --- 3. Récapitulatif ---
     function recap() {
       const gains = verifierObjectifs();
       if (gains.length) sauver();
-      app.innerHTML = `<div class="ouverture">
-        <p class="jeu-titre">Booster ${PALIERS[pal][0].toLowerCase()} <span>${esc(titre)}</span></p>
-        <div class="ouverture-cartes recap">${r.tirees.map((t) => carteHtml(t.carte, { nouvelle: t.nouvelle })).join("")}</div>
-        ${gainsHtml(gains)}
-        <div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${KC.etat().boosters.length ? `<button class="btn" id="booster-suivant">Booster suivant (${KC.etat().boosters.length})</button>` : ""}</div>
+      const reste = KC.etat().boosters.length;
+      app.innerHTML = `<div class="ouverture recap b-${pal}">
+        <header class="ouv-haut"><p>${esc(titreBooster(r.booster))}</p></header>
+        <div class="ouv-tirage"><div class="ouverture-cartes n${r.tirees.length}">${r.tirees.map((t) => carteHtml(t.carte, { mini: true, nouvelle: t.nouvelle })).join("")}</div>
+        ${gainsHtml(gains)}</div>
+        <footer class="ouv-bas"><div class="rangee"><button class="btn second" id="vers-album">Voir ma collection</button>${reste ? `<button class="btn" id="booster-suivant">Booster suivant (${reste})</button>` : ""}</div></footer>
       </div>`;
+      mouvement($(".ouverture-cartes"), { ampl: 22, flotte: 0.8 });
       chargerPortraits();
       $("#vers-album").onclick = () => { colAlbum = r.booster.col; document.body.classList.remove("en-jeu"); if (location.hash === "#/collection") { rendre(); sortir(); window.scrollTo(0, 0); } else location.hash = "#/collection"; };
       const s = $("#booster-suivant");
-      if (s) { s.onclick = () => ouvrirBooster(0); s.focus(); }
+      if (s) { s.onclick = () => { demanderCapteur(); ouvrirBooster(0); }; s.focus(); }
       $$(".ouverture [data-carte]").forEach((x) => (x.onclick = () => zoomCarte(x.dataset.carte)));
     }
   }
