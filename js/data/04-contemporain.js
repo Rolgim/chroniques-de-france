@@ -177,7 +177,7 @@ HDF.add({
     ["La chute", "La guerre d'Algérie empoisonne le régime : torture, attentats, crise morale. Le *13 mai 1958*, à Alger, des partisans de l'Algérie française s'emparent du pouvoir local avec l'appui de l'armée. Par crainte d'une guerre civile, le président *René Coty* appelle « le plus illustre des Français ». Le 1er juin, de Gaulle est investi et fait rédiger une nouvelle constitution."]
   ],
   ev: [
-    [1946, "Démission du général de Gaulle", "Le 20 janvier, en désaccord avec les partis de l'Assemblée."],
+    [1946, "De Gaulle quitte le gouvernement provisoire", "Le 20 janvier, en désaccord avec les partis de l'Assemblée."],
     [1946, "Constitution de la IVe République", "Adoptée par référendum le 13 octobre ; début de la guerre d'Indochine en décembre."],
     [1947, "Plan Marshall et début de la guerre froide", "Les ministres communistes sont écartés du gouvernement ; l'aide américaine finance la reconstruction."],
     [1949, "Adhésion à l'OTAN", "La France signe le traité de l'Atlantique nord aux côtés des États-Unis."],
@@ -242,7 +242,7 @@ HDF.add({
     [1965, "Première élection présidentielle au suffrage universel direct", "De Gaulle est réélu au second tour face à François Mitterrand."],
     [1967, "Loi Neuwirth", "La contraception est autorisée."],
     [1968, "Mai 68", "Révolte étudiante, grève générale, accords de Grenelle."],
-    [1969, "Démission du général de Gaulle", "Après l'échec du référendum du 27 avril ; Georges Pompidou lui succède."],
+    [1969, "De Gaulle démissionne de la présidence", "Après l'échec du référendum du 27 avril ; Georges Pompidou lui succède."],
     [1973, "Premier choc pétrolier", "Le prix du pétrole quadruple : fin des Trente Glorieuses."],
     [1974, "Élection de Valéry Giscard d'Estaing", "À 48 ans ; la majorité est abaissée de 21 à 18 ans."],
     [1975, "Loi Veil sur l'IVG", "L'interruption volontaire de grossesse est dépénalisée."],

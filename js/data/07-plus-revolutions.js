@@ -147,7 +147,7 @@ HDF.enrichir("secondempire", {
     [1858, "Attentat d'Orsini", "Des bombes visent la voiture de Napoléon III devant l'Opéra."],
     [1860, "Traité de libre-échange avec le Royaume-Uni", "Les droits de douane baissent fortement entre les deux pays."],
     [1863, "Salon des refusés", "Les œuvres écartées du Salon officiel, dont celle de Manet, sont exposées."],
-    [1867, "Exposition universelle de Paris", "Quinze millions de visiteurs découvrent les merveilles de l'industrie."]
+    [1867, "Deuxième Exposition universelle de Paris", "Quinze millions de visiteurs découvrent les merveilles de l'industrie."]
   ],
   pers: [
     ["Gustave Flaubert", "1821 – 1880", "Romancier", "Fils d'un chirurgien de Rouen, il travaille chaque phrase en la criant dans son « gueuloir ». Madame Bovary lui vaut un procès en 1857, dont il sort acquitté.",
