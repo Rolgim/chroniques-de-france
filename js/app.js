@@ -1522,6 +1522,8 @@
     $$("[data-booster]").forEach((b) => (b.onclick = () => ouvrirBooster(+b.dataset.booster)));
     $$("[data-sorte]").forEach((b) => (b.onclick = () => { sorteAlbum = b.dataset.sorte; rendre(); }));
     $$(".album [data-carte]").forEach((x) => { x.onclick = () => zoomCarte(x.dataset.carte); x.onkeydown = (e) => { if (e.key === "Enter") zoomCarte(x.dataset.carte); }; });
+    $$(".album [data-manque]").forEach((x) => (x.onclick = () => voirManquante(x.dataset.manque)));
+    $$(".vitrine [data-carte]").forEach((x) => { x.onclick = () => zoomCarte(x.dataset.carte); x.onkeydown = (e) => { if (e.key === "Enter") zoomCarte(x.dataset.carte); }; });
     $$("[data-ere-carte]").forEach((b) => (b.onclick = () => { ereCarte = b.dataset.ereCarte; rendre(); }));
     $$("[data-jeu]").forEach((b) => (b.onclick = () => lancer(b.dataset.jeu, pid)));
     $$("[data-verrou]").forEach((b) => (b.onclick = () => toast(`Décroche une étoile dans « ${b.dataset.verrou} » pour ouvrir ce chapitre.`)));
@@ -1609,86 +1611,204 @@
   };
   const gemmes = (r) => `<span class="gemme" title="${NOM_RARETE[r]}" aria-label="${NOM_RARETE[r]}">${"◆".repeat(KC.RANG[r] + 1)}</span>`;
 
-  // Fonds de carte partagés par toutes les cartes « lieu » (un seul exemplaire dans la page).
-  function fondsCartes() {
-    if (document.getElementById("fonds-cartes")) return;
-    const syms = Object.values(COLLECTIONS).filter((c) => c.carte).map((c) => {
+  /* Dessins partagés par toutes les cartes (un seul exemplaire dans la page) :
+     fonds de carte des lieux, rosaces guillochées façon billet de banque, tour de médaille. */
+  const N_ROSACES = 12;
+  function rosace(n) {
+    // Deux courbes ondulées fermées ; la gravure les répète en les faisant tourner.
+    const lobes = 5 + (n % 6), creux = 0.16 + (n % 4) * 0.05, vrille = 2 + (n % 3);
+    const courbe = (R, amp, m, ph) => {
+      let d = "";
+      for (let i = 0; i <= 180; i++) {
+        const t = (i / 180) * Math.PI * 2;
+        const r = R * (1 + amp * Math.cos(m * t + ph) + amp * 0.35 * Math.cos(m * vrille * t));
+        d += `${i ? "L" : "M"}${(50 + r * Math.cos(t)).toFixed(1)} ${(50 + r * Math.sin(t)).toFixed(1)}`;
+      }
+      return `<path d="${d}Z"/>`;
+    };
+    const tours = (corps, k, pas) => Array.from({ length: k }, (_, i) => `<g transform="rotate(${(i * pas).toFixed(2)} 50 50)">${corps}</g>`).join("");
+    return `<symbol id="rosace-${n}" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width=".32">${tours(courbe(37, creux, lobes, 0), 9, 360 / lobes / 9)}${tours(courbe(29, creux * 0.8, lobes + 3, 1), 6, 360 / (lobes + 3) / 6)}</g></symbol>`;
+  }
+  function dessinsCartes() {
+    if (document.getElementById("dessins-cartes")) return;
+    const fonds = Object.values(COLLECTIONS).filter((c) => c.carte).map((c) => {
       const k = c.carte;
       return `<symbol id="fond-${c.id}" viewBox="0 0 ${k.W} ${k.H}">${k.monde ? `<path d="${k.france}" class="mc-terre"/>` : `<path d="${k.voisins}" class="mc-voisins"/><path d="${k.france}" class="mc-terre"/>`}</symbol>`;
     }).join("");
-    document.body.insertAdjacentHTML("beforeend", `<svg id="fonds-cartes" width="0" height="0" style="position:absolute" aria-hidden="true">${syms}</svg>`);
+    document.body.insertAdjacentHTML("beforeend", `<svg id="dessins-cartes" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="tour-medaille" d="M50 50m-21.5 0a21.5 21.5 0 1 1 43 0a21.5 21.5 0 1 1 -43 0"/></defs>${fonds}${Array.from({ length: N_ROSACES }, (_, n) => rosace(n)).join("")}</svg>`);
   }
+  const graineCarte = (t) => { let h = 7; for (const x of t) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
+  const rosaceDe = (t) => `<use href="#rosace-${graineCarte(t) % N_ROSACES}"/>`;
+
+  // Un lieu : la carte zoomée autour du point, avec un quadrillage de vieille carte marine.
   function miniCarte(c) {
     const k = COLLECTIONS[c.col].carte;
     const x = k.ax * c.lon + k.bx, y = k.ay * c.lat + k.by;
-    const r = k.monde ? 9 : 11;
-    return `<svg class="mc" viewBox="0 0 ${k.W} ${k.H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#fond-${c.col}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r * 2.2}" class="mc-halo"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="mc-point"/></svg>`;
+    const L = k.W * (k.monde ? 0.26 : 0.5), u = L / 100, vx = x - L / 2, vy = y - L * 0.5;
+    const pas = L / 5, lignes = [];
+    for (let i = -3; i <= 8; i++) lignes.push(`M${(vx + i * pas).toFixed(1)} ${(vy - L).toFixed(1)}v${(3 * L).toFixed(1)}M${(vx - L).toFixed(1)} ${(vy + i * pas).toFixed(1)}h${(3 * L).toFixed(1)}`);
+    return `<svg class="mc" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${L.toFixed(1)} ${L.toFixed(1)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#fond-${c.col}" width="${k.W}" height="${k.H}"/><path class="mc-grille" d="${lignes.join("")}" stroke-width="${0.35 * u}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${u.toFixed(3)})"><circle r="15" class="mc-halo"/><circle r="9" class="mc-anneau"/><circle r="4.2" class="mc-point"/></g></svg>`;
   }
+
+  // Sans image : une gravure. Médaille aux initiales pour un personnage, date en grand pour un événement.
+  function gravure(c, icone, mini) {
+    let centre;
+    if (c.sorte === "p") {
+      const ini = initiales(c.nom);
+      const tour = `${c.nom} · ${c.date} · `;
+      centre = `<circle cx="50" cy="50" r="27" class="gr-medaille"/><circle cx="50" cy="50" r="25.4" class="gr-filet"/>${mini ? "" : `<text class="gr-tour" textLength="${Math.min(133, tour.length * 4.4).toFixed(0)}" lengthAdjust="spacing"><textPath href="#tour-medaille">${esc(tour)}</textPath></text>`}<circle cx="50" cy="50" r="${mini ? 23 : 18.5}" class="gr-filet"/><text x="50" y="50" class="gr-ini" font-size="${(mini ? 24 : 19) * (ini.length > 3 ? 0.66 : 1)}">${esc(ini)}</text>`;
+    } else if (c.sorte === "e") {
+      const n = Math.abs(c.annee).toLocaleString("fr-FR").replace(/^(\d)\s(\d{3})$/, "$1$2");
+      const t = n.length <= 4 ? 25 : n.length <= 6 ? 18 : 13;
+      centre = `<rect x="14" y="33" width="72" height="34" rx="2" class="gr-medaille"/><rect x="15.8" y="34.8" width="68.4" height="30.4" rx="1" class="gr-filet"/><text x="50" y="${c.annee < 0 ? 47 : 50.5}" class="gr-ini" font-size="${t}">${n}</text>${c.annee < 0 ? `<text x="50" y="60" class="gr-ini" font-size="6">av. J.-C.</text>` : ""}`;
+    } else {
+      centre = `<circle cx="50" cy="50" r="25" class="gr-medaille"/><circle cx="50" cy="50" r="23" class="gr-filet"/><g transform="translate(34 34) scale(1.333)" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${TRACES[icone]}</g>`;
+    }
+    return `<svg class="gravure" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(c.id)}${centre}</svg>`;
+  }
+
+  // Le décor de la carte vient de son époque.
+  const EPOQUES = { antique: "antique", medieval: "medieval", moderne: "moderne", revolution: "revolution", xix: "xix", xx: "xx",
+    "m-origines": "origines", "m-antiquite": "antique", "m-moyenage": "medieval", "m-moderne": "moderne", "m-revolutions": "xix", "m-xx": "xx" };
+  const epoques = {};
+  function epoqueDe(c) {
+    const cle = `${c.col}/${c.pid}`;
+    if (!epoques[cle]) {
+      const col = COLLECTIONS[c.col], ch = col.periodes.find((x) => x.id === c.pid);
+      const e = col.eres.find((x) => ch && x[3] === ch.ere);
+      epoques[cle] = (e && EPOQUES[e[0]]) || "antique";
+    }
+    return epoques[cle];
+  }
+  const ICO_TYPE = { "Œuvre d'art": "palette", Monument: "colonne", Objet: "amphore", Invention: "ampoule", Texte: "plume", Fossile: "biface" };
+  const genreDe = (c) => c.sorte === "p" ? [c.fam[2], c.fam[1]] : c.sorte === "e" ? [ICONE_CHAP[c.pid] || "defi", "Événement"] : c.sorte === "o" ? [ICO_TYPE[c.type] || "palette", c.type] : ["repere", "Lieu"];
+  const dateDe = (c) => c.date || an(c.annee);
+  const tailleNom = (nom) => (nom.length <= 14 ? "n1" : nom.length <= 24 ? "n2" : nom.length <= 40 ? "n3" : "n4");
 
   function carteHtml(c, { mini = false, nb = 0, nouvelle = false } = {}) {
-    const cls = `carte-col r-${c.rarete} s-${c.sorte}${c.sorte === "p" ? ` f-${c.fam[0]}` : ""}${mini ? " mini" : ""}`;
-    const tete = `<header><b>${esc(c.nom)}</b>${gemmes(c.rarete)}</header>`;
-    const marques = `${nb > 1 ? `<span class="cc-nb">×${nb}</span>` : ""}${nouvelle ? `<span class="cc-neuve">Nouvelle</span>` : ""}`;
-    const legende = c.fiab.includes("l") ? " · légende" : "";
-    let visuel, corps;
-    if (c.sorte === "p") {
-      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono" aria-hidden="true">${esc(initiales(c.nom))}</span><span class="cc-fam">${ico(c.fam[2])}${c.fam[1]}</span>${marques}</div>`;
-      corps = `${mini ? "" : `<p class="cc-role">${esc(c.role)} <span>${esc(c.date)}</span></p>`}
-        <dl class="cc-valeurs">${KC.STATS.map(([k, nom]) => `<div><dt>${nom}</dt><dd><i style="width:${c.stats[k]}%"></i><b>${c.stats[k]}</b></dd></div>`).join("")}</dl>`;
-    } else if (c.sorte === "e") {
-      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(ICONE_CHAP[c.pid] || "defi")}</span><span class="cc-fam">${ico("defi")}Événement</span>${marques}</div>`;
-      corps = `<p class="cc-date">${esc(an(c.annee))}${legende}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
-    } else if (c.sorte === "o") {
-      const icoType = { "Œuvre d'art": "palette", Monument: "colonne", Objet: "amphore", Invention: "ampoule", Texte: "plume", Fossile: "biface" }[c.type] || "palette";
-      visuel = `<div class="cc-portrait"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}><span class="cc-mono cc-emoji" aria-hidden="true">${ico(icoType)}</span><span class="cc-fam">${ico(icoType)}${esc(c.type)}</span>${marques}</div>`;
-      corps = `<p class="cc-date">${esc(c.date)}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
-    } else {
-      fondsCartes();
-      visuel = `<div class="cc-portrait cc-lieu">${miniCarte(c)}<span class="cc-fam">${ico("repere")}Lieu</span>${marques}</div>`;
-      corps = `<p class="cc-date">${esc(an(c.annee))}${legende}</p>${mini ? "" : `<p class="cc-desc">${esc(c.desc)}</p>`}`;
-    }
-    return `<article class="${cls}" data-carte="${esc(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${KC.SORTES[c.sorte][0].toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}">
-      ${tete}${visuel}${corps}
-      ${mini ? "" : `<footer>${esc(c.colNom)} · ${esc(c.chapitre)}<span>${NOM_RARETE[c.rarete]} · ${String(c.num).padStart(3, "0")}/${c.total}</span></footer>`}
+    dessinsCartes();
+    const [icone, genre] = genreDe(c);
+    const pleine = KC.RANG[c.rarete] >= 3;
+    const cls = `carte-col r-${c.rarete} s-${c.sorte} ep-${epoqueDe(c)}${pleine ? " pleine" : ""}${mini ? " mini" : ""}`;
+    const art = c.sorte === "l" ? miniCarte(c) : gravure(c, icone, mini);
+    const fort = c.sorte === "p" ? Math.max(...KC.STATS.map(([k]) => c.stats[k])) : 0;
+    return `<article class="${cls}" data-carte="${esc(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${genre.toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}">
+      <div class="cc-face">
+        <div class="cc-art"${c.wiki && S.opt.images ? ` data-portrait="${esc(c.wiki)}"` : ""}>${art}</div>
+        ${KC.RANG[c.rarete] >= 2 ? `<span class="cc-reflet" aria-hidden="true"></span>` : ""}
+        <span class="cc-genre">${ico(icone)}${mini ? "" : `<span>${esc(genre)}</span>`}</span>
+        ${nb > 1 ? `<span class="cc-nb">×${nb}</span>` : ""}${nouvelle ? `<span class="cc-neuve">Nouvelle</span>` : ""}
+        <div class="cc-plaque">
+          <b class="cc-nom ${tailleNom(c.nom)}">${esc(c.nom)}</b>
+          ${mini ? "" : `<p class="cc-date">${esc(dateDe(c))}${c.fiab.includes("l") ? " · légende" : ""}</p>`}
+          ${!mini && c.sorte === "p" ? `<dl class="cc-valeurs">${KC.STATS.map(([k, nom]) => `<div${c.stats[k] === fort ? ` class="fort"` : ""}><dd>${c.stats[k]}</dd><dt>${nom}</dt></div>`).join("")}</dl>` : ""}
+          <footer>${gemmes(c.rarete)}${mini ? "" : `<span>${String(c.num).padStart(3, "0")}/${c.total}</span>`}</footer>
+        </div>
+      </div>
     </article>`;
   }
-  const dosHtml = (c) => `<div class="carte-col dos r-${c.rarete}" aria-label="Carte non découverte, ${NOM_RARETE[c.rarete].toLowerCase()}"><span>?</span><small>${String(c.num).padStart(3, "0")}</small>${gemmes(c.rarete)}</div>`;
 
-  // Portraits et tableaux des cartes : même source et même cache que les autres images.
+  // Emplacement vide de l'album : on voit le nom et la rareté de ce qui manque.
+  const dosHtml = (c) => `<button class="carte-vide r-${c.rarete}" data-manque="${esc(c.id)}" aria-label="${esc(c.nom)}, carte manquante, ${NOM_RARETE[c.rarete].toLowerCase()}">
+      ${ico(genreDe(c)[0])}<b>${esc(c.nom)}</b><small>${String(c.num).padStart(3, "0")}</small>${gemmes(c.rarete)}</button>`;
+  const dosCarte = (titre = "Chroniques") => { dessinsCartes(); return `<svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg><span>${ico("logo")}</span><small>${esc(titre)}</small>`; };
+
+  // Images des cartes : même source et même cache que les autres images.
   function chargerPortraits() {
-    const cibles = $$("[data-portrait]");
+    const cibles = $$("[data-portrait], [data-credit]");
     if (!cibles.length || !S.opt.images) return;
+    const cle = (f) => f.dataset.portrait || f.dataset.credit;
     const remplir = () => cibles.forEach((f) => {
-      const x = IMG[f.dataset.portrait];
-      if (!x || !f.isConnected || f.querySelector("img")) return;
+      const x = IMG[cle(f)];
+      if (!x || !f.isConnected) return;
+      if (f.dataset.credit) { f.textContent = `Image : ${[x.t || x.f, x.a, x.l].filter(Boolean).join(" · ")}`; return; }
+      if (f.querySelector("img")) return;
       const img = document.createElement("img");
-      img.src = x.src; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.draggable = false; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      // La gravure reste visible tant que l'image n'est pas arrivée.
+      img.onload = () => f.classList.add("avec-image");
       img.onerror = () => img.remove();
-      f.prepend(img);
-      f.classList.add("avec-image");
+      img.src = x.src;
+      f.append(img);
     });
     remplir();
-    if (cibles.some((f) => !(f.dataset.portrait in IMG)) && navigator.onLine !== false) {
-      infosImages(cibles.map((f) => f.dataset.portrait)).then(remplir).catch(() => {});
-    }
+    if (cibles.some((f) => !(cle(f) in IMG)) && navigator.onLine !== false) infosImages(cibles.map(cle)).then(remplir).catch(() => {});
   }
 
-  function zoomCarte(id) {
-    const c = KC.catalogue().parId[id];
-    if (!c) return;
+  // La carte s'incline sous le doigt (ou avec le téléphone) et son reflet se déplace.
+  function incliner(zone, el) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+    const poser = (x, y) => {
+      el.style.setProperty("--mx", x.toFixed(3)); el.style.setProperty("--my", y.toFixed(3));
+      el.style.setProperty("--ry", `${((x - 0.5) * 26).toFixed(1)}deg`); el.style.setProperty("--rx", `${((0.5 - y) * 20).toFixed(1)}deg`);
+    };
+    const borne = (v) => Math.max(0, Math.min(1, v));
+    let doigt = false;
+    zone.addEventListener("pointermove", (e) => { doigt = true; const b = zone.getBoundingClientRect(); poser(borne((e.clientX - b.left) / b.width), borne((e.clientY - b.top) / b.height)); });
+    const repos = () => { doigt = false; poser(0.5, 0.5); };
+    zone.addEventListener("pointerleave", repos); zone.addEventListener("pointercancel", repos);
+    let base = null;
+    const pencher = (e) => {
+      if (doigt || e.beta == null || e.gamma == null) return;
+      base = base || { b: e.beta, g: e.gamma };
+      poser(borne(0.5 + (e.gamma - base.g) / 50), borne(0.5 + (e.beta - base.b) / 50));
+    };
+    addEventListener("deviceorientation", pencher);
+    return () => removeEventListener("deviceorientation", pencher);
+  }
+
+  function ouvrirVolet(c, classe, contenu) {
+    const avant = document.activeElement;
     const v = document.createElement("div");
-    v.className = "visionneuse carte-zoom";
-    v.setAttribute("role", "dialog");
-    v.setAttribute("aria-modal", "true");
-    v.setAttribute("aria-label", c.nom);
-    v.innerHTML = `<button class="fermer" aria-label="Fermer">✕</button><div class="cz">${carteHtml(c, { nb: KC.etat().cartes[id] || 0 })}${c.sorte === "p" ? `<p>${esc(c.desc)}</p>` : ""}</div>`;
-    const fermer = () => { v.remove(); document.removeEventListener("keydown", clavier); };
+    v.className = `visionneuse carte-zoom ${classe}`;
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", c.nom);
+    v.innerHTML = `<button class="fermer" aria-label="Fermer">✕</button><div class="cz">${contenu}</div>`;
+    let arreter = () => {};
+    const fermer = () => { arreter(); v.remove(); document.removeEventListener("keydown", clavier); if (avant && avant.isConnected) avant.focus({ preventScroll: true }); };
     const clavier = (e) => { if (e.key === "Escape") fermer(); };
-    v.onclick = (e) => { if (!e.target.closest(".cz > p")) fermer(); };
+    v.onclick = (e) => { if (e.target === v || e.target.classList.contains("cz") || e.target.closest(".fermer, a")) fermer(); };
     document.addEventListener("keydown", clavier);
     document.body.appendChild(v);
     v.querySelector(".fermer").focus();
+    return { v, surFermeture: (f) => (arreter = f) };
+  }
+  const lienLecon = (c) => (c.col === COLL.id ? `<a class="btn second" href="#/p/${c.pid}">Lire la leçon</a>` : "");
+
+  // La carte en grand : on la penche pour voir le reflet, on la touche pour lire le verso.
+  function zoomCarte(id) {
+    const c = KC.catalogue().parId[id];
+    if (!c) return;
+    const nb = KC.etat().cartes[id] || 0;
+    const { v, surFermeture } = ouvrirVolet(c, "", `
+      <div class="cz-carte" id="cz-carte"><div class="cz-tourne">
+        <div class="cz-recto">${carteHtml(c, { nb })}</div>
+        <div class="cz-verso carte-verso ep-${epoqueDe(c)} r-${c.rarete}" inert><div>
+          <b>${esc(c.nom)}</b>
+          <p class="cv-role">${esc([c.role || genreDe(c)[1], dateDe(c)].join(", "))}</p>
+          <p class="cv-desc">${esc(c.desc)}</p>
+          <p class="cv-pied">${esc(c.colNom)}, ${esc(c.chapitre)}<br>${NOM_RARETE[c.rarete]}, n° ${c.num} sur ${c.total}</p>
+          ${c.wiki && S.opt.images ? `<p class="cv-credit" data-credit="${esc(c.wiki)}"></p>` : ""}
+        </div></div>
+      </div></div>
+      <div class="cz-actions"><button class="btn" id="cz-retourner">Lire le verso</button>${lienLecon(c)}</div>`);
+    const carte = v.querySelector("#cz-carte"), bouton = v.querySelector("#cz-retourner");
+    const recto = v.querySelector(".cz-recto"), verso = v.querySelector(".cz-verso");
+    const tourner = () => {
+      const dos = carte.classList.toggle("au-verso");
+      recto.inert = dos; verso.inert = !dos;
+      bouton.textContent = dos ? "Revoir la carte" : "Lire le verso";
+    };
+    carte.onclick = tourner; bouton.onclick = tourner;
+    surFermeture(incliner(carte, carte));
     chargerPortraits();
+  }
+  // Une carte qui manque : où la trouver.
+  function voirManquante(id) {
+    const c = KC.catalogue().parId[id];
+    if (!c) return;
+    ouvrirVolet(c, "manque", `${dosHtml(c)}
+      <p>${esc(NOM_RARETE[c.rarete])}, à trouver dans les boosters du chapitre « ${esc(c.chapitre)} »${KC.RANG[c.rarete] >= 3 ? ". Plus le booster est haut (or, légendaire), plus elle a de chances de sortir" : ""}.</p>
+      <div class="cz-actions"><a class="btn" href="#/objectifs">Voir les objectifs</a>${lienLecon(c)}</div>`);
   }
 
   /* ---------- Objectifs ---------- */
@@ -1799,20 +1919,25 @@
   /* ---------- Collection ---------- */
   let colAlbum = COLL.id, sorteAlbum = "tout";
   function vueCollection() {
+    dessinsCartes();
     const E = KC.etat();
     const tout = KC.catalogue().liste;
     const liste = tout.filter((c) => c.col === colAlbum && (sorteAlbum === "tout" || c.sorte === sorteAlbum));
     const a = (xs) => xs.filter((c) => E.cartes[c.id]).length;
     const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<span class="r-${r}">${gemmes(r)} ${nom} <b>${a(xs)}/${xs.length}</b></span>`; }).join("");
+    // La vitrine : les plus belles cartes déjà trouvées, les plus rares d'abord.
+    const belles = tout.filter((c) => E.cartes[c.id] && KC.RANG[c.rarete] >= 2).sort((x, y) => KC.RANG[y.rarete] - KC.RANG[x.rarete]).slice(0, 8);
+    const vitrine = belles.length ? `<section class="vitrine" aria-label="Mes plus belles cartes"><h2 class="groupe">Mes plus belles cartes</h2><div class="vitrine-rang">${belles.map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : "";
     return `
       <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
       <div class="raretes">${parRarete}</div>
-      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
+      ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(b.pid || b.col)}</svg><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}
+      ${vitrine}
       ${Object.keys(COLLECTIONS).length > 1 ? `<div class="bascule" role="group" aria-label="Histoire">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === colAlbum ? "actif" : ""}" aria-pressed="${c.id === colAlbum}" data-album="${c.id}">${esc(c.nom)}</button>`).join("")}</div>` : ""}
       <div class="puces filtres-album">${[["tout", "Tout"], ...Object.entries(KC.SORTES).map(([k, v]) => [k, v[1]])].map(([k, l]) => `<button class="${k === sorteAlbum ? "actif" : ""}" data-sorte="${k}">${l}</button>`).join("")}</div>
       <p class="muted album-compte">${a(liste)} / ${liste.length} cartes</p>
-      ${(COLLECTIONS[colAlbum] || COLL).periodes.map((p) => { const cs = liste.filter((c) => c.pid === p.id); return cs.length ? `<section class="album-chap"><h3>${esc(p.titre)} <small>${a(cs)}/${cs.length}</small></h3>
+      ${(COLLECTIONS[colAlbum] || COLL).periodes.map((p) => { const cs = liste.filter((c) => c.pid === p.id); return cs.length ? `<section class="album-chap"><h3>${esc(p.titre)} <small>${a(cs)}/${cs.length}</small><i class="avancee" style="--a:${(a(cs) / cs.length).toFixed(3)}"></i></h3>
         <div class="album">${cs.map((c) => (E.cartes[c.id] ? carteHtml(c, { mini: true, nb: E.cartes[c.id] }) : dosHtml(c))).join("")}</div></section>` : ""; }).join("")}`;
   }
 
@@ -1846,12 +1971,14 @@
     const meilleure = Math.max(...r.tirees.map((t) => KC.RANG[t.carte.rarete]));
 
     // --- 1. Le paquet ---
+    dessinsCartes();
     app.innerHTML = `<div class="ouverture">
       <p class="jeu-titre">Booster ${PALIERS[pal][0].toLowerCase()} <span>${esc(titre)}</span></p>
       <div class="scene-paquet">
         <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">
           <div class="paquet-haut"><span class="rainure"></span></div>
           <div class="paquet-corps">
+            <svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg>
             <span class="paquet-logo">Chroniques</span>
             <span class="paquet-ico">${ico("logo")}</span>
             <b>${esc(titre)}</b>
@@ -1861,6 +1988,7 @@
         </div>
       </div>
       <p class="consigne" id="consigne">Fais glisser ton doigt le long du haut du paquet pour le déchirer.</p>
+      <p class="revelation" id="revelation"></p>
     </div>`;
     const paquet = $("#paquet");
     let p = 0, depart = null, ouvert = false, dernierSon = 0;
@@ -1916,7 +2044,7 @@
     function sortirCartes() {
       const pile = r.tirees.map((t, j) => `
         <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
-          <div class="face-dos b-${pal}"><span>${ico("logo")}</span><small>Chroniques</small></div>
+          <div class="face-dos b-${pal}">${dosCarte()}</div>
           <div class="face-avant">${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
         </div>`).join("");
       $(".scene-paquet").insertAdjacentHTML("beforeend", `<div class="pile" id="pile">${pile}</div><div class="revelees" id="revelees" aria-live="polite"></div>`);
@@ -1943,15 +2071,18 @@
       const t = r.tirees[k];
       const rang = KC.RANG[t.carte.rarete];
       el.classList.add("retournee", `eclat-${t.carte.rarete}`);
+      incliner(el, el.querySelector(".face-avant"));
       setTimeout(() => {
         rang >= 2 ? sonFin() : sonOk();
         if (rang >= 4) { confettis(); $(".scene-paquet").classList.add("rayons"); }
         if (rang >= 3 && navigator.vibrate && S.opt.son) navigator.vibrate(rang >= 4 ? [40, 60, 40] : 40);
       }, calme ? 0 : 260);
       $("#consigne").textContent = `${NOM_RARETE[t.carte.rarete]}${t.nouvelle ? " · nouvelle carte" : ""}. ${k < r.tirees.length - 1 ? "Touche-la pour passer à la suivante." : "Touche-la pour voir tout le tirage."}`;
+      $("#revelation").textContent = t.carte.desc;
     }
     function ranger(el) {
       el.classList.remove("dessus");
+      $("#revelation").textContent = "";
       $(".scene-paquet").classList.remove("rayons");
       el.classList.add("rangee-out");
       el.onclick = null; el.onkeydown = null; el.tabIndex = -1;

@@ -40,7 +40,7 @@
   // Personnages dont le rôle, écrit comme un surnom, ne dit pas la famille.
   const MANUEL = Object.fromEntries([
     ...M("guerrier", "Henri de Guise|Le général Leclerc|Vercingétorix|Brennus|Roland|Le maréchal Ney|Joseph Joffre|Lazare Carnot|Jeanne d'Arc|Jacques de Molay|Gengis Khan"),
-    ...M("souverain", "Hugues Capet|Charles de Gaulle|Aristide Briand|Charles VII|Charles VI|Louis XI|Louis XIII|Louis XV|Marie-Louise d'Autriche|Cyrus le Grand|Sargon d'Akkad|Périclès|Sun Yat-sen|Mustafa Kemal Atatürk|Soundiata Keïta|Jean-Jacques Dessalines|Sully|Talleyrand|Joseph Fouché|Édouard Daladier|Léon Blum|Georges Clemenceau|Pierre Mendès France|Édith Cresson|Christiane Taubira|Jules Ferry|Le baron Haussmann|Jean Zay|Léo Lagrange|Robert Schuman|Jean Monnet|Jacques Delors|Madame de Maintenon"),
+    ...M("souverain", "Hugues Capet|Charles de Gaulle|Aristide Briand|Charles VII|Charles VI|Louis XI|Louis XIII|Louis XV|Marie-Louise d'Autriche|Cyrus le Grand|Sargon d'Akkad|Périclès|Sun Yat-sen|Mustafa Kemal Atatürk|Soundiata Keïta|Jean-Jacques Dessalines|Sully|Talleyrand|Joseph Fouché|Édouard Daladier|Léon Blum|Georges Clemenceau|Pierre Mendès France|Édith Cresson|Christiane Taubira|Jules Ferry|Le baron Haussmann|Jean Zay|Léo Lagrange|Robert Schuman|Jean Monnet|Jacques Delors|Madame de Maintenon|Colbert|Kofi Annan"),
     ...M("croyant", "Sainte Radegonde|Suger|Sainte Geneviève|Sainte Blandine|Saint Éloi|L'abbé Pierre|Siddhartha Gautama, le Bouddha|Khadija|Pierre Cauchon"),
     ...M("savant", "L'abbé Henri Breuil|Jacques Boucher de Perthes|Éginhard|Montesquieu|Denis Diderot|Jean-François Champollion|Confucius"),
     ...M("artiste", "Pierre de Ronsard|Joséphine Baker|Christine de Pizan|Jean de La Fontaine|Victor Hugo|Sarah Bernhardt|Coluche|Léonard de Vinci|Madame de Pompadour"),
@@ -143,6 +143,7 @@
       }
       [pers, evs, lieux, oeuvres].forEach(classer);
       const toutes = [...pers, ...evs, ...lieux, ...oeuvres];
+      toutes.forEach((c) => { if (!c.wiki) c.wiki = (PLUS.images || {})[c.id]; });
       // Numérotation : par chapitre, puis personnages, événements, lieux.
       const ordreChap = Object.fromEntries(col.periodes.map((p, i) => [p.id, i]));
       const ordreSorte = { p: 0, e: 1, l: 2, o: 3 };

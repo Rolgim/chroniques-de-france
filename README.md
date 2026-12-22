@@ -43,7 +43,9 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   croire, le pouvoir au quotidien), avec leurs questions et un fil rouge « La vie des gens » dans chaque histoire.
 - **Pour aller plus loin** : 145 livres conseillés, 3 à 5 par chapitre (romans, récits, BD, textes d'époque, livres d'histoire).
 - **Cartes à collectionner** : 1 774 cartes des deux histoires (une quarantaine à une soixantaine par chapitre), en quatre
-  sortes (personnages, dont tous les rois de France ; événements ; lieux sur une mini-carte ; œuvres et trésors) et cinq raretés (commune, peu commune, rare, épique, légendaire). Valeurs des personnages et
+  sortes (personnages, dont tous les rois de France ; événements ; lieux sur une mini-carte ; œuvres et trésors) et cinq raretés (commune, peu commune, rare, épique, légendaire).
+  L'époque donne la couleur et le motif de la carte, la rareté la matière du cadre (papier, encre, argent, nacre, or) ; sans
+  image, une gravure guillochée est dessinée en SVG. En grand, la carte s'incline sous le doigt et se retourne. Valeurs des personnages et
   raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Rois, œuvres et portraits peints (jamais de photographies) sont dans `js/cartes-plus.js` ; une image
   « Fichier:… » y désigne une œuvre précise de Wikimedia Commons. Les cartes viennent de
   boosters (bronze, argent, or, légendaire) gagnés en remplissant 164 objectifs par histoire : lire chaque leçon,
