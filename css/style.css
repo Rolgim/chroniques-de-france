@@ -209,12 +209,9 @@ a.fil-ch:hover .fil-txt b { color: var(--bleu); }
 .date-ligne p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
 
 .perso { border-bottom: 1px solid var(--ligne); }
-.perso summary { list-style: none; cursor: pointer; padding: 12px 28px 12px 0; position: relative; }
 .perso summary::-webkit-details-marker { display: none; }
 .perso summary::after { content: "+"; position: absolute; right: 4px; top: 12px; color: var(--muted); font-size: 1.2rem; }
 .perso[open] summary::after { content: "−"; }
-.perso summary b { font-family: var(--serif); font-size: 1.12rem; font-weight: 600; display: block; }
-.perso summary small { display: block; font-size: .85rem; }
 .perso p { margin: 0 0 14px; font-family: var(--serif); font-size: 1.03rem; line-height: 1.6; }
 
 /* ---------- frise parallèle France / monde ---------- */
@@ -359,8 +356,6 @@ input[type=range] { width: 100%; height: 40px; accent-color: var(--bleu); }
 /* ---------- frise, recherche, souverains ---------- */
 .recherche { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r); border: 1.5px solid var(--ligne); background: var(--surface); color: var(--encre); font: inherit; margin: 6px 0 16px; }
 .recherche:focus { border-color: var(--bleu); outline: none; }
-.frise-titre { position: sticky; top: 0; z-index: 1; background: var(--papier); padding: 16px 0 6px; font-size: 1.15rem; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; border-bottom: 1.5px solid var(--encre); }
-.frise-titre small { font-family: var(--sans); font-weight: 400; font-size: .85rem; }
 .roi { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ligne); }
 .roi span { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rois-liste { margin-bottom: 14px; }
@@ -528,16 +523,11 @@ a.mode { text-decoration: none; color: inherit; }
 .r-legendaire { --rar: #c49a1e; }
 .gemme { color: var(--rar, var(--muted)); font-size: .7rem; letter-spacing: 1px; white-space: nowrap; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
-.album-chap { margin: 0 0 26px; }
-.album-chap h3 { font-size: 1.05rem; margin: 0 0 10px; }
-.album-chap h3 small { font-family: var(--sans); font-weight: 400; color: var(--muted); font-size: .8rem; }
 .album-compte { margin: -8px 0 16px; }
 .vide-boosters { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 22px; background: var(--surface); border: 1px dashed var(--ligne); border-radius: var(--r); }
 .vide-boosters p { margin: 0; color: var(--muted); }
 
 
-.raretes { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 20px; font-size: .82rem; color: var(--muted); }
-.raretes b { color: var(--encre); font-weight: 600; }
 .filtres-album { margin: 0 0 10px; }
 .filtres-album button { min-height: 34px; padding: 0 12px; border: 1.5px solid var(--ligne); border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: .86rem; }
 .filtres-album button.actif { background: var(--encre); border-color: var(--encre); color: var(--papier); }
@@ -823,7 +813,6 @@ body:has(.ouverture) { overflow: hidden; }
 .carte-vide:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
 
 .album { gap: 12px 10px; }
-.album-chap h3 .avancee { display: block; height: 3px; margin-top: 8px; border-radius: 3px; background: linear-gradient(90deg, var(--ocre) calc(var(--a) * 100%), var(--ligne) 0); }
 .vitrine { margin-bottom: 26px; }
 .vitrine-rang { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -20px; padding: 6px 20px 22px; }
 .vitrine-rang .carte-col { flex: 0 0 168px; margin: 0; scroll-snap-align: center; }
@@ -867,17 +856,6 @@ body:has(.ouverture) { overflow: hidden; }
    Revue générale : listes repliables, médailles, interrupteurs
    ============================================================ */
 .onglets { -webkit-mask: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 34px), transparent); padding-right: 34px; }
-summary.frise-titre { cursor: pointer; list-style: none; padding: 14px 0 12px; border-bottom: 1px solid var(--ligne); align-items: baseline; font-family: var(--serif); font-weight: 600; }
-summary.frise-titre::-webkit-details-marker { display: none; }
-summary.frise-titre i { margin-left: auto; font: 500 .85rem var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
-summary.frise-titre i::after, .album-chap h3 button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 3px 3px 10px; border: solid var(--bleu); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
-.frise-chap[open] > summary i::after, .album-chap h3 button[aria-expanded=true]::after { transform: rotate(-135deg) translate(-3px, -3px); }
-.album-chap { margin-bottom: 14px; }
-.album-chap h3 { margin-bottom: 14px; }
-.album-chap h3 button { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 40px; padding: 8px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.album-chap h3 button::after { margin-left: auto; }
-.album-chap h3 .avancee { margin-top: 4px; }
-.album-chap .album { padding-bottom: 14px; }
 .mode .rec { display: grid; justify-items: end; gap: 5px; }
 .pastilles { display: inline-flex; gap: 4px; }
 .pastilles i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ligne); }
@@ -1107,7 +1085,7 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 /* ============================================================
    Style 1 : jeu de cartes
    ============================================================ */
-[data-style=cartes] body.scene:not(.en-jeu) { --haut: var(--ep); --nav-fond: color-mix(in srgb, var(--ep2) 82%, #000); --nav-trait: rgba(255, 255, 255, .16); --nav-encre: rgba(255, 255, 255, .74); --nav-actif: #fbe6a4; background: var(--ep2); }
+[data-style=cartes] body.scene:not(.en-jeu) { --haut: var(--ep); --nav-fond: color-mix(in srgb, var(--ep2) 82%, #000); --nav-trait: rgba(255, 255, 255, .16); --nav-encre: rgba(255, 255, 255, .74); --nav-actif: #fbe6a4; --bas: var(--nav-fond); background: none; }
 [data-style=cartes] body.scene:not(.en-jeu)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 50% 6%, var(--ep), var(--ep2) 82%); }
 [data-style=cartes] body.scene:not(.en-jeu)::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #fff; opacity: .035; -webkit-mask: var(--motif); mask: var(--motif); }
 [data-style=cartes] body.scene:not(.en-jeu) #app {
@@ -1140,7 +1118,7 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
    Style 2 : galerie de nuit (toute l'appli est sombre)
    ============================================================ */
 :root[data-style=nuit][data-theme] { --papier: #0b1119; --surface: #141c28; --surface-2: #202b3a; --encre: #eef0ea; --muted: #aab6c2; --ligne: #2a3645; --bleu: #f0d68a; --carmin: #f0b48a; --ocre: #e2b956; --sur-bleu: #2a1d04; --titre: #fbe6a4; --nav-fond: #0a0f17; --nav-trait: rgba(226, 185, 86, .3); --nav-actif: #fbe6a4; }
-[data-style=nuit] body { --haut: #0b1119; background: #0b1119; }
+[data-style=nuit] body { --haut: #0b1119; --bas: #0a0f17; background: none; }
 [data-style=nuit] body.scene:not(.en-jeu) { --haut: color-mix(in srgb, var(--ep) 55%, #0b1119); }
 [data-style=nuit] body.scene:not(.en-jeu)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 55% at 50% 0, color-mix(in srgb, var(--ep) 55%, #0b1119), #0b1119 78%); }
 [data-style=nuit] .heros-cote { display: none; }
@@ -1203,3 +1181,74 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 :is([data-style=cartes] body.scene, [data-style=nuit] body) .raretes .r-legendaire, :is([data-style=cartes] body.scene, [data-style=nuit] body) .carte-vide.r-legendaire { --rar: #f6cf55; }
 :is([data-style=cartes] body.scene, [data-style=nuit] body) .pal-bronze { color: #e8b078; } :is([data-style=cartes] body.scene, [data-style=nuit] body) .pal-argent { color: #ccd6dd; } :is([data-style=cartes] body.scene, [data-style=nuit] body) .pal-or { color: #f6cf55; } :is([data-style=cartes] body.scene, [data-style=nuit] body) .pal-legendaire { color: #dcaafc; }
 :is([data-style=cartes] body.scene, [data-style=nuit] body) .obj-puce { filter: none; opacity: .85; }
+
+/* ============================================================
+   Frise et collection : bandeaux de chapitre, rayon d'onglets, album
+   ============================================================ */
+.bandeau { display: block; width: 100%; margin: 0; padding: 3px; border: 0; border-radius: 14px; background: var(--cadre); color: inherit; font: inherit; text-align: left; cursor: pointer; list-style: none; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+.bandeau::-webkit-details-marker { display: none; }
+h2.bandeau { cursor: default; }
+.bandeau .plq { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 9px 14px; border-radius: 11px; }
+.bandeau .plq-txt { flex: 1; min-width: 0; } .bandeau .plq-txt b { font-size: 1.16rem; }
+.bandeau .fond svg { width: 210px; right: -30px; top: -72px; -webkit-mask: linear-gradient(90deg, transparent 5%, #000 65%); mask: linear-gradient(90deg, transparent 5%, #000 65%); }
+.bandeau-n { font: 600 .92rem var(--sans); font-variant-numeric: tabular-nums; color: #fbe6a4; white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+summary.bandeau .bandeau-n::after, button.bandeau .bandeau-n::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 11px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+[open] > .bandeau .bandeau-n::after, .bandeau[aria-expanded=true] .bandeau-n::after { transform: translateY(3px) rotate(-135deg); }
+.m-vide.bandeau { --cadre: linear-gradient(color-mix(in srgb, var(--ep) 55%, #fff), color-mix(in srgb, var(--ep) 85%, #fff)); }
+.frise-chap, .album-chap { margin: 0 0 12px; } .album-chap h3 { margin: 0; }
+.frise-corps { margin: 0 9px; padding: 10px 14px 12px; border-radius: 0 0 12px 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); }
+.frise-corps .album { padding: 4px 0; }
+.album-chap .avancee { position: absolute !important; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #fbe6a4 calc(var(--a) * 100%), rgba(0, 0, 0, .4) 0); }
+
+/* Les dates, le long d'un fil d'or */
+.dates { position: relative; padding-left: 28px; }
+.dates::before { content: ""; position: absolute; left: 13px; top: 20px; bottom: 22px; width: 2px; background: var(--ocre); opacity: .6; }
+.dates .date-ligne { position: relative; display: block; padding: 11px 0; }
+.dates .date-ligne::before { content: ""; position: absolute; left: -20px; top: 19px; width: 8px; height: 8px; rotate: 45deg; background: var(--ocre); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep) 60%, transparent); }
+.dates .date-ligne .an { display: block; text-align: left; font-size: 1.18rem; }
+.dates .date-ligne b { font-family: var(--serif); font-size: 1.08rem; line-height: 1.25; }
+
+/* Personnages : une petite médaille aux initiales, comme sur leurs cartes */
+.perso summary { display: grid; grid-template-columns: 46px 1fr; column-gap: 12px; align-items: center; list-style: none; cursor: pointer; padding: 11px 26px 11px 0; position: relative; }
+.perso summary > * { grid-column: 2; justify-self: start; }
+.perso summary b { font-family: var(--serif); font-size: 1.12rem; font-weight: 600; line-height: 1.2; } .perso summary small { font-size: .85rem; line-height: 1.35; }
+.initiales { grid-column: 1 !important; grid-row: 1 / span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; font: 600 1.02rem var(--serif); color: #fff; background: radial-gradient(circle at 65% 20%, color-mix(in srgb, var(--ep) 78%, #fff), var(--ep) 50%, var(--ep2)) padding-box, var(--m-or) border-box; }
+.perso:last-child, .roi:last-child, .dates .date-ligne:last-child { border-bottom: 0; }
+
+/* Onglets de la frise : un rayon de petites cartes */
+.rayon { gap: 10px; padding-block: 12px 14px; margin-bottom: 16px; border-bottom: 0; }
+.rayon button { display: grid; justify-items: center; align-content: center; gap: 5px; flex: 0 0 88px; min-height: 84px; margin: 0; padding: 6px 4px; border: 2px solid transparent; border-radius: 11px; font-size: .78rem; font-weight: 600; line-height: 1.15; white-space: normal; text-align: center; color: #fff; background: radial-gradient(circle at 70% 15%, color-mix(in srgb, var(--ep) 82%, #fff), var(--ep) 45%, var(--ep2)) padding-box, linear-gradient(rgba(255, 255, 255, .45), rgba(255, 255, 255, .2)) border-box, var(--ep2); transition: transform .2s; }
+.rayon button .ico { width: 27px; height: 27px; stroke-width: 1.5; }
+.rayon button.actif { color: #fbe6a4; font-weight: 700; border-color: transparent; background: radial-gradient(circle at 70% 15%, color-mix(in srgb, var(--ep) 82%, #fff), var(--ep) 45%, var(--ep2)) padding-box, var(--m-or) border-box; transform: translateY(-6px); box-shadow: 0 8px 14px rgba(0, 0, 0, .35); }
+
+/* Citations, documents, lexique, frise croisée : posés sur des feuilles */
+.scene .citations figure { padding: 14px 16px 14px 40px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); margin-bottom: 12px; } .scene .citations figure::before { left: 14px; top: 8px; }
+.scene .lexique { padding: 4px 16px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); }
+.scene .document { border-radius: 12px; }
+.scene .parallele { padding: 0 10px 14px; border-radius: 12px; background: var(--papier); box-shadow: 0 0 0 1px var(--ligne); }
+.scene .par-tete { border-radius: 12px 12px 0 0; }
+/* La carte garde ses couleurs de papier, cerclée d'or */
+:is([data-style=cartes] body.scene, [data-style=nuit] body) .carte-cadre { --mer: #bcd0d3; --terre: #d9dccb; --surface: #f6f0df; --encre: #3a3327; --ligne: #a9a48f; --carmin: #a62639; --bleu: #274a86; --ocre: #a87d12; border: 3px solid transparent; border-radius: 13px; background: linear-gradient(#bcd0d3, #bcd0d3) padding-box, var(--m-or) border-box; }
+
+/* Collection */
+.total-cartes { margin: 0 0 14px; color: var(--muted); }
+.total-cartes b { font-family: var(--serif); font-size: 2.3rem; font-weight: 600; line-height: 1; color: var(--encre); font-variant-numeric: lining-nums; }
+.total-cartes i { display: block; height: 7px; margin-top: 9px; border-radius: 4px; background: var(--m-or) 0 0 / calc(var(--a) * 100%) 100% no-repeat, var(--ligne); }
+.raretes { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0 0 24px; padding: 0; text-align: center; }
+.raretes li { position: relative; display: grid; align-content: start; gap: 2px; padding: 10px 3px 12px; overflow: hidden; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rar, #8d8a80) 70%, transparent); }
+.raretes li::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--a) * 100%); background: var(--rar, #8d8a80); }
+.raretes .gemme { font-size: .58rem; letter-spacing: 0; } .raretes b { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; line-height: 1.15; } .raretes small { font-size: .72rem; } .raretes span:last-child { font-size: .72rem; font-weight: 600; line-height: 1.15; }
+.boosters { margin-bottom: 26px; padding: 14px 0 0; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); }
+.boosters .groupe { margin: 0 16px 2px; } .boosters .boosters-liste { margin: 0; padding: 8px 16px 20px; }
+.vide-boosters { border-radius: 12px; border-style: solid; }
+.album-chap .frise-corps { margin: 0 4px; padding: 10px 9px; } .album-chap .album { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px 9px; }
+.raretes span:last-child { font-size: .66rem; }
+/* Fond de page peint sur <html> (couleur du bas, posée par teinterBarre) : rien ne dépasse sous la barre de gestes */
+body { background: none; } html { background: var(--papier); }
+body.en-jeu { --bas: var(--papier); } body:not(.en-jeu) { --bas: var(--nav-fond, var(--surface)); }
+body:has(.ouverture) { --haut: #0c1016 !important; --bas: #0c1016 !important; }
+.page::before, body.en-jeu::before, [data-style=gravures] .scene::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--papier); }
+.par-ligne summary { hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .raretes { gap: 5px; } .raretes span:last-child { font-size: .6rem; } }
+:is(:root[data-theme=dark]) :is(.raretes, .album) .r-rare { --rar: #9cc6fb; } :is(:root[data-theme=dark]) :is(.raretes, .album) .r-epique { --rar: #dcaafc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) :is(.raretes, .album) .r-rare { --rar: #9cc6fb; } :root:not([data-theme=light]) :is(.raretes, .album) .r-epique { --rar: #dcaafc; } }
