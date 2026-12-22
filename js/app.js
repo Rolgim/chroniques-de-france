@@ -586,15 +586,15 @@
   const coeurs = (n) => `<span class="vies" aria-label="${pluriel(Math.max(n, 0), "vie")}">${"<b>♥</b>".repeat(Math.max(n, 0))}${"<i>♥</i>".repeat(Math.max(3 - n, 0))}</span>`;
 
   // Partage par le menu du téléphone, sinon copie du lien.
-  async function partager(texte) {
-    const url = location.origin + location.pathname;
+  async function partager(texte, ancre = "") {
+    const url = location.origin + location.pathname + ancre;
     try {
       if (navigator.share) return await navigator.share({ title: "Chroniques", text: texte, url });
       await navigator.clipboard.writeText(`${texte} ${url}`);
       toast("Lien copié : colle-le dans un message.");
     } catch (e) { if (e.name !== "AbortError") toast(url); }
   }
-  function fin({ titre, score, detail = "", xp, etoiles = null, rejouer, sceau = "", r = null, boosterDefi = false }) {
+  function fin({ titre, score, detail = "", xp, etoiles = null, rejouer, sceau = "", r = null, boosterDefi = false, bonus = null, extra = "", rejouerTxt = "Rejouer" }) {
     const avant = niveau(S.xp);
     S.xp += xp;
     S.stats.parties++;
@@ -603,6 +603,7 @@
     const badges = nouveauxBadges();
     const gains = verifierObjectifs();
     if (boosterDefi) { KC.gagnerBooster(COLL.id, null, "bronze", "Défi du jour"); gains.unshift({ palier: "bronze", titre: "Défi du jour", pid: null }); }
+    if (bonus) { KC.gagnerBooster(COLL.id, null, bonus.palier, bonus.titre); gains.unshift({ ...bonus, pid: null }); }
     const apres = niveau(S.xp);
     sauver();
     document.body.classList.add("en-jeu");
@@ -618,9 +619,10 @@
         ${badges.map((b) => `<div class="nouveau"><span class="nouveau-ico">${ico(b[1])}</span><span>Badge obtenu : <b>${b[2]}</b><small>${b[3]}</small></span></div>`).join("")}
         ${gainsHtml(gains)}
         ${gains.length ? `<a class="btn or large" href="#/collection" id="fin-boosters">Ouvrir ${gains.length > 1 ? "mes boosters" : "mon booster"}</a>` : ""}
+        ${extra}
         <div class="rangee">
           <button class="btn second" id="fin-retour">Terminer</button>
-          <button class="btn" id="fin-rejouer">Rejouer</button>
+          <button class="btn" id="fin-rejouer">${rejouerTxt}</button>
         </div>
         ${PARTIE.jeu === "defi" ? `<button class="btn second large" id="fin-partage">Défier un ami</button>` : ""}
         ${RATEES.length ? `<section class="a-revoir"><h3>À revoir</h3><dl>${RATEES.slice(-10).map((q) => `<div><dt>${esc(q.q)}</dt><dd>${esc(q.ch[q.rep])}</dd></div>`).join("")}</dl></section>` : ""}
@@ -640,10 +642,11 @@
   function quiz({ titre, questions, suivante, vies = 0, terminer }) {
     RATEES = [];
     let i = 0, ok = 0, v = vies;
+    const suite = [];
     const total = questions ? questions.length : null;
     function poser() {
       const q = questions ? questions[i] : suivante(i);
-      if (!q || (vies && v <= 0)) return terminer({ ok, total: i });
+      if (!q || (vies && v <= 0)) return terminer({ ok, total: i, suite });
       const info = vies ? `${coeurs(v)} <span>${ok}</span>` : `${i + 1} / ${total}`;
       const pct = total ? (i / total) * 100 : Math.min(100, ok * 4);
       cadre(info, pct, `
@@ -664,6 +667,7 @@
       if (!juste) boutons[k].classList.add("faux");
       S.stats.rep++;
       if (!juste) RATEES.push(q);
+      suite.push(juste);
       if (juste) { ok++; S.stats.ok++; sonOk(); } else { v--; sonKo(); }
       if (q.k) {
         if (!juste) S.erreurs[q.k] = jour();
@@ -1307,6 +1311,8 @@
   /* Bascule entre collections : chacune garde sa propre progression ; les réglages suivent. */
   const basculeCollection = () => Object.keys(COLLECTIONS).length < 2 ? "" :
     `<div class="bascule collections" role="group" aria-label="Choisir l'histoire à explorer">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === COLL.id ? "actif" : ""}" aria-pressed="${c.id === COLL.id}" data-collection="${c.id}">${esc(c.nom)}</button>`).join("")}</div>`;
+  const ecrireChoix = (id) => { try { localStorage.setItem(CHOIX_CLE, id); } catch (e) { /* stockage indisponible */ } };
+  const lireChoix = () => { try { return localStorage.getItem(CHOIX_CLE); } catch (e) { return null; } };
   function changerCollection(id) {
     if (id === COLL.id || !COLLECTIONS[id]) return;
     const autre = COLLECTIONS[id];
@@ -1329,9 +1335,9 @@
   }
   const meilleurFil = (id) => (S.res.fils || {})[id] || 0;
   // Quiz d'un fil rouge, fabriqué à partir de ses étapes : retrouver l'étape décrite, ou sa date.
-  function quizFil(id) {
-    const t = THEME[id], E = t.etapes;
-    const qs = melange(E.slice()).slice(0, 10).map((e, k) => {
+  function questionsFil(id) {
+    const E = THEME[id].etapes;
+    return melange(E.slice()).slice(0, 10).map((e, k) => {
       const autres = melange(E.filter((x) => x !== e));
       const date = k % 3 === 2 && e[4] !== "a";
       const lib = date ? (x) => an(x[0]) : (x) => x[1];
@@ -1339,6 +1345,9 @@
       return { tag: date ? "La bonne date" : "De quoi parle-t-on ?", q: date ? `${e[1]} : en quelle année ?` : e[2], ch: choix.map(lib), rep: choix.indexOf(e), cls: date ? "deux" : "",
         expl: `${e[1]}, ${e[4] === "a" ? "vers " : ""}${an(e[0])}. ${date ? e[2] : ""}` };
     });
+  }
+  function quizFil(id) {
+    const t = THEME[id], qs = questionsFil(id);
     quiz({
       titre: t.titre, questions: qs,
       terminer({ ok, total }) {
@@ -1436,6 +1445,9 @@
     return `
       <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : n > 1 ? `Les questions portent sur tes ${n} chapitres ouverts.` : "Les questions portent sur ton premier chapitre. Décroche une étoile pour en ouvrir d'autres."}</p></header>
       <a class="mode" href="#/objectifs">${ico("objectifs")}<span><b>Objectifs</b><small>Remplis-les pour gagner des boosters bronze, argent, or et légendaires.</small></span><span class="rec">${objectifs().filter(fait).length}/${objectifs().length}</span></a>
+      <h2 class="groupe">Duels et défis</h2>
+      <a class="mode" href="#/defi">${ico("liens")}<span><b>Défi entre amis</b><small>Mêmes questions pour vous deux, par un simple lien.</small></span></a>
+      <a class="mode" href="#/duel">${ico("epees")}<span><b>Duel de cartes</b><small>Tes personnages contre ceux de l'ordinateur.</small></span>${KC.etat().duel.victoires ? `<span class="rec">${pluriel(KC.etat().duel.victoires, "victoire")}</span>` : ""}</a>
       <h2 class="groupe">Arcade</h2>
       ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", medaillesJeu("chrono") + (S.rec.chrono ? `record ${S.rec.chrono}` : ""))}
       ${modeBtn("annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", medaillesJeu("annee") + (S.rec.annee ? `record ${S.rec.annee}` : ""))}
@@ -1514,7 +1526,7 @@
 
       <h2 class="groupe">Jouer avec un ami</h2>
       <p class="muted">Envoie-lui le lien : l'appli s'ouvre dans son navigateur, sans compte. Chacun a sa progression, et le défi du jour pose les mêmes questions à tous.</p>
-      <button class="btn large" id="partager">Partager l'appli</button>
+      <div class="rangee"><button class="btn second" id="partager">Partager l'appli</button><a class="btn" href="#/defi">Lancer un défi</a></div>
 
       <h2 class="groupe">Histoire explorée</h2>
       ${basculeCollection()}
@@ -1553,6 +1565,13 @@
     else if (route === "fil") { html = vueFil(a); tab = "parcours"; }
     else if (route === "p" && PAR_ID[a]) { html = vuePeriode(a, b || "lecon"); tab = "parcours"; }
     else if (route === "monde") { ongletFrise = "croise"; history.replaceState(null, "", "#/frise"); html = vueFrise(ongletFrise); tab = "frise"; }
+    else if (route === "defi") {
+      // Un défi reçu sur l'autre histoire : on y passe, en gardant le lien.
+      const d = a && decoder(a);
+      if (d && d.col !== COLL.id) { ecrireChoix(d.col); if (lireChoix() === d.col) { location.reload(); return; } }
+      html = vueDefi(a); tab = "jeux";
+    }
+    else if (route === "duel") { html = vueDuel(); tab = "jeux"; }
     else if (route === "jeux") { html = vueJeux(); tab = "jeux"; }
     else if (route === "collection") { html = vueCollection(); tab = "collection"; }
     else if (route === "objectifs") { html = vueObjectifs(); tab = "collection"; }
@@ -1595,6 +1614,8 @@
   function brancher(route, a) {
     const pid = route === "p" ? a : null;
     a_fil = route === "fil" ? a : null;
+    if (route === "defi") brancherDefi(a);
+    if (route === "duel") brancherDuel();
     brancherCarte();
     chargerImages();
     $$("[data-collection]").forEach((b) => (b.onclick = () => changerCollection(b.dataset.collection)));
@@ -1792,13 +1813,14 @@ const complete = d.format === 2 && d.histoires;
     dessinsCartes();
     const [icone, genre] = genreDe(c);
     const pleine = KC.RANG[c.rarete] >= 3;
-    const cls = `carte-col r-${c.rarete} s-${c.sorte} ep-${epoqueDe(c)}${pleine ? " pleine" : ""}${mini ? " mini" : ""}`;
+    const doree = nb > 0 && KC.doree(c.id);
+    const cls = `carte-col r-${c.rarete} s-${c.sorte} ep-${epoqueDe(c)}${pleine || doree ? " pleine" : ""}${doree ? " doree" : ""}${mini ? " mini" : ""}`;
     const art = c.sorte === "l" ? miniCarte(c) : gravure(c, icone, mini);
     const fort = c.sorte === "p" ? Math.max(...KC.STATS.map(([k]) => c.stats[k])) : 0;
-    return `<article class="${cls}" data-carte="${attr(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${genre.toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}">
+    return `<article class="${cls}" data-carte="${attr(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${genre.toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}${doree ? ", dorée" : ""}">
       <div class="cc-face">
         <div class="cc-art"${c.wiki && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}>${art}</div>
-        ${KC.RANG[c.rarete] >= 2 ? `<span class="cc-reflet" aria-hidden="true"></span>` : ""}
+        ${KC.RANG[c.rarete] >= 2 || doree ? `<span class="cc-reflet" aria-hidden="true"></span>` : ""}
         <span class="cc-genre">${ico(icone)}${mini ? "" : `<span>${esc(genre)}</span>`}</span>
         ${nb > 1 ? `<span class="cc-nb">×${nb}</span>` : ""}${nouvelle ? `<span class="cc-neuve">Nouvelle</span>` : ""}
         <div class="cc-plaque">
@@ -1880,6 +1902,12 @@ const complete = d.format === 2 && d.histoires;
   }
   const lienLecon = (c) => (c.col === COLL.id ? `<a class="btn second" href="#/p/${c.pid}">Lire la leçon</a>` : "");
 
+  function dorure(id) {
+    const n = KC.etat().cartes[id] || 0;
+    if (KC.doree(id)) return `<p>Carte dorée : +${BONUS_DORE} partout en duel.</p>`;
+    if (KC.dorable(id)) return `<button class="btn or" id="cz-dorer">Dorer cette carte</button><p>Trois exemplaires se fondent en un seul, doré.</p>`;
+    return `<p>${n} exemplaire${n > 1 ? "s" : ""} sur ${KC.POUR_DORER} pour la dorer.</p>`;
+  }
   // La carte en grand : on la penche pour voir le reflet, on la touche pour lire le verso.
   function zoomCarte(id) {
     const c = KC.catalogue().parId[id];
@@ -1896,7 +1924,21 @@ const complete = d.format === 2 && d.histoires;
           ${c.wiki && S.opt.images ? `<p class="cv-credit" data-credit="${attr(c.wiki)}"></p>` : ""}
         </div></div>
       </div></div>
-      <div class="cz-actions"><button class="btn" id="cz-retourner">Lire le verso</button>${lienLecon(c)}</div>`);
+      <div class="cz-actions"><button class="btn" id="cz-retourner">Lire le verso</button>${lienLecon(c)}</div>
+      <div class="cz-dorure" id="cz-dorure">${dorure(c.id)}</div>`);
+    let dore = false;
+    const brancherDorure = () => {
+      const b = v.querySelector("#cz-dorer");
+      if (b) b.onclick = () => {
+        if (!KC.dorer(id)) return;
+        dore = true;
+        recto.innerHTML = carteHtml(c, { nb: KC.etat().cartes[id] });
+        if (carte.classList.contains("au-verso")) tourner();
+        carte.classList.add("vient-dorer");
+        v.querySelector("#cz-dorure").innerHTML = dorure(id);
+        chargerPortraits(); confettis(); sonFin();
+      };
+    };
     const carte = v.querySelector("#cz-carte"), bouton = v.querySelector("#cz-retourner");
     const recto = v.querySelector(".cz-recto"), verso = v.querySelector(".cz-verso");
     const tourner = () => {
@@ -1905,7 +1947,9 @@ const complete = d.format === 2 && d.histoires;
       bouton.textContent = dos ? "Revoir la carte" : "Lire le verso";
     };
     carte.onclick = tourner; bouton.onclick = tourner;
-    surFermeture(incliner(carte, carte));
+    brancherDorure();
+    const arretInclinaison = incliner(carte, carte);
+    surFermeture(() => { arretInclinaison(); if (dore) { const y = window.scrollY; rendre(); window.scrollTo(0, y); } });
     chargerPortraits();
   }
   // Une carte qui manque : où la trouver.
@@ -1915,6 +1959,279 @@ const complete = d.format === 2 && d.histoires;
     ouvrirVolet(c, "manque", `${dosHtml(c)}
       <p>${esc(NOM_RARETE[c.rarete])}, à trouver dans les boosters du chapitre « ${esc(c.chapitre)} »${KC.RANG[c.rarete] >= 3 ? ". Plus le booster est haut (or, légendaire), plus elle a de chances de sortir" : ""}.</p>
       <div class="cz-actions"><a class="btn" href="#/objectifs">Voir les objectifs</a>${lienLecon(c)}</div>`);
+  }
+
+
+  /* ============================================================
+     Défi entre amis : tout tient dans le lien (aucun serveur).
+     Une graine suffit à refaire la même partie chez l'autre ; le lien porte aussi
+     les noms et les réponses justes (un bit par question).
+     Code : histoire.sujet.graine.empreinte.nomA.réponsesA[.nomB.réponsesB]
+     ============================================================ */
+  const lireLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const ecrireLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+  const nomPropre = (n) => String(n || "").replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 16);
+  const monNom = () => nomPropre(lireLS("chroniques-nom", ""));
+  const SUJETS = [["t", "Toutes les époques", "Tout"], ...ERES.map((e, i) => [`e${i}`, e, "Une époque"]), ...P.map((p) => [`c-${p.id}`, p.titre, "Un chapitre"]), ...THEMES.map((t) => [`f-${t.id}`, t.titre, "Un thème"])];
+  const nomSujet = (s) => (SUJETS.find((x) => x[0] === s) || SUJETS[0])[1];
+  let sujetDefi = "t";
+
+  function questionsDefi(sujet, g) {
+    alea = graine(g);
+    try {
+      if (sujet.startsWith("f-")) return questionsFil(sujet.slice(2));
+      const pids = sujet === "t" ? P.map((p) => p.id) : sujet[0] === "e" ? P.filter((p) => p.ere === ERES[+sujet.slice(1)]).map((p) => p.id) : [sujet.slice(2)];
+      return composer(pids, 10, { qcm: 3, date: 1, quoi: 1, qui: 1, vf: 1, cit: 1, lex: 1 });
+    } finally { alea = Math.random; }
+  }
+  const empreinte = (qs) => (KC.hache(qs.map((q) => q.q + q.ch.join("|") + q.rep).join("\n")) % 46656).toString(36);
+  const enBits = (suite) => parseInt("1" + suite.map((x) => (x ? 1 : 0)).join(""), 2).toString(36);
+  const deBits = (t) => { const n = parseInt(t, 36); return n > 0 && n < 65536 ? [...n.toString(2).slice(1)].map((x) => x === "1") : null; };
+  const juste = (s) => s.filter(Boolean).length;
+  const coder = (d) => [d.col, d.sujet, d.g.toString(36), d.sig, encodeURIComponent(d.a.nom || "Un ami"), enBits(d.a.suite), ...(d.b ? [encodeURIComponent(d.b.nom || "Un ami"), enBits(d.b.suite)] : [])].join(".");
+  function decoder(code) {
+    try {
+      const x = code.split("."), g = parseInt(x[2], 36);
+      const joueur = (n, s) => { const suite = deBits(s); if (!suite || suite.length < 4 || suite.length > 10) throw new Error("réponses"); return { nom: nomPropre(decodeURIComponent(n)) || "Un ami", suite }; };
+      if (!COLLECTIONS[x[0]] || !(g >= 0)) return null;
+      return { col: x[0], sujet: x[1], g, sig: x[3], a: joueur(x[4], x[5]), b: x[6] ? joueur(x[6], x[7]) : null };
+    } catch (e) { return null; }
+  }
+  const cleDefi = (d) => `${d.col}.${d.sujet}.${d.g}`;
+
+  function jouerDefi(d) {
+    const qs = questionsDefi(d.sujet, d.g);
+    if (qs.length < 4) return toast("Pas assez de questions sur ce sujet.");
+    PARTIE = { jeu: "amis", pid: null };
+    entrer();
+    quiz({
+      titre: "Défi entre amis", questions: qs,
+      terminer({ ok, total, suite }) {
+        const moi = { nom: monNom() || "Un ami", suite };
+        const rep = d.a ? { ...d, b: moi } : { ...d, sig: empreinte(qs), a: moi };
+        if (d.a) { const m = lireLS("chroniques-defis", {}); m[cleDefi(d)] = enBits(suite); ecrireLS("chroniques-defis", m); }
+        const mieux = d.a ? ok - juste(d.a.suite) : 0;
+        fin({
+          titre: !d.a ? "À ton ami de jouer" : mieux > 0 ? `Tu bats ${d.a.nom}` : mieux < 0 ? `${d.a.nom} garde l'avantage` : "Égalité parfaite",
+          score: `${ok} / ${total}`, xp: ok * 8, r: ok / total,
+          extra: `${d.a ? tableauDefi(rep, qs) : `<p class="muted">Envoie-lui le lien : il aura exactement les mêmes ${total} questions.</p>`}<button class="btn or large" id="defi-envoi">${d.a ? "Envoyer ma réponse" : "Envoyer le défi"}</button>`,
+          rejouerTxt: "Nouveau défi",
+          rejouer: () => { sujetDefi = d.sujet; document.body.classList.remove("en-jeu"); location.hash === "#/defi" ? (rendre(), sortir()) : (location.hash = "#/defi"); },
+        });
+        $("#defi-envoi").onclick = () => envoyerDefi(rep);
+      },
+    });
+  }
+  function envoyerDefi(d) {
+    const sujet = nomSujet(d.sujet), n = d.a.suite.length;
+    partager(d.b ? `${d.b.nom} : ${juste(d.b.suite)}/${n}, ${d.a.nom} : ${juste(d.a.suite)}/${n}. Le détail de notre défi « ${sujet} » :` : `J'ai fait ${juste(d.a.suite)}/${n} au défi « ${sujet} ». Mêmes questions pour toi :`, `#/defi/${coder(d)}`);
+  }
+  const marque = (x) => (x ? `<i class="oui" aria-label="juste">✓</i>` : `<i class="non" aria-label="faux">✕</i>`);
+  const tableauDefi = (d, qs) => `<table class="defi-table"><thead><tr><th></th><th>${esc(d.a.nom)}<b>${juste(d.a.suite)}</b></th><th>${esc(d.b.nom)}<b>${juste(d.b.suite)}</b></th></tr></thead><tbody>${d.a.suite.map((x, i) => `<tr><td>${qs && qs[i] ? esc(qs[i].q) : `Question ${i + 1}`}</td><td>${marque(x)}</td><td>${marque(d.b.suite[i])}</td></tr>`).join("")}</tbody></table>`;
+
+  function vueDefi(code) {
+    if (!code) {
+      const groupes = [...new Set(SUJETS.map((x) => x[2]))];
+      return `<a class="retour" href="#/jeux">‹ Jeux</a>
+        <header class="entete"><h1>Défi entre amis</h1><p>Joue dix questions, puis envoie le lien. Ton ami reçoit les mêmes, et vous comparez réponse par réponse. Aucun compte à créer.</p></header>
+        <div class="formulaire">
+          <label>Ton prénom ou pseudo<input id="defi-nom" maxlength="16" autocomplete="nickname" value="${esc(monNom())}" placeholder="Il s'affichera chez ton ami"></label>
+          <label>Sujet<select id="defi-sujet">${groupes.map((g) => `<optgroup label="${g}">${SUJETS.filter((x) => x[2] === g).map((x) => `<option value="${x[0]}"${x[0] === sujetDefi ? " selected" : ""}>${esc(x[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
+          <button class="btn large" id="defi-creer">Jouer ma partie</button>
+        </div>`;
+    }
+    const d = decoder(code);
+    if (!d || !SUJETS.some((x) => x[0] === d.sujet)) return `<header class="entete"><h1>Lien incomplet</h1><p>Ce défi ne peut pas être ouvert : le lien a sans doute été coupé. Demande à ton ami de le renvoyer.</p></header><a class="btn large" href="#/defi">Lancer mon propre défi</a>`;
+    const qs = questionsDefi(d.sujet, d.g), pareil = empreinte(qs) === d.sig && qs.length === d.a.suite.length;
+    const deja = deBits(lireLS("chroniques-defis", {})[cleDefi(d)] || "");
+    if (!d.b && deja && deja.length === d.a.suite.length) d.b = { nom: monNom() || "Toi", suite: deja };
+    const n = d.a.suite.length, s = juste(d.a.suite);
+    const note = pareil ? "" : `<p class="muted"><small>Vos deux applis n'ont pas la même version : certaines questions ont pu changer.</small></p>`;
+    if (d.b) {
+      const t = juste(d.b.suite);
+      return `<header class="entete"><h1>${t === s ? "Égalité" : `${esc(t > s ? d.b.nom : d.a.nom)} l'emporte`}</h1><p>${esc(nomSujet(d.sujet))}, ${n} questions.</p></header>
+        ${tableauDefi(d, pareil ? qs : null)}${note}
+        <div class="rangee"><button class="btn second" id="defi-renvoi">Envoyer le résultat</button><a class="btn" href="#/defi" id="defi-revanche">Nouvelle manche</a></div>`;
+    }
+    return `<section class="defi-recu">
+        <p class="marque">Défi entre amis</p>
+        <h1>${esc(d.a.nom)} te défie</h1>
+        <p class="defi-score"><b>${s}</b> sur ${n}</p>
+        <p>Sujet : <b>${esc(nomSujet(d.sujet))}</b>. Tu auras les mêmes questions.</p>${note}
+        <label class="formulaire">Ton prénom ou pseudo<input id="defi-nom" maxlength="16" autocomplete="nickname" value="${esc(monNom())}" placeholder="Il s'affichera chez ${esc(d.a.nom)}"></label>
+        <button class="btn large" id="defi-relever">Relever le défi</button>
+      </section>`;
+  }
+  function brancherDefi(code) {
+    const nom = $("#defi-nom"), d = code ? decoder(code) : null;
+    if (nom) nom.oninput = () => ecrireLS("chroniques-nom", nomPropre(nom.value));
+    if ($("#defi-sujet")) $("#defi-sujet").onchange = (e) => (sujetDefi = e.target.value);
+    if ($("#defi-creer")) $("#defi-creer").onclick = () => jouerDefi({ col: COLL.id, sujet: sujetDefi, g: Math.floor(Math.random() * 2147483647), a: null });
+    if ($("#defi-relever")) $("#defi-relever").onclick = () => jouerDefi(d);
+    if ($("#defi-revanche")) $("#defi-revanche").onclick = () => (sujetDefi = d.sujet);
+    if ($("#defi-renvoi")) $("#defi-renvoi").onclick = () => { const deja = deBits(lireLS("chroniques-defis", {})[cleDefi(d)] || ""); envoyerDefi(d.b ? d : { ...d, b: { nom: monNom() || "Un ami", suite: deja } }); };
+  }
+
+  /* ============================================================
+     Duel de cartes contre l'ordinateur
+     Cinq personnages chacun, cinq manches. Celui qui mène choisit la carte et l'atout,
+     l'autre répond en voyant les deux. Un atout ne sert qu'une fois ; la dernière manche
+     additionne les quatre valeurs.
+     ============================================================ */
+  const BUDGET = 15;
+  const NIVEAUX_DUEL = [
+    { id: "apprenti", nom: "L'apprenti", desc: "Il débute et se trompe souvent.", budget: 8, essais: 1, erreur: 0.5, palier: "bronze", xp: 20 },
+    { id: "stratege", nom: "Le stratège", desc: "Il garde ses meilleures cartes pour la fin.", budget: 15, essais: 12, erreur: 0.05, palier: "bronze", xp: 40 },
+    { id: "monarque", nom: "Le monarque", desc: "Une cour de légendes, et aucune erreur.", budget: 20, essais: 40, erreur: 0, palier: "argent", xp: 60 },
+  ];
+  const cout = (c) => KC.RANG[c.rarete] + 1;
+  const BONUS_DORE = 5;
+  const combattant = (c, moi, prete = false) => { const b = moi && !prete && KC.doree(c.id) ? BONUS_DORE : 0; const st = Object.fromEntries(KC.STATS.map(([k]) => [k, c.stats[k] + b])); return { c, st, prete, total: KC.STATS.reduce((a, [k]) => a + st[k], 0) }; };
+  const personnages = () => KC.catalogue().liste.filter((c) => c.sorte === "p");
+  const mesPersonnages = () => personnages().filter((c) => KC.etat().cartes[c.id]);
+  const coutEquipe = (ids) => ids.reduce((a, id) => a + cout(KC.catalogue().parId[id]), 0);
+
+  // La meilleure équipe possible sans dépasser le budget (sac à dos à cinq places).
+  function meilleureEquipe() {
+    let T = Array.from({ length: 6 }, () => Array(BUDGET + 1).fill(null));
+    T[0][0] = { v: 0, ids: [] };
+    for (const c of mesPersonnages()) {
+      const k = cout(c), f = combattant(c, true), v = f.total + 2 * Math.max(...Object.values(f.st));
+      for (let n = 4; n >= 0; n--) for (let b = BUDGET - k; b >= 0; b--) {
+        const x = T[n][b];
+        if (x && (!T[n + 1][b + k] || T[n + 1][b + k].v < x.v + v)) T[n + 1][b + k] = { v: x.v + v, ids: [...x.ids, c.id] };
+      }
+    }
+    for (let n = 5; n > 0; n--) { const b = T[n].filter(Boolean).sort((a, z) => z.v - a.v)[0]; if (b) return b.ids; }
+    return [];
+  }
+  function equipe() {
+    const E = KC.etat();
+    E.equipe = E.equipe.filter((id) => E.cartes[id] && KC.catalogue().parId[id]);
+    if (!E.equipe.length || coutEquipe(E.equipe) > BUDGET) E.equipe = meilleureEquipe();
+    return E.equipe;
+  }
+  function vueDuel() {
+    const ids = equipe(), total = coutEquipe(ids), miens = mesPersonnages();
+    const jeuDuel = KC.etat().duel, gagne = (n) => (jeuDuel.jours || {})[n.id] === jour();
+    const parId = KC.catalogue().parId;
+    const val = (c) => { const f = combattant(c, true); return `<span class="d-val">${KC.STATS.map(([k, nom]) => `<i title="${nom}"${f.st[k] === Math.max(...Object.values(f.st)) ? ' class="fort"' : ""}>${f.st[k]}</i>`).join("")}</span>`; };
+    const tuile = (c, dans) => `<button class="d-tuile${dans ? " prise" : ""}" data-equipier="${attr(c.id)}" aria-pressed="${dans}" aria-label="${esc(c.nom)}, coût ${cout(c)}"><span inert>${carteHtml(c, { mini: true, nb: 1 })}</span>${val(c)}<small>coût ${cout(c)}</small></button>`;
+    return `<a class="retour" href="#/jeux">‹ Jeux</a>
+      <header class="entete"><h1>Duel de cartes</h1><p>Cinq personnages contre cinq. Celui qui mène choisit une carte et un atout, l'autre répond. Chaque atout ne sert qu'une fois ; à la dernière manche, on additionne tout.</p></header>
+      <h2 class="groupe">Ton équipe <small>${total} points sur ${BUDGET}</small></h2>
+      <div class="d-equipe">${Array.from({ length: 5 }, (_, i) => (ids[i] ? tuile(parId[ids[i]], true) : `<span class="d-vide">Carte prêtée</span>`)).join("")}</div>
+      <p class="muted"><small>${ids.length < 5 ? "Les places vides sont complétées par des cartes communes prêtées. " : ""}Une commune coûte 1 point, une légendaire 5. Une carte dorée gagne ${BONUS_DORE} points partout.</small></p>
+      ${miens.length > 5 ? `<button class="btn second" id="d-auto">Composer la meilleure équipe</button>` : ""}
+      <h2 class="groupe">Ton adversaire</h2>
+      ${NIVEAUX_DUEL.map((n) => `<button class="mode" data-duel="${n.id}">${ico(n.id === "apprenti" ? "pousse" : n.id === "stratege" ? "epees" : "rois")}<span><b>${n.nom}</b><small>${n.desc}</small></span><span class="rec">${gagne(n) ? "battu aujourd'hui" : `booster ${PALIERS[n.palier][0].toLowerCase()}`}</span></button>`).join("")}
+      ${miens.length > 5 ? `<h2 class="groupe">Tes personnages <small>${miens.length}</small></h2><p class="muted"><small>Touche une carte pour la mettre dans l'équipe ou l'en retirer. Valeurs : ${KC.STATS.map((x) => x[1].toLowerCase()).join(", ")}.</small></p>
+      <div class="d-reserve">${miens.sort((x, y) => combattant(y, true).total - combattant(x, true).total).filter((c) => !ids.includes(c.id)).map((c) => tuile(c, false)).join("")}</div>` : `<p class="muted">Ouvre des boosters pour recruter d'autres personnages. <a href="#/collection">Voir ma collection</a></p>`}`;
+  }
+  function brancherDuel() {
+    const E = KC.etat();
+    $$("[data-equipier]").forEach((b) => (b.onclick = () => {
+      const id = b.dataset.equipier, y = window.scrollY;
+      if (E.equipe.includes(id)) { if (E.equipe.length === 1) return toast("Garde au moins un personnage."); E.equipe = E.equipe.filter((x) => x !== id); }
+      else if (E.equipe.length >= 5) return toast("Ton équipe est complète : retire d'abord une carte.");
+      else if (coutEquipe([...E.equipe, id]) > BUDGET) return toast(`Trop cher : l'équipe est limitée à ${BUDGET} points.`);
+      else E.equipe = [...E.equipe, id];
+      KC.sauver(); rendre(); window.scrollTo(0, y);
+    }));
+    if ($("#d-auto")) $("#d-auto").onclick = () => { E.equipe = meilleureEquipe(); KC.sauver(); rendre(); };
+    $$("[data-duel]").forEach((b) => (b.onclick = () => duel(NIVEAUX_DUEL.find((n) => n.id === b.dataset.duel))));
+  }
+
+  // Une équipe pour l'ordinateur : proche de son budget, la meilleure de quelques tirages.
+  function equipeAdverse(niv, interdits) {
+    const pool = personnages().filter((c) => !interdits.has(c.id));
+    let mieux = null;
+    for (let e = 0; e < niv.essais; e++) {
+      let t;
+      for (let g = 0; g < 400; g++) { t = tirage(pool, 5); const k = t.reduce((a, c) => a + cout(c), 0); if (k === niv.budget || (g > 200 && Math.abs(k - niv.budget) < 2)) break; }
+      const f = t.map((c) => combattant(c, false)), v = f.reduce((a, x) => a + x.total, 0);
+      if (!mieux || v > mieux.v) mieux = { v, f };
+    }
+    return mieux.f;
+  }
+  const valeur = (f, atout) => (atout === "total" ? f.total : f.st[atout]);
+  // Réponse de l'ordinateur : la carte la moins précieuse qui suffit, sinon il sacrifie la plus faible.
+  function repondreDuel(main, atout, cible, erreur) {
+    const parPrix = main.slice().sort((a, b) => a.total - b.total);
+    if (Math.random() < erreur) return tirage(main, 1)[0];
+    return parPrix.find((f) => valeur(f, atout) > cible) || parPrix[0];
+  }
+  function menerDuel(main, atouts, erreur) {
+    const coups = main.flatMap((f) => atouts.map((a) => [f, a, f.st[a] - f.total / 40]));
+    if (Math.random() < erreur) return tirage(coups, 1)[0];
+    return coups.sort((x, y) => y[2] - x[2])[0];
+  }
+
+  function duel(niv) {
+    PARTIE = { jeu: "duel", pid: null };
+    RATEES = [];
+    entrer();
+    const parId = KC.catalogue().parId;
+    const moi = equipe().map((id) => combattant(parId[id], true));
+    const pris = new Set(moi.map((f) => f.c.id));
+    if (moi.length < 5) tirage(personnages().filter((c) => c.rarete === "commune" && !pris.has(c.id)), 5 - moi.length).forEach((c) => { pris.add(c.id); moi.push(combattant(c, true, true)); });
+    const lui = equipeAdverse(niv, pris);
+    let atouts = KC.STATS.map(([k]) => k), manche = 0, pts = [0, 0], choix = null, coup = null;
+    const nomAtout = (a) => (a === "total" ? "Total" : KC.STATS.find((x) => x[0] === a)[1]);
+    const carte = (f, moiAussi) => `<div class="d-carte" inert>${carteHtml(f.c, { mini: true, nb: moiAussi && !f.prete ? 1 : 0 })}</div>`;
+    const dos = `<div class="d-carte"><div class="face-dos d-dos">${dosCarte()}</div></div>`;
+
+    function preparer() {
+      choix = null; coup = null;
+      if (manche === 4) { choix = moi[0]; coup = { mene: "fin", atout: "total", f: lui[0] }; }
+      else if (manche % 2) { const [f, a] = menerDuel(lui, atouts, niv.erreur); coup = { mene: "lui", atout: a, f }; }
+      else coup = { mene: "moi", atout: null, f: null };
+      dessiner();
+    }
+    function dessiner(res = null) {
+      const jeMene = coup.mene === "moi", fini = res !== null, montrer = fini || coup.mene === "lui";
+      const cle = (k) => `<div class="d-ligne${coup.atout === k ? " atout" : ""}${atouts.includes(k) || coup.atout === k ? "" : " use"}">`;
+      const consigne = fini ? "" : manche === 4 ? "Dernière manche : on additionne les quatre valeurs."
+        : jeMene ? (choix ? "Choisis ton atout." : "Tu mènes. Choisis une carte.")
+        : (choix ? "Prêt à répondre ?" : `${niv.nom} joue ${coup.f.c.nom} sur l'atout ${nomAtout(coup.atout)}. Choisis ta réponse.`);
+      cadre(`<b>${pts[0]}</b> – <b>${pts[1]}</b>`, (manche / 5) * 100, `
+        <p class="jeu-titre">Duel contre ${niv.nom.toLowerCase()} <span>manche ${manche + 1} sur 5</span></p>
+        <div class="d-table${fini ? ` fini ${res > 0 ? "gagne" : res < 0 ? "perdu" : "nul"}` : ""}">
+          ${choix ? carte(choix, true) : `<div class="d-carte"><div class="d-place">Ta carte</div></div>`}
+          <div class="d-lignes">${KC.STATS.map(([k, nom]) => `${cle(k)}<b>${choix ? choix.st[k] : ""}</b>${jeMene && choix && !fini && atouts.includes(k) ? `<button class="btn" data-atout="${k}">${nom}</button>` : `<span>${nom}</span>`}<b>${montrer ? coup.f.st[k] : "?"}</b></div>`).join("")}
+            ${manche === 4 ? `<div class="d-ligne atout"><b>${choix.total}</b><span>Total</span><b>${fini ? coup.f.total : "?"}</b></div>` : ""}</div>
+          ${montrer ? carte(coup.f) : dos}
+        </div>
+        ${fini ? `<div class="verdict ${res > 0 ? "ok" : res < 0 ? "ko" : ""}"><b>${res > 0 ? "Manche gagnée." : res < 0 ? "Manche perdue." : "Égalité, personne ne marque."}</b><p>${esc(choix.c.nom)} ${valeur(choix, coup.atout)}, ${esc(coup.f.c.nom)} ${valeur(coup.f, coup.atout)} (${nomAtout(coup.atout).toLowerCase()}).</p><button class="btn large" id="continuer">${manche === 4 ? "Voir le résultat" : "Manche suivante"}</button></div>`
+          : `<p class="d-consigne" role="status">${esc(consigne)}</p>
+             ${manche === 4 || (choix && !jeMene) ? `<button class="btn large" id="d-jouer">${manche === 4 ? "Retourner la carte" : `Jouer ${esc(choix.c.nom)}`}</button>` : ""}
+             <div class="d-main">${moi.map((f, i) => `<button class="d-tuile${f === choix ? " prise" : ""}" data-main="${i}" aria-label="${esc(f.c.nom)}"><span inert>${carteHtml(f.c, { mini: true, nb: f.prete ? 0 : 1 })}</span><small>${jeMene || manche === 4 ? esc(f.c.nom) : `<b>${f.st[coup.atout]}</b>`}</small></button>`).join("")}</div>`}`);
+      chargerPortraits();
+      $$("[data-main]").forEach((b) => (b.onclick = () => { if (manche < 4) { const y = window.scrollY; choix = moi[+b.dataset.main]; dessiner(); window.scrollTo(0, y); } }));
+      $$("[data-atout]").forEach((b) => (b.onclick = () => { coup.atout = b.dataset.atout; coup.f = repondreDuel(lui, coup.atout, choix.st[coup.atout], niv.erreur); resoudre(); }));
+      if ($("#d-jouer")) $("#d-jouer").onclick = resoudre;
+      if ($("#continuer")) { $("#continuer").onclick = suite; $("#continuer").focus({ preventScroll: true }); }
+    }
+    function resoudre() {
+      const d = Math.sign(valeur(choix, coup.atout) - valeur(coup.f, coup.atout));
+      if (d > 0) { pts[0]++; sonOk(); } else if (d < 0) { pts[1]++; sonKo(); }
+      dessiner(d);
+    }
+    function suite() {
+      moi.splice(moi.indexOf(choix), 1); lui.splice(lui.indexOf(coup.f), 1);
+      atouts = atouts.filter((a) => a !== coup.atout);
+      if (++manche < 5) return preparer();
+      const E = KC.etat(), g = pts[0] > pts[1], jours = (E.duel.jours = E.duel.jours || {}), premier = g && jours[niv.id] !== jour();
+      if (g) { E.duel.victoires = (E.duel.victoires || 0) + 1; jours[niv.id] = jour(); KC.sauver(); }
+      fin({
+        titre: g ? "Victoire" : pts[0] === pts[1] ? "Match nul" : "Défaite", score: `${pts[0]} – ${pts[1]}`,
+        detail: g ? (premier ? "" : "Déjà battu aujourd'hui : le prochain booster sera pour demain.") : "Garde une carte solide pour la dernière manche : elle additionne les quatre valeurs.",
+        xp: g ? niv.xp : 5, r: g ? 1 : 0, rejouerTxt: "Revanche",
+        bonus: premier ? { palier: niv.palier, titre: `Duel gagné contre ${niv.nom.toLowerCase()}` } : null,
+        rejouer: () => duel(niv),
+      });
+    }
+    preparer();
   }
 
   /* ---------- Objectifs ---------- */
@@ -2046,13 +2363,16 @@ const complete = d.format === 2 && d.histoires;
     const parRarete = KC.RARETES.map(([r, nom]) => { const xs = tout.filter((c) => c.rarete === r); return `<span class="r-${r}">${gemmes(r)} ${nom} <b>${a(xs)}/${xs.length}</b></span>`; }).join("");
     const deplies = chapitresOuverts(liste);
     // La vitrine : les plus belles cartes déjà trouvées, les plus rares d'abord.
-    const belles = tout.filter((c) => E.cartes[c.id] && KC.RANG[c.rarete] >= 2).sort((x, y) => KC.RANG[y.rarete] - KC.RANG[x.rarete]).slice(0, 8);
+    const aDorer = tout.filter((c) => KC.dorable(c.id));
+    const prix = (c) => KC.RANG[c.rarete] + (KC.doree(c.id) ? 5 : 0);
+    const belles = tout.filter((c) => E.cartes[c.id] && prix(c) >= 2).sort((x, y) => prix(y) - prix(x)).slice(0, 8);
     const vitrine = belles.length ? `<section class="vitrine" aria-label="Mes plus belles cartes"><h2 class="groupe">Mes plus belles cartes</h2><div class="vitrine-rang">${belles.map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : "";
     return `
       <header class="entete"><h1>Ma collection</h1><p>${pluriel(a(tout), "carte")} sur ${tout.length} : personnages, événements, lieux, œuvres et trésors des deux histoires. Les boosters se gagnent en remplissant les <a href="#/objectifs">objectifs</a>.</p></header>
       <div class="raretes">${parRarete}</div>
       ${E.boosters.length ? `<section class="boosters"><h2 class="groupe">${pluriel(E.boosters.length, "booster")} à ouvrir</h2><div class="boosters-liste">${E.boosters.map((b, i) => `<button class="booster b-${b.palier}" data-booster="${i}"><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(b.pid || b.col)}</svg><span class="b-ico" aria-hidden="true">${icoPalier(b.palier)}</span><b>${b.pid ? esc(titreChap(b.col, b.pid)) : `Toute l'histoire ${b.col === "france" ? "de France" : "du monde"}`}</b><small>${PALIERS[b.palier][0]} · ${KC.BOOSTERS[b.palier].n} cartes</small></button>`).join("")}</div></section>`
         : `<div class="vide-boosters"><p>Aucun booster à ouvrir.</p><a class="btn" href="#/objectifs">Voir les objectifs</a></div>`}
+      ${aDorer.length ? `<section class="vitrine" aria-label="Cartes à dorer"><h2 class="groupe">À dorer <small>${aDorer.length}</small></h2><p class="muted"><small>Tu as au moins trois exemplaires de ces cartes. Touche-en une pour la dorer.</small></p><div class="vitrine-rang">${aDorer.slice(0, 20).map((c) => carteHtml(c, { mini: true, nb: E.cartes[c.id] })).join("")}</div></section>` : ""}
       ${vitrine}
       ${Object.keys(COLLECTIONS).length > 1 ? `<div class="bascule" role="group" aria-label="Histoire">${Object.values(COLLECTIONS).map((c) => `<button class="${c.id === colAlbum ? "actif" : ""}" aria-pressed="${c.id === colAlbum}" data-album="${c.id}">${esc(c.nom)}</button>`).join("")}</div>` : ""}
       <div class="puces filtres-album">${[["tout", "Tout"], ...Object.entries(KC.SORTES).map(([k, v]) => [k, v[1]])].map(([k, l]) => `<button class="${k === sorteAlbum ? "actif" : ""}" data-sorte="${k}">${l}</button>`).join("")}</div>

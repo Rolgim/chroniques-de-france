@@ -42,6 +42,10 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 - **Vivre à cette époque** : dans chacun des 40 chapitres, trois volets sur la vie des gens ordinaires (gagner sa vie,
   croire, le pouvoir au quotidien), avec leurs questions et un fil rouge « La vie des gens » dans chaque histoire.
 - **Pour aller plus loin** : 145 livres conseillés, 3 à 5 par chapitre (romans, récits, BD, textes d'époque, livres d'histoire).
+- **Défi entre amis** : on joue dix questions (toutes époques, une époque, un chapitre ou un thème), puis on envoie un
+  lien. L'ami reçoit les mêmes questions et les réponses se comparent une à une. Tout est dans le lien : pas de serveur.
+- **Duel de cartes** : cinq personnages contre ceux de l'ordinateur, trois niveaux, équipe limitée à 15 points.
+- **Cartes dorées** : trois exemplaires d'une même carte se fondent en une version dorée, plus forte en duel.
 - **Cartes à collectionner** : 1 776 cartes des deux histoires (une quarantaine à une soixantaine par chapitre), en quatre
   sortes (personnages, dont tous les rois de France ; événements ; lieux sur une mini-carte ; œuvres et trésors) et cinq raretés (commune, peu commune, rare, épique, légendaire).
   L'époque donne la couleur et le motif de la carte, la rareté la matière du cadre (papier, encre, argent, nacre, or) ; sans
