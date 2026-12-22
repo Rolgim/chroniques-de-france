@@ -1085,10 +1085,10 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 /* ============================================================
    Style 1 : jeu de cartes
    ============================================================ */
-[data-style=cartes] body.scene:not(.en-jeu) { --haut: var(--ep); --nav-fond: color-mix(in srgb, var(--ep2) 82%, #000); --nav-trait: rgba(255, 255, 255, .16); --nav-encre: rgba(255, 255, 255, .74); --nav-actif: #fbe6a4; --bas: var(--nav-fond); background: none; }
-[data-style=cartes] body.scene:not(.en-jeu)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 50% 6%, var(--ep), var(--ep2) 82%); }
-[data-style=cartes] body.scene:not(.en-jeu)::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #fff; opacity: .035; -webkit-mask: var(--motif); mask: var(--motif); }
-[data-style=cartes] body.scene:not(.en-jeu) #app {
+[data-style=cartes] body.scene { --haut: var(--ep); --nav-fond: color-mix(in srgb, var(--ep2) 82%, #000); --nav-trait: rgba(255, 255, 255, .16); --nav-encre: rgba(255, 255, 255, .74); --nav-actif: #fbe6a4; --bas: var(--nav-fond); background: none; }
+[data-style=cartes] body.scene::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 50% 6%, var(--ep), var(--ep2) 82%); }
+[data-style=cartes] body.scene::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #fff; opacity: .035; -webkit-mask: var(--motif); mask: var(--motif); }
+[data-style=cartes] body.scene #app {
   --papier: var(--ep2); --surface: rgba(0, 0, 0, .24); --surface-2: rgba(255, 255, 255, .16); --encre: #f6f3ea; --muted: rgba(255, 255, 255, .78); --ligne: rgba(255, 255, 255, .22);
   --bleu: #fbe6a4; --carmin: #ffd9ae; --ocre: #f5d378; --vert: #b9e3b4; --sur-bleu: #2a1d04; --titre: #fbe6a4; --ok-bg: rgba(130, 210, 130, .2); --ko-bg: rgba(255, 110, 120, .22);
   color: var(--encre); color-scheme: dark;
@@ -1119,8 +1119,8 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
    ============================================================ */
 :root[data-style=nuit][data-theme] { --papier: #0b1119; --surface: #141c28; --surface-2: #202b3a; --encre: #eef0ea; --muted: #aab6c2; --ligne: #2a3645; --bleu: #f0d68a; --carmin: #f0b48a; --ocre: #e2b956; --sur-bleu: #2a1d04; --titre: #fbe6a4; --nav-fond: #0a0f17; --nav-trait: rgba(226, 185, 86, .3); --nav-actif: #fbe6a4; }
 [data-style=nuit] body { --haut: #0b1119; --bas: #0a0f17; background: none; }
-[data-style=nuit] body.scene:not(.en-jeu) { --haut: color-mix(in srgb, var(--ep) 55%, #0b1119); }
-[data-style=nuit] body.scene:not(.en-jeu)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 55% at 50% 0, color-mix(in srgb, var(--ep) 55%, #0b1119), #0b1119 78%); }
+[data-style=nuit] body.scene { --haut: color-mix(in srgb, var(--ep) 55%, #0b1119); }
+[data-style=nuit] body.scene::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 55% at 50% 0, color-mix(in srgb, var(--ep) 55%, #0b1119), #0b1119 78%); }
 [data-style=nuit] .heros-cote { display: none; }
 [data-style=nuit] .heros { padding: 4px; border-radius: 18px; background: var(--m-or); }
 [data-style=nuit] .heros-plaque { width: 100%; height: 330px; padding: 0; background: none; box-shadow: none; } [data-style=nuit] .heros-plaque .plq { border-radius: 14px; } [data-style=nuit] .heros-txt { padding-bottom: 86px; }
@@ -1139,7 +1139,7 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 /* ============================================================
    Style 3 : cabinet de gravures (clair ou sombre selon le réglage)
    ============================================================ */
-[data-style=gravures] body.scene:not(.en-jeu):has(.heros) { --haut: var(--ep); }
+[data-style=gravures] body.scene:has(.heros) { --haut: var(--ep); }
 [data-style=gravures] body.scene:has(.heros) .une { position: absolute; z-index: 3; left: 0; right: 0; max-width: 680px; margin: 0 auto; padding: 0 20px; color: #fff; --titre: #fff; --ligne: rgba(255, 255, 255, .45); --muted: rgba(255, 255, 255, .9); --encre: #fff; --papier: var(--ep2); }
 [data-style=gravures] .heros { margin: calc(-20px - env(safe-area-inset-top)) calc(50% - 50vw) 22px; justify-items: stretch; background: radial-gradient(circle at 80% 24%, color-mix(in srgb, var(--ep) 82%, #fff), var(--ep) 42%, var(--ep2)); border-bottom: 4px solid; border-image: var(--m-argent) 1; overflow: hidden; }
 [data-style=gravures] .heros-cote { display: none; }
@@ -1245,10 +1245,48 @@ summary.bandeau .bandeau-n::after, button.bandeau .bandeau-n::after { content: "
 .raretes span:last-child { font-size: .66rem; }
 /* Fond de page peint sur <html> (couleur du bas, posée par teinterBarre) : rien ne dépasse sous la barre de gestes */
 body { background: none; } html { background: var(--papier); }
-body.en-jeu { --bas: var(--papier); } body:not(.en-jeu) { --bas: var(--nav-fond, var(--surface)); }
+body.en-jeu { --bas: var(--papier); } [data-style=cartes] body.scene.en-jeu { --bas: var(--ep2); } body:not(.en-jeu) { --bas: var(--nav-fond, var(--surface)); }
 body:has(.ouverture) { --haut: #0c1016 !important; --bas: #0c1016 !important; }
 .page::before, body.en-jeu::before, [data-style=gravures] .scene::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--papier); }
 .par-ligne summary { hyphens: auto; overflow-wrap: anywhere; }
 @media (max-width: 380px) { .raretes { gap: 5px; } .raretes span:last-child { font-size: .6rem; } }
 :is(:root[data-theme=dark]) :is(.raretes, .album) .r-rare { --rar: #9cc6fb; } :is(:root[data-theme=dark]) :is(.raretes, .album) .r-epique { --rar: #dcaafc; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) :is(.raretes, .album) .r-rare { --rar: #9cc6fb; } :root:not([data-theme=light]) :is(.raretes, .album) .r-epique { --rar: #dcaafc; } }
+
+/* ============================================================
+   Leçons et parties : le thème partout
+   ============================================================ */
+/* Couleurs de lecture (réglage Luminosité), reprises telles quelles sur la feuille */
+:root { --l-papier: var(--papier); --l-surface: var(--surface); --l-surface-2: var(--surface-2); --l-encre: var(--encre); --l-muted: var(--muted); --l-ligne: var(--ligne); --l-bleu: var(--bleu); --l-carmin: var(--carmin); --l-ocre: var(--ocre); --l-vert: var(--vert); --l-sur-bleu: var(--sur-bleu); }
+[data-style=cartes] .feuille { --papier: var(--l-surface); --surface: var(--l-papier); --surface-2: var(--l-surface-2); --encre: var(--l-encre); --muted: var(--l-muted); --ligne: var(--l-ligne); --bleu: var(--l-bleu); --carmin: var(--l-carmin); --ocre: var(--l-ocre); --vert: var(--l-vert); --sur-bleu: var(--l-sur-bleu); --titre: var(--l-encre); }
+:is([data-style=cartes], [data-style=nuit]) .feuille { margin: 0 -8px; padding: 22px 17px 20px; color: var(--encre); border: 3px solid transparent; border-radius: 16px; background: linear-gradient(var(--papier), var(--papier)) padding-box, var(--m-or) border-box; box-shadow: 0 12px 26px rgba(0, 0, 0, .3); }
+[data-style=nuit] .feuille { --papier: #121a26; --surface: #1a2433; }
+.feuille > .btn { margin-top: 4px; }
+.frise-corps.seul { margin: 0; border-radius: 12px; border-top: 1px solid var(--ligne); }
+
+/* La carte de la question */
+.q-carte { padding: 3px; margin: 0 0 16px; border-radius: 15px; background: var(--cadre); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.q-carte .plq { padding: 14px 16px 18px; border-radius: 12px; }
+.q-carte .fond svg { width: 300px; right: -100px; top: -90px; opacity: .38; -webkit-mask: linear-gradient(90deg, transparent 10%, #000 70%); mask: linear-gradient(90deg, transparent 10%, #000 70%); }
+.q-carte .jeu-titre { color: #fbe6a4; } .q-carte .jeu-titre span { color: rgba(255, 255, 255, .88); }
+.q-carte .question { margin: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.q-carte p:not(.jeu-titre) { margin: 8px 0 0; color: rgba(255, 255, 255, .92); }
+.q-carte .indices { margin: 0; } .q-carte .indices li::marker { color: #fbe6a4; }
+.a-placer.q-carte { border: 0; }
+[data-style=gravures] .scene.en-jeu .q-carte, [data-style=gravures] .face { box-shadow: 0 4px 12px rgba(0, 0, 0, .16); }
+
+/* Réponses, boutons et médailles */
+.choix button { border-radius: 11px; } .posee, .fente, .pas button { border-radius: 10px; } .verdict { border-radius: 4px 12px 12px 4px; }
+.choix button.bon .lettre { color: #10240f; } .choix button.faux .lettre { color: #2b0d10; }
+:root[data-style=gravures]:not([data-theme=dark]) .choix button .lettre:is(.bon *, .faux *) { color: #fff; }
+[data-style] body.scene .btn.rouge:not(.second):not(.danger) { background: #a8324a; color: #fff; text-shadow: none; } [data-style] body.scene .btn.vert:not(.second):not(.danger) { background: #39704a; color: #fff; text-shadow: none; }
+[data-style=cartes] body.scene :is(.choix button.bon, .posee.neuve.ok) { --vert: #a5dfa0; } [data-style=cartes] body.scene :is(.choix button.faux, .posee.neuve.ko, .verdict.ko) { --carmin: #ff9d9d; }
+.face { border: 4px solid transparent; border-radius: 16px; color: #fff; overflow: hidden; background: radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--ep) 82%, #fff), var(--ep) 42%, var(--ep2)) padding-box, var(--m-or) border-box; }
+.face > :not(.fond) { position: relative; } .face .fond svg { width: 120%; left: -10%; top: -30%; opacity: .3; }
+.face p, .face small { color: rgba(255, 255, 255, .9); } .face .gros { text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.face.verso { border-color: transparent; color: #2c2a22; background: linear-gradient(#f8f3e4, #f3ecd8) padding-box, var(--m-or) border-box; } .face.verso p { color: #4b483c; } .face.verso .rep { color: var(--ep); }
+.sceau { border: 5px solid transparent; color: #fbe6a4; background: radial-gradient(circle at 65% 20%, color-mix(in srgb, var(--ep) 80%, #fff), var(--ep) 50%, var(--ep2)) padding-box, var(--m-or) border-box; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.mode { margin-bottom: 10px; padding: 12px 14px; border: 0 !important; border-radius: 13px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ligne); grid-template-columns: 46px 1fr auto; }
+.mode .ico { width: 46px; height: 46px; padding: 9px; border-radius: 50%; color: #fbe6a4; border: 2px solid transparent; background: radial-gradient(circle at 65% 20%, color-mix(in srgb, var(--ep) 78%, #fff), var(--ep) 50%, var(--ep2)) padding-box, var(--m-or) border-box; }
+.scene .jeu-top .x { color: var(--encre); background: var(--surface); }
+:is([data-style=cartes], [data-style=nuit]) .d-ligne.atout { color: #2a1d04; } :is([data-style=cartes], [data-style=nuit]) .d-ligne.atout * { color: inherit; }
