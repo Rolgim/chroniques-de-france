@@ -42,6 +42,8 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
 - **Vivre à cette époque** : dans chacun des 40 chapitres, trois volets sur la vie des gens ordinaires (gagner sa vie,
   croire, le pouvoir au quotidien), avec leurs questions et un fil rouge « La vie des gens » dans chaque histoire.
 - **Pour aller plus loin** : 145 livres conseillés, 3 à 5 par chapitre (romans, récits, BD, textes d'époque, livres d'histoire).
+- **Trois styles** (profil, « Style de l'appli ») : jeu de cartes, galerie de nuit, cabinet de gravures. La structure des pages est la
+  même ; tout est dans `css/style.css`, sous `[data-style=…]`.
 - **Défi entre amis** : on joue dix questions (toutes époques, une époque, un chapitre ou un thème), puis on envoie un
   lien. L'ami reçoit les mêmes questions et les réponses se comparent une à une. Tout est dans le lien : pas de serveur.
 - **Duel de cartes** : cinq personnages contre ceux de l'ordinateur, trois niveaux, équipe limitée à 15 points.

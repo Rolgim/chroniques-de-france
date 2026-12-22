@@ -80,10 +80,10 @@
   /* Petites icônes au trait, dessinées pour l'application. */
   const TRACES = {
     accueil: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
-    parcours: '<path d="M7 3v18"/><circle cx="7" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="7" cy="18" r="2"/><path d="M11 6h9M11 12h7M11 18h9"/>',
+    parcours: '<path d="M6 21c7 0 11-2 11-5s-10-2-10-6c0-2.500 3-4 6-4"/><path d="M13 9V2.500l6 2.200-6 2.300"/><circle cx="4.500" cy="21" r=".8" fill="currentColor"/>',
     monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.5 3.2 14.5 0 18M12 3c-3.2 3.5-3.2 14.5 0 18"/>',
     jeux: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
-    frise: '<path d="M3 12h18M6 8v8M10.5 6v12M15 9v6M19 7v10"/>',
+    frise: '<path d="M5 4h12a2.300 2.300 0 0 1 0 4.600h-1V18a2.500 2.500 0 0 1-2.500 2.500H5A2.300 2.300 0 0 1 5 16h1V6.300A2.300 2.300 0 0 0 5 4z"/><path d="M9 9.500h4M9 13h4"/>',
     profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     epreuve: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     chrono: '<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>',
@@ -101,7 +101,7 @@
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
     fil: '<path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>',
     objectifs: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l7-7M16 5h3v3"/>',
-    collection: '<rect x="4" y="3" width="11" height="15" rx="2" transform="rotate(-8 9.5 10.5)"/><rect x="9" y="6" width="11" height="15" rx="2"/>',
+    collection: '<rect x="3" y="5.500" width="9.500" height="14" rx="1.800" transform="rotate(-13 7.700 12.500)"/><rect x="10" y="4.500" width="10" height="15" rx="1.800" transform="rotate(8 15 12)" /><path d="M15 9l2 3-2 3-2-3z" transform="rotate(8 15 12)" fill="currentColor"/>',
     epees: '<path d="M4 4l10 10M4 4h3l10 10M20 4L10 14M20 4h-3L14 7M7 17l-3 3M17 17l3 3M6 14l4 4M18 14l-4 4"/>',
     chateau: '<path d="M3 21V10h2V7h2v3h2V7h2v3h2V7h2v3h2V7h2v3h2v11z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
     bouclier: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 3v18M4 11h16"/>',
@@ -147,7 +147,12 @@
     losange: '<path d="M12 3l8 9-8 9-8-9z"/>',
     amphore: '<path d="M9 3h6M10 3v3c-3 1.5-4 4-4 7 0 4 2.5 7 6 8 3.5-1 6-4 6-8 0-3-1-5.5-4-7V3"/><path d="M8 7c-2 0-3 1-3 3M16 7c2 0 3 1 3 3"/>',
     parchemin: '<path d="M6 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H5a2 2 0 0 1 0-4h1z"/><path d="M9 9h5M9 12h5M9 15h3"/>',
-    logo: '<circle cx="12" cy="13.5" r="7"/><path d="M5 13.5h14M12 6.5c2.2 2 2.2 12 0 14M12 6.5c-2.2 2-2.2 12 0 14"/><path d="M3.6 9.2A9.5 9.5 0 0 1 12 3"/><circle cx="12" cy="3" r="1" fill="currentColor"/>',
+// Un emblème par niveau de booster ; la rose des vents est aussi le signe de l'appli.
+    "emb-bronze": '<g class="emb" transform="scale(.24)"><path d="M84 8C56 12 40 32 40 62c26-3 42-24 44-54z" fill="currentColor" fill-opacity=".25"/><path d="M84 8C66 28 50 44 36 72"/><path d="M24 71h28l5 7v12H19V78z" fill="currentColor"/></g>',
+    "emb-argent": '<g class="emb" transform="scale(.24)"><circle cx="50" cy="55" r="36"/><circle class="det" cx="50" cy="55" r="29"/><path class="det" d="M50 24.5L50 20.5M55.3 25L56 21M60.4 26.3L61.8 22.6M65.2 28.6L67.2 25.1M69.6 31.6L72.2 28.6M73.4 35.4L76.4 32.8M76.4 39.8L79.9 37.8M78.7 44.6L82.4 43.2M80 49.7L84 49M80.5 55L84.5 55M80 60.3L84 61M78.7 65.4L82.4 66.8M76.4 70.2L79.9 72.2M73.4 74.6L76.4 77.2M69.6 78.4L72.2 81.4M65.2 81.4L67.2 84.9M60.4 83.7L61.8 87.4M55.3 85L56 89M50 85.5L50 89.5M44.7 85L44 89M39.6 83.7L38.2 87.4M34.8 81.4L32.8 84.9M30.4 78.4L27.8 81.4M26.6 74.6L23.6 77.2M23.6 70.3L20.1 72.3M21.3 65.4L17.6 66.8M20 60.3L16 61M19.5 55L15.5 55M20 49.7L16 49M21.3 44.6L17.6 43.2M23.6 39.8L20.1 37.8M26.6 35.4L23.6 32.8M30.4 31.6L27.8 28.6M34.7 28.6L32.7 25.1M39.6 26.3L38.2 22.6M44.7 25L44 21"/><circle cx="50" cy="61" r="16"/><path class="det" d="M50 26v58M21 55h58"/><path d="M27 75L73 35" class="gras"/><circle cx="50" cy="55" r="4" fill="currentColor"/><circle cx="50" cy="12" r="5.500"/></g>',
+    "emb-or": '<g class="emb" transform="scale(.24)"><path d="M27 11h46M27 89h46" class="gras"/><path d="M33 15c0 20 13 25 15 35-2 10-15 15-15 35M67 15c0 20-13 25-15 35 2 10 15 15 15 35"/><path d="M39 30h22c-3 7-8 11-11 17-3-6-8-10-11-17zM36 84c2-9 9-13 14-17 5 4 12 8 14 17z" fill="currentColor" stroke="none"/><path class="det" d="M50 48v18"/></g>',
+    "emb-legendaire": '<g class="emb" transform="scale(.24)"><path d="M50 50L54.6 38.9L73.3 26.7z" fill="currentColor"/><path d="M50 50L61.1 45.4L73.3 26.7z"/><path d="M50 50L61.1 54.6L73.3 73.3z" fill="currentColor"/><path d="M50 50L54.6 61.1L73.3 73.3z"/><path d="M50 50L45.4 61.1L26.7 73.3z" fill="currentColor"/><path d="M50 50L38.9 54.6L26.7 73.3z"/><path d="M50 50L38.9 45.4L26.7 26.7z" fill="currentColor"/><path d="M50 50L45.4 38.9L26.7 26.7z"/><path d="M50 50L44.6 37.1L50 4z" fill="currentColor"/><path d="M50 50L55.4 37.1L50 4z"/><path d="M50 50L62.9 44.6L96 50z" fill="currentColor"/><path d="M50 50L62.9 55.4L96 50z"/><path d="M50 50L55.4 62.9L50 96z" fill="currentColor"/><path d="M50 50L44.6 62.9L50 96z"/><path d="M50 50L37.1 55.4L4 50z" fill="currentColor"/><path d="M50 50L37.1 44.6L4 50z"/><circle class="det" cx="50" cy="50" r="25"/></g>',
+    logo: '<g class="emb" transform="scale(.24)"><path d="M50 50L54.6 38.9L73.3 26.7z" fill="currentColor"/><path d="M50 50L61.1 45.4L73.3 26.7z"/><path d="M50 50L61.1 54.6L73.3 73.3z" fill="currentColor"/><path d="M50 50L54.6 61.1L73.3 73.3z"/><path d="M50 50L45.4 61.1L26.7 73.3z" fill="currentColor"/><path d="M50 50L38.9 54.6L26.7 73.3z"/><path d="M50 50L38.9 45.4L26.7 26.7z" fill="currentColor"/><path d="M50 50L45.4 38.9L26.7 26.7z"/><path d="M50 50L44.6 37.1L50 4z" fill="currentColor"/><path d="M50 50L55.4 37.1L50 4z"/><path d="M50 50L62.9 44.6L96 50z" fill="currentColor"/><path d="M50 50L62.9 55.4L96 50z"/><path d="M50 50L55.4 62.9L50 96z" fill="currentColor"/><path d="M50 50L44.6 62.9L50 96z"/><path d="M50 50L37.1 55.4L4 50z" fill="currentColor"/><path d="M50 50L37.1 44.6L4 50z"/><circle class="det" cx="50" cy="50" r="25"/></g>',
     lecon: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
   };
   const ICONE_CHAP = {
@@ -181,7 +186,7 @@
     badges: {},
     stats: { parties: 0, rep: 0, ok: 0, exact: 0, corrigees: 0 },
     defi: { jour: null, score: 0, n: 0 },
-    opt: { son: true, libre: false, theme: "auto", images: true },
+    opt: { son: true, libre: false, theme: "auto", style: "cartes", images: true },
     res: { jeu: {}, chap: {} },
   });
   let S = VIDE();
@@ -204,10 +209,21 @@
     const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
     return { format: 2, date: new Date().toISOString().slice(0, 10), histoires: Object.fromEntries(Object.values(COLLECTIONS).map((c) => [c.id, lire(cleDe(c))])), cartes: window.CARTES.etat() };
   }
+  // Trois habillages de l'appli, au choix dans les réglages.
+  const STYLES = [["cartes", "Jeu de cartes", "Tout devient carte, aux couleurs de l'époque en cours."], ["nuit", "Galerie de nuit", "Fond bleu nuit, plaques d'or et d'argent."], ["gravures", "Cabinet de gravures", "Fond clair et vignettes gravées."]];
   function appliquerTheme() {
     const t = S.opt.theme;
     if (t === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
+    const st = STYLES.some((x) => x[0] === S.opt.style) ? S.opt.style : "cartes";
+    document.documentElement.dataset.style = st;
+    if (st === "nuit") document.documentElement.setAttribute("data-theme", "dark");
+    teinterBarre();
+  }
+  // La barre d'état du téléphone prend la couleur du haut de la page.
+  function teinterBarre() {
+    const c = getComputedStyle(document.body).getPropertyValue("--haut").trim() || getComputedStyle(document.body).backgroundColor;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = c; });
   }
 
   /* ============================================================
@@ -1208,6 +1224,27 @@
   const chapitreCourant = () => P.find((p, i) => ouvert(i) && !(S.etoiles[p.id] >= 1)) || P[P.length - 1];
   // Les trois médailles d'un jeu, telles qu'on les a gagnées.
   const medaillesJeu = (k) => `<span class="pastilles" aria-label="${objectifs().filter((o) => o.groupe === `jeu:${k}` && fait(o)).length} médaille sur 3">${objectifs().filter((o) => o.groupe === `jeu:${k}`).map((o) => `<i class="p-${o.palier}${fait(o) ? " fait" : ""}"></i>`).join("")}</span>`;
+  // Décor commun aux plaques : la rosace guillochée et le motif de l'époque, comme sur les cartes.
+  const fond = (graine) => { dessinsCartes(); return `<span class="fond" aria-hidden="true"><svg viewBox="0 0 100 100">${rosaceDe(graine)}</svg></span>`; };
+  const epoqueChap = (p) => epoqueDe({ col: COLL.id, pid: p.id });
+  const METAL = ["", "bronze", "argent", "or"];
+  // Les cartes possédées, les plus rares d'abord.
+  const mesBelles = () => {
+    const E = KC.etat(), prix = (c) => KC.RANG[c.rarete] + (KC.doree(c.id) ? 5 : 0);
+    return KC.catalogue().liste.filter((c) => E.cartes[c.id] && prix(c) >= 2).sort((x, y) => prix(y) - prix(x));
+  };
+  // Le chapitre en cours, en grande carte ; deux des tiennes (ou des dos) l'encadrent.
+  function heros(p) {
+    const e = S.etoiles[p.id] || 0, b = mesBelles(), i = IDX[p.id], an0 = debutTxt(p);
+    const cote = (k) => (b[k] ? carteHtml(b[k], { mini: true, nb: 1 }) : `<span class="face-dos b-${k ? "or" : "argent"}">${dosCarte(k ? "or" : "argent")}</span>`);
+    return `<section class="heros ep-${epoqueChap(p)} m-${METAL[e] || "vide"}">
+      <span class="heros-cote g" inert>${cote(0)}</span><span class="heros-cote d" inert>${cote(1)}</span>
+      <a class="heros-plaque" href="#/p/${p.id}"><span class="plq">${fond(p.titre)}<span class="heros-an${an0.length > 5 ? " long" : ""}">${an0}</span>
+        <span class="heros-txt"><b>${esc(p.titre)}</b><small>Chapitre ${i + 1} sur ${P.length}</small>${etoilesHtml(e)}</span></span></a>
+      <a class="btn large heros-btn" href="#/p/${p.id}">${e ? "Perfectionner ce chapitre" : S.lus[p.id] ? "Continuer ce chapitre" : i ? "Découvrir ce chapitre" : "Commencer l'aventure"}</a>
+    </section>`;
+  }
+
   function vueAccueil() {
     const n = niveau(S.xp);
     const [rang] = RANGS[n - 1];
@@ -1218,6 +1255,7 @@
     const prochain = prochainIdx >= 0 ? P[prochainIdx] : P.find((p) => (S.etoiles[p.id] || 0) < 3);
     const defiFait = S.defi.jour === jour();
     const debut = S.stats.parties === 0 && !Object.keys(S.lus).length;
+    const boos = KC.etat().boosters, belles = mesBelles(), mesCartes = KC.catalogue().liste.filter((c) => KC.etat().cartes[c.id]).length;
     const tous = P.flatMap((p) => p.savez.map((s) => [s, p]));
     const [savez, savezP] = tous[jour() % tous.length];
     const mondeJour = MONDE[(jour() * 31) % MONDE.length];
@@ -1226,32 +1264,25 @@
     const position = prochain ? IDX[prochain.id] : P.length - 1;
     return `
       <header class="une">
+        <div class="une-haut"><h1 class="marque">${esc(COLL.marque)}</h1><a class="avatar" href="#/profil" aria-label="Profil et réglages, ${esc(rang.toLowerCase())}">${embleme}</a></div>
         ${basculeCollection()}
-        <p class="marque">${esc(COLL.marque)}</p>
-        <h1>${debut ? esc(COLL.accroche) : `Bon retour, ${esc(rang.toLowerCase())}.`}</h1>
+        ${debut ? `<p class="accroche">${esc(COLL.accroche)}</p>` : ""}
+      </header>
+      ${prochain ? heros(prochain) : `<p class="reprendre fini">Trois étoiles partout : te voilà Immortel. Les jeux t'attendent pour battre tes records.</p>`}
+      <div class="progres">
         <div class="fil-mini" style="grid-template-columns:repeat(${P.length},1fr)" aria-label="Ta progression dans les ${P.length} chapitres">
           ${P.map((p, i) => `<i class="${S.etoiles[p.id] ? "fait" : i === position ? "ici" : ""}" title="${esc(p.titre)}"></i>`).join("")}
         </div>
-      </header>
+        <small>${((n) => `${n} ${n > 1 ? "chapitres réussis" : "chapitre réussi"}`)(P.filter((p) => S.etoiles[p.id]).length)} sur ${P.length}</small>
+      </div>
 
-      ${prochain ? `
-      <a class="reprendre" href="#/p/${prochain.id}">
-        <span class="reprendre-an">${debutTxt(prochain)}</span>
-        <span><small>${S.etoiles[prochain.id] ? "À perfectionner" : S.lus[prochain.id] ? "Continuer" : "Prochain chapitre"}</small><b>${esc(prochain.titre)}</b><em>${esc(prochain.sous)}</em></span>
-      </a>` : `<p class="reprendre fini">Trois étoiles partout : te voilà Immortel. Les jeux t'attendent pour battre tes records.</p>`}
+      <div class="duo">
+        <button class="case" data-jeu="defi"><h2>Défi du jour</h2><p>${defiFait ? `Relevé : ${S.defi.score} / 10. Rejoue-le, ou reviens demain.` : "Dix questions, les mêmes pour tous. Un booster bronze à gagner."}</p></button>
+        ${boos.length ? `<a class="case avec-paquet" href="#/collection"><span class="mini-paquet" inert><span class="paquet b-${boos[0].palier}">${paquetHtml(boos[0])}</span></span><span><h2>${pluriel(boos.length, "booster")}</h2><p>à ouvrir</p></span></a>`
+          : `<a class="case" href="#/objectifs"><h2>Gagne des cartes</h2><p>${objectifs().filter(fait).length} objectifs remplis sur ${objectifs().length}. Chacun donne un booster.</p></a>`}
+      </div>
 
-      <section class="defi">
-        <div>
-          <h2>Défi du jour</h2>
-          <p>${defiFait ? `Relevé : ${S.defi.score} / 10. Un nouveau défi t'attend demain.` : "Dix questions de toutes les époques, les mêmes pour tout le monde. Bonus de 30 XP."}</p>
-        </div>
-        <button class="btn" data-jeu="defi">${defiFait ? "Rejouer" : "Relever le défi"}</button>
-      </section>
-
-      <a class="rappel-cartes${KC.etat().boosters.length ? " plein" : ""}" href="${KC.etat().boosters.length ? "#/collection" : "#/objectifs"}">
-        <span class="eventail" aria-hidden="true"><i></i><i></i><i>${ico("logo")}</i></span>
-        <span><b>${KC.etat().boosters.length ? `${pluriel(KC.etat().boosters.length, "booster")} à ouvrir` : "Gagne des cartes"}</b><small>${pluriel(KC.catalogue().liste.filter((c) => KC.etat().cartes[c.id]).length, "carte")} sur ${KC.catalogue().liste.length}${KC.etat().boosters.length ? "" : ". Chaque objectif rempli donne un booster."}</small></span>
-      </a>
+      ${belles.length ? `<section class="vitrine accueil-cartes" aria-label="Tes plus belles cartes"><h2 class="groupe">Tes plus belles cartes <small>${mesCartes} sur ${KC.catalogue().liste.length}</small></h2><div class="vitrine-rang">${belles.slice(0, 8).map((c) => carteHtml(c, { mini: true, nb: KC.etat().cartes[c.id] })).join("")}</div></section>` : ""}
 
       <div class="releve">
         <div><b>${serieActive()}</b><span>${serieActive() > 1 ? "jours de suite" : "jour de suite"}</span></div>
@@ -1296,16 +1327,20 @@
   }
 
   function vueParcours() {
-    let h = `<header class="entete"><h1>Le parcours</h1><p>${P.length} chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header>${basculeParcours("epoque")}<ol class="fil">`;
-    let ere = "";
-    P.forEach((p, i) => {
-      if (p.ere !== ere) { ere = p.ere; h += `<li class="fil-ere"><h2>${esc(ere)}</h2></li>`; }
-      const ok = ouvert(i);
-      const e = S.etoiles[p.id] || 0;
-      const corps = `<span class="fil-an">${debutTxt(p)}</span><span class="fil-point${e ? " fait" : ""}"></span><span class="fil-txt"><b>${esc(p.titre)}</b><small>${esc(p.sous)}</small></span>${ok ? etoilesHtml(e) : `<span class="verrou-txt">fermé</span>`}`;
-      h += `<li>${ok ? `<a class="fil-ch" href="#/p/${p.id}">${corps}</a>` : `<button class="fil-ch verrou" data-verrou="${esc(P[i - 1].titre)}">${corps}</button>`}</li>`;
+    let h = `<header class="entete"><h1>Le parcours</h1><p>${P.length} chapitres, dans l'ordre du temps. Une étoile à l'épreuve ouvre le chapitre suivant.</p></header>${basculeParcours("epoque")}`;
+    const ici = chapitreCourant();
+    ERES.forEach((ere) => {
+      h += `<h2 class="ere">${esc(ere)}</h2><ol class="pile-chap">`;
+      P.forEach((p, i) => {
+        if (p.ere !== ere) return;
+        const ok = ouvert(i), e = S.etoiles[p.id] || 0, la = p === ici && ok;
+        const corps = `<span class="plq">${fond(p.titre)}<span class="plq-an">${debutTxt(p)}</span><span class="plq-txt"><b>${esc(p.titre)}</b><small>${esc(p.sous)}</small></span>${ok ? etoilesHtml(e) : `<span class="verrou-txt">fermé</span>`}${la ? `<span class="btn plq-btn">${e ? "Rejouer" : S.lus[p.id] ? "Continuer" : "Découvrir"}</span>` : ""}</span>`;
+        const cls = `plaque ep-${epoqueChap(p)} m-${ok ? METAL[e] || "vide" : "clos"}${la ? " ici" : ""}`;
+        h += `<li>${ok ? `<a class="${cls}" href="#/p/${p.id}">${corps}</a>` : `<button class="${cls}" data-verrou="${esc(P[i - 1].titre)}">${corps}</button>`}</li>`;
+      });
+      h += "</ol>";
     });
-    return h + "</ol>";
+    return h;
   }
 
   /* Bascule entre collections : chacune garde sa propre progression ; les réglages suivent. */
@@ -1413,7 +1448,7 @@
     }
     return `
       <a class="retour" href="#/parcours">‹ Parcours</a>
-      <header class="entete chapitre-tete">
+      <header class="entete chapitre-tete ep-${epoqueChap(p)}">${fond(p.titre)}
         <p class="periode-dates">${esc(p.sous)}</p>
         <h1>${esc(p.titre)}</h1>
         <p class="ere-nom">${esc(p.ere)} · chapitre ${idx + 1} sur ${P.length}</p>
@@ -1442,28 +1477,42 @@
   function vueJeux() {
     const n = idsOuverts().length;
     const nbErr = Object.keys(S.erreurs).length;
+    // Chaque jeu est une carte : la couleur lui est propre, le cadre suit la meilleure médaille.
+    const tuile = (ep, href, jeu, icone, titre, desc, rec = "") => {
+      const k = jeu ? objectifs().filter((o) => o.groupe === `jeu:${jeu}` && fait(o)).length : 0, med = !!objectifs().find((o) => o.groupe === `jeu:${jeu}`);
+      const corps = `<span class="plq">${fond(titre)}<span class="tuile-ico">${ico(icone)}</span><span class="tuile-txt"><b>${titre}</b><small>${desc}</small>${med || rec ? `<span class="rec">${med ? medaillesJeu(jeu) : ""}${rec}</span>` : ""}</span></span>`;
+      return href ? `<a class="tuile ep-${ep} m-vide" href="${href}">${corps}</a>` : `<button class="tuile ep-${ep} m-${METAL[k] || "vide"}" data-jeu="${jeu}">${corps}</button>`;
+    };
     return `
       <header class="entete"><h1>Salle de jeux</h1><p>${S.opt.libre ? "Mode libre : toutes les époques sont en jeu." : n > 1 ? `Les questions portent sur tes ${n} chapitres ouverts.` : "Les questions portent sur ton premier chapitre. Décroche une étoile pour en ouvrir d'autres."}</p></header>
-      <a class="mode" href="#/objectifs">${ico("objectifs")}<span><b>Objectifs</b><small>Remplis-les pour gagner des boosters bronze, argent, or et légendaires.</small></span><span class="rec">${objectifs().filter(fait).length}/${objectifs().length}</span></a>
+      <a class="case large" href="#/objectifs"><span><h2>Objectifs</h2><p>Chacun rapporte un booster.</p></span><b>${objectifs().filter(fait).length}<small> / ${objectifs().length}</small></b></a>
       <h2 class="groupe">Duels et défis</h2>
-      <a class="mode" href="#/defi">${ico("liens")}<span><b>Défi entre amis</b><small>Mêmes questions pour vous deux, par un simple lien.</small></span></a>
-      <a class="mode" href="#/duel">${ico("epees")}<span><b>Duel de cartes</b><small>Tes personnages contre ceux de l'ordinateur.</small></span>${KC.etat().duel.victoires ? `<span class="rec">${pluriel(KC.etat().duel.victoires, "victoire")}</span>` : ""}</a>
+      <div class="tuiles">
+      ${tuile("revolution", "#/defi", "", "liens", "Défi entre amis", "Mêmes questions pour vous deux, par un simple lien.")}
+      ${tuile("medieval", "#/duel", "", "epees", "Duel de cartes", "Tes personnages contre ceux de l'ordinateur.", KC.etat().duel.victoires ? pluriel(KC.etat().duel.victoires, "victoire") : "")}
+      </div>
       <h2 class="groupe">Arcade</h2>
-      ${modeBtn("chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", medaillesJeu("chrono") + (S.rec.chrono ? `record ${S.rec.chrono}` : ""))}
-      ${modeBtn("annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", medaillesJeu("annee") + (S.rec.annee ? `record ${S.rec.annee}` : ""))}
-      ${modeBtn("survie", "survie", "Survie", "Questions en rafale jusqu'à la troisième erreur.", medaillesJeu("survie") + (S.rec.survie ? `record ${S.rec.survie}` : ""))}
-      ${ROIS.length ? modeBtn("rois", "rois", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", medaillesJeu("rois") + (S.rec.rois ? `record ${S.rec.rois}/10` : "")) : ""}
+      <div class="tuiles">
+      ${tuile("medieval", "", "chrono", "chrono", "Chronologie", "Place chaque événement au bon endroit de la frise. Trois vies.", (S.rec.chrono ? `record ${S.rec.chrono}` : ""))}
+      ${tuile("moderne", "", "annee", "annee", "Devine l'année", "Règle le curseur au plus près de la bonne date.", (S.rec.annee ? `record ${S.rec.annee}` : ""))}
+      ${tuile("revolution", "", "survie", "survie", "Survie", "Questions en rafale jusqu'à la troisième erreur.", (S.rec.survie ? `record ${S.rec.survie}` : ""))}
+      ${ROIS.length ? tuile("antique", "", "rois", "rois", "Rois et présidents", "Qui succède à qui ? Toutes époques confondues.", (S.rec.rois ? `record ${S.rec.rois}/10` : "")) : ""}
+      </div>
       <h2 class="groupe">Thèmes</h2>
-      ${modeBtn("qui", "qui", "Qui suis-je ?", "Trois indices, du plus obscur au plus évident.", medaillesJeu("qui") + (S.rec.qui ? `record ${S.rec.qui}/15` : ""))}
-      ${modeBtn("cit", "cit", "Qui a dit ?", "Retrouve l'auteur de mots restés célèbres.", medaillesJeu("cit") + (S.rec.cit ? `record ${S.rec.cit}/10` : ""))}
-      ${modeBtn("lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", medaillesJeu("lex") + (S.rec.lex ? `record ${S.rec.lex}/10` : ""))}
-      ${modeBtn("liens", "liens", COLL.croiseTitre, "Avant ou après ? Relie les deux histoires.", medaillesJeu("liens") + (S.rec.monde ? `record ${S.rec.monde}/10` : ""))}
-      ${modeBtn("ou", "carte", "Où ça s'est passé ?", "Touche la carte à l'endroit d'une bataille, d'une ville, d'un monument.", medaillesJeu("ou") + (S.rec.ou ? `record ${S.rec.ou}` : ""))}
-      ${modeBtn("leg", "qui", "Légende ou histoire ?", "Fée, monstre ou fait avéré ? Démêle le vrai du merveilleux.", medaillesJeu("leg") + (S.rec.leg ? `record ${S.rec.leg}/10` : ""))}
-      ${modeBtn("doc", "doc", "Documents d'époque", "Lis un texte ancien et réponds à une question.", medaillesJeu("doc") + (S.rec.doc ? `record ${S.rec.doc}/10` : ""))}
+      <div class="tuiles">
+      ${tuile("revolution", "", "qui", "qui", "Qui suis-je ?", "Trois indices, du plus obscur au plus évident.", (S.rec.qui ? `record ${S.rec.qui}/15` : ""))}
+      ${tuile("antique", "", "cit", "cit", "Qui a dit ?", "Retrouve l'auteur de mots restés célèbres.", (S.rec.cit ? `record ${S.rec.cit}/10` : ""))}
+      ${tuile("xix", "", "lex", "lex", "Le mot juste", "Une définition, quatre mots d'histoire.", (S.rec.lex ? `record ${S.rec.lex}/10` : ""))}
+      ${tuile("xx", "", "liens", "liens", COLL.croiseTitre, "Avant ou après ? Relie les deux histoires.", (S.rec.monde ? `record ${S.rec.monde}/10` : ""))}
+      ${tuile("xx", "", "ou", "carte", "Où ça s'est passé ?", "Touche la carte à l'endroit d'une bataille, d'une ville, d'un monument.", (S.rec.ou ? `record ${S.rec.ou}` : ""))}
+      ${tuile("medieval", "", "leg", "qui", "Légende ou histoire ?", "Fée, monstre ou fait avéré ? Démêle le vrai du merveilleux.", (S.rec.leg ? `record ${S.rec.leg}/10` : ""))}
+      ${tuile("origines", "", "doc", "doc", "Documents d'époque", "Lis un texte ancien et réponds à une question.", (S.rec.doc ? `record ${S.rec.doc}/10` : ""))}
+      </div>
       <h2 class="groupe">Révision</h2>
-      ${modeBtn("cartes", "cartes", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`)}
-      ${modeBtn("erreurs", "erreurs", "Mes erreurs", nbErr ? "Rejoue les questions que tu as ratées." : "Tes questions ratées apparaîtront ici.", nbErr ? `${nbErr} à revoir` : "")}`;
+      <div class="tuiles">
+      ${tuile("moderne", "", "cartes", "cartes", "Cartes mémoire", "La révision du jour, calculée par répétition espacée.", `${maitrisees()} maîtrisées`)}
+      ${tuile("xix", "", "erreurs", "erreurs", "Mes erreurs", nbErr ? "Rejoue les questions que tu as ratées." : "Tes questions ratées apparaîtront ici.", nbErr ? `${nbErr} à revoir` : "")}
+      </div>`;
   }
 
   let ongletFrise = "frise";
@@ -1536,7 +1585,8 @@
         <label class="option"><span><b>Sons et vibrations</b></span><input type="checkbox" id="o-son" ${S.opt.son ? "checked" : ""}></label>
         <label class="option"><span><b>Images</b><small>Œuvres d'art et photos de lieux venues de Wikimedia Commons. Il faut une connexion pour les voir la première fois.</small></span><input type="checkbox" id="o-images" ${S.opt.images ? "checked" : ""}></label>
         <label class="option"><span><b>Mode libre</b><small>Ouvre tous les chapitres sans passer les épreuves.</small></span><input type="checkbox" id="o-libre" ${S.opt.libre ? "checked" : ""}></label>
-        <label class="option"><span><b>Apparence</b></span>
+        <fieldset class="styles"><legend>Style de l'appli</legend>${STYLES.map(([k, nom, desc]) => `<label class="style-choix"><input type="radio" name="style" value="${k}"${(S.opt.style || "cartes") === k ? " checked" : ""}><span class="apercu ap-${k}" aria-hidden="true"><i></i><i></i><i></i></span><b>${nom}</b><small>${desc}</small></label>`).join("")}</fieldset>
+        <label class="option"${S.opt.style === "nuit" ? " hidden" : ""} id="opt-theme"><span><b>Luminosité</b><small>${S.opt.style === "gravures" ? "" : "Pour les pages de lecture et les jeux."}</small></span>
           <select id="o-theme">${[["auto", "Automatique"], ["light", "Claire"], ["dark", "Sombre"]].map(([v, l]) => `<option value="${v}" ${S.opt.theme === v ? "selected" : ""}>${l}</option>`).join("")}</select>
         </label>
       </section>
@@ -1576,9 +1626,14 @@
     else if (route === "collection") { html = vueCollection(); tab = "collection"; }
     else if (route === "objectifs") { html = vueObjectifs(); tab = "collection"; }
     else if (route === "frise") { html = vueFrise(ongletFrise); tab = "frise"; }
-    else if (route === "profil") { html = vueProfil(); tab = "profil"; }
+    else if (route === "profil") { html = vueProfil(); tab = "accueil"; }
     else { html = vueAccueil(); tab = "accueil"; }
     app.innerHTML = html;
+    // Les écrans de jeu sont « en scène » (fond coloré selon le style) ; on lit sur des pages claires.
+    const chap = route === "p" && PAR_ID[a] ? PAR_ID[a] : chapitreCourant();
+    document.body.className = `${["", "parcours", "fils", "jeux", "collection", "objectifs", "defi", "duel", "profil"].includes(route) ? "scene" : "page"} ep-${epoqueChap(chap)}`;
+    teinterBarre();
+    const nb = $("#nav .nb"); if (nb) { nb.textContent = KC.etat().boosters.length; nb.hidden = !KC.etat().boosters.length; }
     $$("#nav a").forEach((l) => { const actif = l.dataset.tab === tab; l.classList.toggle("actif", actif); actif ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); });
     brancher(route, a);
   }
@@ -1673,6 +1728,7 @@
       $("#o-son").onchange = (e) => { S.opt.son = e.target.checked; sauver(); if (S.opt.son) sonOk(); };
       $("#o-images").onchange = (e) => { S.opt.images = e.target.checked; sauver(); };
       $("#o-libre").onchange = (e) => { S.opt.libre = e.target.checked; sauver(); toast(S.opt.libre ? "Tous les chapitres sont ouverts." : "Progression par étapes rétablie."); };
+      $$("input[name=style]").forEach((r) => (r.onchange = () => { const y = window.scrollY; S.opt.style = r.value; sauver(); appliquerTheme(); rendre(); window.scrollTo(0, y); const x = $("input[name=style]:checked"); if (x) x.focus({ preventScroll: true }); }));
       $("#o-theme").onchange = (e) => { S.opt.theme = e.target.value; sauver(); appliquerTheme(); };
       $("#exporter").onclick = () => {
         const lien = document.createElement("a");
@@ -1708,7 +1764,7 @@ const complete = d.format === 2 && d.histoires;
   }
 
   /* Icônes de la barre de navigation. */
-  $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = ico(l.dataset.tab); });
+  $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = `<span class="jeton">${ico(l.dataset.tab)}</span>${l.dataset.tab === "collection" ? `<i class="nb" aria-label="boosters à ouvrir" hidden></i>` : ""}`; });
   document.title = COLL.marque;
 
   window.addEventListener("hashchange", () => {
@@ -1837,7 +1893,7 @@ const complete = d.format === 2 && d.histoires;
   // Emplacement vide de l'album : on voit le nom et la rareté de ce qui manque.
   const dosHtml = (c) => `<button class="carte-vide r-${c.rarete}" data-manque="${attr(c.id)}" aria-label="${esc(c.nom)}, carte manquante, ${NOM_RARETE[c.rarete].toLowerCase()}">
       ${ico(genreDe(c)[0])}<b>${esc(c.nom)}</b><small>${String(c.num).padStart(3, "0")}</small>${gemmes(c.rarete)}</button>`;
-  const dosCarte = (titre = "Chroniques") => { dessinsCartes(); return `<svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg><span>${ico("logo")}</span><small>${esc(titre)}</small>`; };
+  const dosCarte = (pal = "legendaire", titre = "Chroniques") => { dessinsCartes(); return `<svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg><span>${ico(`emb-${pal}`)}</span><small>${esc(titre)}</small>`; };
 
   // Images des cartes : même source et même cache que les autres images.
   function chargerPortraits() {
@@ -2272,7 +2328,7 @@ const complete = d.format === 2 && d.histoires;
   }
 
   /* ---------- Objectifs ---------- */
-  const PALIERS = { bronze: ["Bronze", "medaille"], argent: ["Argent", "medaille"], or: ["Or", "medaille"], legendaire: ["Légendaire", "rois"] };
+  const PALIERS = { bronze: ["Bronze", "emb-bronze"], argent: ["Argent", "emb-argent"], or: ["Or", "emb-or"], legendaire: ["Légendaire", "emb-legendaire"] };
   const icoPalier = (pal) => ico(PALIERS[pal][1], `pal-${pal}`);
   const meilleur = (mode) => S.res.jeu[mode] || 0;
   const meilleurChap = (pid, mode) => ((S.res.chap[pid] || {})[mode]) || 0;
@@ -2444,9 +2500,10 @@ const complete = d.format === 2 && d.histoires;
     dessinsCartes();
     const c = illustrationBooster(b), titre = titreBooster(b), n = KC.BOOSTERS[b.palier].n;
 const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}><svg class="dos-rosace" viewBox="0 0 100 100" aria-hidden="true">${rosaceDe(titre)}</svg></span>
+      <span class="pq-embleme">${ico(`emb-${b.palier}`)}</span>
       <span class="pq-marque">Chroniques</span>
       <span class="pq-titre"><b class="${titre.length > 26 ? "long" : ""}">${esc(titre)}</b><small>${n} cartes</small></span>
-      <span class="pq-palier">${PALIERS[b.palier][0]}</span><span class="pq-soudures"></span><span class="pq-volume"></span>`;
+      <span class="pq-palier">${ico(`emb-${b.palier}`)}${PALIERS[b.palier][0]}</span><span class="pq-soudures"></span><span class="pq-volume"></span>`;
     // La même face deux fois, découpée le long de la déchirure : fermé, on ne montre que la première, entière.
     return `<span class="pq-part pq-corps">${face}</span>${dechirable ? `<span class="pq-part pq-haut" aria-hidden="true">${face}</span>` : ""}`;
   }
@@ -2541,7 +2598,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
       if (!scene.isConnected || !$("#pile")) return;
       $("#pile").innerHTML = r.tirees.map((t, j) => `
         <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
-          <div class="face-dos b-${pal}">${dosCarte()}</div>
+          <div class="face-dos b-${pal}">${dosCarte(pal)}</div>
           <div class="face-avant" inert>${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
         </div>`).join("");
       chargerPortraits();
