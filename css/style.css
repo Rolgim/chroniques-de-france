@@ -562,7 +562,7 @@ a.mode { text-decoration: none; color: inherit; }
 .r-epique { --rar: #8a4fb0; }
 .r-legendaire { --rar: #c49a1e; }
 .gemme { color: var(--rar, var(--muted)); font-size: .7rem; letter-spacing: 1px; white-space: nowrap; }
-.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
 .album-chap { margin: 0 0 26px; }
 .album-chap h3 { font-size: 1.05rem; margin: 0 0 10px; }
 .album-chap h3 small { font-family: var(--sans); font-weight: 400; color: var(--muted); font-size: .8rem; }
