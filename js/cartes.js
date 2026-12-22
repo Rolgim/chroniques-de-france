@@ -166,12 +166,19 @@
     legendaire: { nom: "Légendaire", n: 5, poids: [0, 0, 40, 40, 20], min: 4 },
   };
 
+  // Cartes dont le titre a changé : on garde celles déjà gagnées.
+  const RENOMMEES = [
+    ["france:e:Exposition universelle de Paris", "france:e:Première Exposition universelle de Paris"],
+    ["france:e:Démission du général de Gaulle", "france:e:De Gaulle quitte le gouvernement provisoire"],
+  ];
+  const remplacer = (d) => { E = { ...VIDE(), ...d }; sauver(); };
   const VIDE = () => ({ cartes: {}, boosters: [], objectifs: {}, ouverts: 0 });
   let E = null;
   function etat() {
     if (E) return E;
     E = VIDE();
     try { E = { ...E, ...(JSON.parse(localStorage.getItem(CLE) || "null") || {}) }; } catch (e) { /* stockage indisponible */ }
+    for (const [ancien, nouveau] of RENOMMEES) if (E.cartes[ancien]) { E.cartes[nouveau] = (E.cartes[nouveau] || 0) + E.cartes[ancien]; delete E.cartes[ancien]; }
     return E;
   }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* idem */ } }
@@ -216,5 +223,5 @@
     return { booster: b, tirees };
   }
 
-  window.CARTES = { STATS, RARETES, RANG, SORTES, FAMILLES: [...FAMILLES, FAMILLE_DEFAUT], BOOSTERS, catalogue, etat, sauver, gagnerBooster, ouvrirBooster, hache };
+  window.CARTES = { STATS, RARETES, RANG, SORTES, FAMILLES: [...FAMILLES, FAMILLE_DEFAUT], BOOSTERS, catalogue, etat, sauver, gagnerBooster, ouvrirBooster, remplacer, hache };
 })();

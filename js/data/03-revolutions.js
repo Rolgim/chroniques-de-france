@@ -191,7 +191,7 @@ HDF.add({
     [1851, "Coup d'État du 2 décembre", "Le président dissout l'Assemblée ; la résistance républicaine est réprimée."],
     [1852, "Proclamation du Second Empire", "Le 2 décembre, Louis-Napoléon devient Napoléon III."],
     [1853, "Haussmann préfet de la Seine", "Début des grands travaux qui transforment Paris pendant dix-sept ans."],
-    [1855, "Exposition universelle de Paris", "La première en France ; création du classement des vins de Bordeaux."],
+    [1855, "Première Exposition universelle de Paris", "La première en France ; création du classement des vins de Bordeaux."],
     [1859, "Batailles de Magenta et de Solférino", "La France aide le Piémont contre l'Autriche ; le carnage inspire la création de la Croix-Rouge."],
     [1860, "Rattachement de Nice et de la Savoie", "Approuvé par plébiscite, en remerciement de l'aide à l'unité italienne."],
     [1862, "Début de l'expédition du Mexique", "Napoléon III veut y installer un empire ami ; l'aventure s'achève en 1867 par un fiasco."],
