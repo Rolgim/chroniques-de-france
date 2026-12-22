@@ -586,6 +586,8 @@
   /* ============================================================
      Cadre commun des jeux
      ============================================================ */
+  // La question, dessinée comme une carte de l'époque en cours.
+  const plaqueJeu = (graine, corps, cls = "") => `<section class="q-carte m-or ${cls}"><div class="plq">${fond(graine)}<div>${corps}</div></div></section>`;
   function cadre(info, pct, corps) {
     $$(".confetti").forEach((c) => c.remove());
     document.body.classList.add("en-jeu");
@@ -682,9 +684,9 @@
       const info = vies ? `${coeurs(v)} <span>${ok}</span>` : `${i + 1} / ${total}`;
       const pct = total ? (i / total) * 100 : Math.min(100, ok * 4);
       cadre(info, pct, `
-        <p class="jeu-titre">${esc(titre)}${q.tag === titre ? "" : ` <span>${esc(q.tag)}</span>`}</p>
         ${q.doc ? `<figure class="document"><figcaption><b>${esc(q.doc.titre)}</b>${esc(q.doc.src)}</figcaption><blockquote>${esc(q.doc.txt)}</blockquote></figure>` : ""}
-        <h2 class="question ${q.cls === "citation" ? "cite" : ""}${q.doc ? " petite" : ""}">${esc(q.q)}</h2>
+        ${plaqueJeu(titre, `<p class="jeu-titre">${esc(titre)}${q.tag === titre ? "" : ` <span>${esc(q.tag)}</span>`}</p>
+        <h2 class="question ${q.cls === "citation" ? "cite" : ""}${q.doc ? " petite" : ""}">${esc(q.q)}</h2>`)}
         <div class="choix ${q.cls || ""}">
           ${q.ch.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c)}</span></button>`).join("")}
         </div>
@@ -891,8 +893,7 @@
         }
       }
       cadre(`${coeurs(vies)} <span>${score}</span>`, (n / aPlacer) * 100, `
-        <p class="jeu-titre">${esc(nom)} <span>carte ${n + 1} sur ${aPlacer}</span></p>
-        <div class="a-placer"><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div>
+        ${plaqueJeu(nom, `<p class="jeu-titre">${esc(nom)} <span>carte ${n + 1} sur ${aPlacer}</span></p><b>${esc(c.t)}</b><p>${esc(c.d)}</p>`, "a-placer")}
         <div class="ligne-temps">${h}</div>`);
       $$(".fente").forEach((b) => (b.onclick = () => placer(+b.dataset.k)));
     }
@@ -966,8 +967,8 @@
       if (i >= pool.length) return terminer();
       const l = pool[i];
       cadre(`${total} pts`, (i / pool.length) * 100, `
-        <p class="jeu-titre">Où ça s'est passé ? <span>${i + 1} sur ${pool.length}</span></p>
-        <h2 class="question">${esc(l.nom)} <small>${an(l.y)}</small></h2>
+        ${plaqueJeu("ou", `<p class="jeu-titre">Où ça s'est passé ? <span>${i + 1} sur ${pool.length}</span></p>
+        <h2 class="question">${esc(l.nom)} <small>${an(l.y)}</small></h2>`)}
         <p class="muted">Touche la carte à l'endroit où se trouve ce lieu.</p>
         <div class="carte-cadre jeu-carte">${carteSvg([], "carte-jeu")}</div>
         <div id="verdict"></div>`);
@@ -1024,9 +1025,8 @@
       if (max > AN_COURANT) { max = AN_COURANT; min = max - largeur; }
       let v = Math.round((min + max) / 2);
       cadre(`${total} pts`, (i / pool.length) * 100, `
-        <p class="jeu-titre">Devine l'année <span>${i + 1} sur ${pool.length}</span></p>
-        <h2 class="question">${esc(e.t)}</h2>
-        <p class="muted">${esc(e.d)}</p>
+        ${plaqueJeu("annee", `<p class="jeu-titre">Devine l'année <span>${i + 1} sur ${pool.length}</span></p>
+        <h2 class="question">${esc(e.t)}</h2><p>${esc(e.d)}</p>`)}
         <div class="annee-affiche" id="aff" aria-live="polite"></div>
         <input type="range" id="curseur" min="${min}" max="${max}" value="${v}" aria-label="Année">
         <div class="bornes"><span>${an(min)}</span><span>${an(max)}</span></div>
@@ -1083,8 +1083,8 @@
       let vus = 1;
       const dessiner = () => {
         cadre(`${total} pts`, (i / pool.length) * 100, `
-          <p class="jeu-titre">Qui suis-je ? <span>${i + 1} sur ${pool.length} · vaut ${pluriel(4 - vus, "point")}</span></p>
-          <ol class="indices">${p.ind.slice(0, vus).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+          ${plaqueJeu("qui", `<p class="jeu-titre">Qui suis-je ? <span>${i + 1} sur ${pool.length} · vaut ${pluriel(4 - vus, "point")}</span></p>
+          <ol class="indices">${p.ind.slice(0, vus).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`)}
           ${vus < 3 ? `<button class="btn second large" id="indice">Indice suivant (−1 point)</button>` : ""}
           <div class="choix">${choix.map((c, k) => `<button data-k="${k}"><span class="lettre">${"ABCD"[k]}</span><span>${esc(c.nom)}</span></button>`).join("")}</div>
           <div id="verdict"></div>`);
@@ -1166,7 +1166,7 @@
         <p class="jeu-titre">Cartes mémoire <span>${c.tag}</span></p>
         <div class="flash" id="flash">
           <button class="flash-in" id="tourner" aria-label="Retourner la carte">
-            <span class="face recto"><span class="gros">${esc(c.recto)}</span><p>${question}</p><small>Touche pour retourner</small></span>
+            <span class="face recto">${fond(c.recto)}<span class="gros">${esc(c.recto)}</span><p>${question}</p><small>Touche pour retourner</small></span>
             <span class="face verso">${c.tag === "Mot" ? "" : `<span class="rep">${esc(c.rep)}</span>`}<p>${esc(c.verso)}</p></span>
           </button>
         </div>
@@ -1431,7 +1431,7 @@
     if (onglet === "lecon") {
       const mots = LEX.filter((l) => l.pid === id);
       const cits = CIT.filter((c) => c.pid === id);
-      corps = `<p class="chapo">${esc(p.intro)}</p>` +
+      corps = `<div class="feuille"><p class="chapo">${esc(p.intro)}</p>` +
         p.lecons.map(([t, x], k) => `<article class="lecon"><h3><span>${k + 1}</span>${esc(t)}</h3><p>${riche(x)}</p></article>`).join("") +
         (p.vie ? `<section class="vie"><h3>Vivre à cette époque</h3>${p.vie.map(([t, x]) => `<article><h4>${esc(t)}</h4><p>${riche(x)}</p></article>`).join("")}</section>` : "") +
         (p.savez.length ? `<aside class="encadre"><h3>Le saviez-vous ?</h3><ul>${p.savez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>` : "") +
@@ -1440,11 +1440,11 @@
         (p.sources.length ? `<aside class="encadre sources"><h3>D'où vient ce qu'on sait ?</h3><ul>${p.sources.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : "") +
         ((COLL.lire || {})[id] ? `<section class="lire"><h3>Pour aller plus loin</h3><ul>${COLL.lire[id].map(([t, a, g, x]) => `<li><span class="genre">${esc(g)}</span><b>${esc(t)}</b>, ${esc(a)}<small>${esc(x)}</small></li>`).join("")}</ul></section>` : "") +
         (mots.length ? `<section class="mots"><h3>Mots-clés</h3><dl>${mots.map((l) => `<div><dt>${esc(l.mot)}</dt><dd>${esc(l.def)}</dd></div>`).join("")}</dl></section>` : "") +
-        (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`);
+        (S.lus[id] ? `<a class="btn large" href="#/p/${id}/jouer">Passer aux jeux</a>` : `<button class="btn large or" id="lu">J'ai lu la leçon (+15 XP)</button>`) + "</div>";
     } else if (onglet === "dates") {
-      corps = `<section class="dates">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false, true)).join("")}</section>`;
+      corps = `<section class="dates frise-corps seul">${p.ev.map(evObj).sort(parAn).map((e) => ligneDate(e.y, e.t, e.d, e.a, false, true)).join("")}</section>`;
     } else if (onglet === "pers") {
-      corps = `<div class="persos">${p.pers.map((x) => persoHtml(x)).join("")}</div>`;
+      corps = `<div class="persos frise-corps seul">${p.pers.map((x) => persoHtml(x)).join("")}</div>`;
     } else if (onglet === "carte") {
       const lieux = LIEUX.filter((l) => l.pid === id);
       corps = `${blocCarte(lieux)}${modeBtn("ou", "carte", "Où ça s'est passé ?", "Place les lieux du chapitre sur la carte.")}`;
@@ -1605,7 +1605,7 @@
         <label class="option"><span><b>Images</b><small>Œuvres d'art et photos de lieux venues de Wikimedia Commons. Il faut une connexion pour les voir la première fois.</small></span><input type="checkbox" id="o-images" ${S.opt.images ? "checked" : ""}></label>
         <label class="option"><span><b>Mode libre</b><small>Ouvre tous les chapitres sans passer les épreuves.</small></span><input type="checkbox" id="o-libre" ${S.opt.libre ? "checked" : ""}></label>
         <fieldset class="styles"><legend>Style de l'appli</legend>${STYLES.map(([k, nom, desc]) => `<label class="style-choix"><input type="radio" name="style" value="${k}"${(S.opt.style || "cartes") === k ? " checked" : ""}><span class="apercu ap-${k}" aria-hidden="true"><i></i><i></i><i></i></span><b>${nom}</b><small>${desc}</small></label>`).join("")}</fieldset>
-        <label class="option"${S.opt.style === "nuit" ? " hidden" : ""} id="opt-theme"><span><b>Luminosité</b><small>${S.opt.style === "gravures" ? "" : "Pour les pages de lecture et les jeux."}</small></span>
+        <label class="option"${S.opt.style === "nuit" ? " hidden" : ""} id="opt-theme"><span><b>Luminosité</b><small>${S.opt.style === "gravures" ? "" : "Pour la feuille des leçons."}</small></span>
           <select id="o-theme">${[["auto", "Automatique"], ["light", "Claire"], ["dark", "Sombre"]].map(([v, l]) => `<option value="${v}" ${S.opt.theme === v ? "selected" : ""}>${l}</option>`).join("")}</select>
         </label>
       </section>
@@ -1648,9 +1648,9 @@
     else if (route === "profil") { html = vueProfil(); tab = "accueil"; }
     else { html = vueAccueil(); tab = "accueil"; }
     app.innerHTML = html;
-    // Les écrans de jeu sont « en scène » (fond coloré selon le style) ; on lit sur des pages claires.
+    // Tous les écrans prennent le fond du style et l'époque du chapitre ; la leçon se lit sur une feuille (.feuille).
     const chap = route === "p" && PAR_ID[a] ? PAR_ID[a] : chapitreCourant();
-    document.body.className = `${["", "parcours", "fils", "jeux", "frise", "monde", "collection", "objectifs", "defi", "duel", "profil"].includes(route) ? "scene" : "page"} ep-${epoqueChap(chap)}`;
+    document.body.className = `scene ep-${epoqueChap(chap)}`;
     teinterBarre();
     const nb = $("#nav .nb"); if (nb) { nb.textContent = KC.etat().boosters.length; nb.hidden = !KC.etat().boosters.length; }
     $$("#nav a").forEach((l) => { const actif = l.dataset.tab === tab; l.classList.toggle("actif", actif); actif ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); });
