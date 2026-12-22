@@ -1820,7 +1820,7 @@ const complete = d.format === 2 && d.histoires;
     const fort = c.sorte === "p" ? Math.max(...KC.STATS.map(([k]) => c.stats[k])) : 0;
     return `<article class="${cls}" data-carte="${attr(c.id)}" tabindex="0" aria-label="${esc(c.nom)}, ${genre.toLowerCase()}, ${NOM_RARETE[c.rarete].toLowerCase()}${doree ? ", dorée" : ""}">
       <div class="cc-face">
-        <div class="cc-art"${c.wiki && S.opt.images ? ` data-portrait="${attr(c.wiki)}"` : ""}>${art}</div>
+        <div class="cc-art"${c.wiki && S.opt.images ? ` data-portrait="${attr(c.wiki)}"${c.suite ? " data-tri" : ""}` : ""}>${art}</div>
         ${KC.RANG[c.rarete] >= 2 || doree ? `<span class="cc-reflet" aria-hidden="true"></span>` : ""}
         <span class="cc-genre">${ico(icone)}${mini ? "" : `<span>${esc(genre)}</span>`}</span>
         ${nb > 1 ? `<span class="cc-nb">×${nb}</span>` : ""}${nouvelle ? `<span class="cc-neuve">Nouvelle</span>` : ""}
@@ -1847,6 +1847,8 @@ const complete = d.format === 2 && d.histoires;
     const remplir = () => cibles.forEach((f) => {
       const x = IMG[cle(f)];
       if (!x || !f.isConnected) return;
+      // Images choisies par l'article : ni logo, ni schéma, ni signature (sauf les drapeaux).
+      if ("tri" in f.dataset && /\.(svg|gif|webp)$|logo|signature|wordmark/i.test(x.f || "") && !/^(Drapeau|Cocarde)/.test(cle(f))) return;
       if (f.dataset.credit) { f.textContent = `Image : ${[x.t || x.f, x.a, x.l].filter(Boolean).join(" · ")}`; return; }
       if (f.querySelector("img")) return;
       const img = document.createElement("img");
@@ -1950,7 +1952,7 @@ const complete = d.format === 2 && d.histoires;
     const { v, surFermeture } = ouvrirVolet(c, "", `
       <div class="cz-carte" id="cz-carte"><div class="cz-incline"><div class="cz-tourne">
         <div class="cz-recto">${carteHtml(c, { nb })}</div>
-        <div class="cz-verso carte-verso ep-${epoqueDe(c)} r-${c.rarete}" inert><div>
+        <div class="cz-verso carte-verso ep-${epoqueDe(c)} r-${c.rarete}${KC.doree(id) ? " doree" : ""}" inert><div>
           <b>${esc(c.nom)}</b>
           <p class="cv-role">${esc([c.role || genreDe(c)[1], dateDe(c)].join(", "))}</p>
           <p class="cv-desc">${esc(c.desc)}</p>
@@ -1966,6 +1968,7 @@ const complete = d.format === 2 && d.histoires;
       if (b) b.onclick = () => {
         if (!KC.dorer(id)) return;
         dore = true;
+        v.querySelector(".cz-verso").classList.add("doree");
         recto.innerHTML = carteHtml(c, { nb: KC.etat().cartes[id] });
         if (carte.classList.contains("au-verso")) tourner();
         carte.classList.add("vient-dorer");

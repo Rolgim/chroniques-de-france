@@ -969,6 +969,11 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 .doree .cc-reflet { inset: 5cqw; mix-blend-mode: color-dodge; opacity: .5; background: linear-gradient(112deg, transparent calc(var(--mx) * 100% - 26%), rgba(255, 226, 140, .95) calc(var(--mx) * 100%), transparent calc(var(--mx) * 100% + 26%)); }
 .doree .cc-valeurs .fort { color: #ffdc7d; }
 .doree .gravure { color: #ffe49a; }
+.carte-verso.doree { background: linear-gradient(calc(100deg + var(--mx, .5) * 80deg), #7a4f08, #ffe9a0 16%, #b97f14 30%, #fff8d8 46%, #a26c0c 62%, #ffe08a 80%, #7a4f08); }
+.carte-verso.doree > div { background: radial-gradient(120% 80% at 50% 0, #2f2613, #0f0c06 75%); color: #f3e6bd; box-shadow: inset 0 0 0 1px #e8c25a; }
+.carte-verso.doree b { color: #ffe08a; }
+.carte-verso.doree :is(.cv-role, .cv-pied, .cv-credit) { color: #cdb981; }
+.carte-verso.doree .cv-pied { border-color: rgba(232, 194, 90, .45); }
 .cz-dorure { display: grid; justify-items: center; gap: 8px; min-height: 40px; }
 .cz-dorure p { margin: 0; color: #c9cfca; font-size: .9rem; text-align: center; }
 .vient-dorer .cc-face::after { content: ""; position: absolute; inset: 0; z-index: 6; background: linear-gradient(100deg, transparent 30%, #fff8d8 50%, transparent 70%) no-repeat; background-size: 80% 100%; animation: coulee 1.3s ease-out forwards; }
