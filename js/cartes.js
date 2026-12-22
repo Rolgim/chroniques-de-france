@@ -79,7 +79,7 @@
         ...col.periodes.flatMap((p) => [p.intro, ...p.lecons.map((l) => l[1]), ...p.ev.map((e) => e[1] + " " + e[2]), ...p.pers.map((x) => x[3]), ...(p.vie || []).map((v) => v[1])]),
         ...(col.citations || []).map((c) => c[1] + " " + c[3]),
       ].join(" \n ").toLowerCase();
-      const fils = new Set((col.themes || []).flatMap((t) => t.etapes.map((e) => `${e[3]}:${e[0]}`)));
+      const fils = new Set(col.filsCartes || []); // fils rouges d'origine : les ajouts ne changent pas les raretés
       const liens = new Set(Object.keys(col.liens || {}));
       const wikiEv = (col.wiki && col.wiki.ev) || {};
       const valeurs = V[col.id] || {};
@@ -172,7 +172,7 @@
     ["france:e:Démission du général de Gaulle", "france:e:De Gaulle quitte le gouvernement provisoire"],
   ];
   const remplacer = (d) => { E = { ...VIDE(), ...d }; sauver(); };
-  const VIDE = () => ({ cartes: {}, boosters: [], objectifs: {}, ouverts: 0 });
+  const VIDE = () => ({ cartes: {}, boosters: [], objectifs: {}, ouverts: 0, dorees: {}, equipe: [], duel: {} });
   let E = null;
   function etat() {
     if (E) return E;
@@ -182,6 +182,18 @@
     return E;
   }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat())); } catch (e) { /* idem */ } }
+
+  // Trois exemplaires d'une carte se fondent en une seule, dorée.
+  const POUR_DORER = 3;
+  const doree = (id) => !!etat().dorees[id];
+  const dorable = (id) => !doree(id) && (etat().cartes[id] || 0) >= POUR_DORER;
+  function dorer(id) {
+    if (!dorable(id)) return false;
+    E.cartes[id] -= POUR_DORER - 1;
+    E.dorees[id] = 1;
+    sauver();
+    return true;
+  }
 
   // Ajoute un booster pour un chapitre (pid) ou pour toute une histoire (pid null).
   function gagnerBooster(col, pid, palier, raison) {
@@ -223,5 +235,5 @@
     return { booster: b, tirees };
   }
 
-  window.CARTES = { STATS, RARETES, RANG, SORTES, FAMILLES: [...FAMILLES, FAMILLE_DEFAUT], BOOSTERS, catalogue, etat, sauver, gagnerBooster, ouvrirBooster, remplacer, hache };
+  window.CARTES = { STATS, RARETES, RANG, SORTES, FAMILLES: [...FAMILLES, FAMILLE_DEFAUT], BOOSTERS, catalogue, etat, sauver, gagnerBooster, ouvrirBooster, remplacer, hache, doree, dorable, dorer, POUR_DORER };
 })();
