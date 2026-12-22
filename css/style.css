@@ -958,3 +958,17 @@ button.obj-puce::after { content: ""; position: absolute; inset: -8px -3px; }
 .a-revoir dt { color: var(--muted); font-size: .92rem; line-height: 1.4; }
 .a-revoir dd { margin: 2px 0 0; font-weight: 600; }
 .fin .btn.large + .rangee { margin-top: 10px; }
+
+/* Thèmes par famille */
+.famille { margin: 26px 0 8px; scroll-margin-top: 12px; }
+.famille h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 1.35rem; color: var(--bleu); }
+.famille h2 .ico { width: 26px; height: 26px; }
+.famille .theme b { font-size: 1.15rem; }
+.themes-accueil { margin: 26px 0; }
+.themes-accueil h2 { font-size: 1.15rem; margin-bottom: 10px; }
+.themes-accueil div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.themes-accueil a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--ligne); border-radius: var(--r); background: var(--surface); color: inherit; text-decoration: none; font-weight: 600; font-size: .92rem; line-height: 1.25; }
+.themes-accueil .ico { flex: 0 0 24px; width: 24px; height: 24px; color: var(--bleu); }
+.fil-theme .fil-image { margin: 0 0 14px; padding-left: 98px; }
+.fil-theme .fil-image img { max-height: 210px; }
+#fin-partage { margin-top: 10px; }

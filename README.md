@@ -48,9 +48,11 @@ Elle s'installe sur Android (ou sur ordinateur) comme une application et fonctio
   image, une gravure guillochée est dessinée en SVG. En grand, la carte s'incline sous le doigt et se retourne. Valeurs des personnages et
   raretés des événements et des lieux majeurs fixées à la main dans `js/cartes-valeurs.js`. Rois, œuvres et portraits peints (jamais de photographies) sont dans `js/cartes-plus.js` ; une image
   « Fichier:… » y désigne une œuvre précise de Wikimedia Commons. Les cartes viennent de
-  boosters (bronze, argent, or, légendaire) gagnés en remplissant 164 objectifs par histoire : lire chaque leçon,
+  boosters (bronze, argent, or, légendaire) gagnés en remplissant plus de 160 objectifs par histoire : lire chaque leçon,
   étoiles à l'épreuve, 80 % dans 3 jeux d'un chapitre, compléter l'album d'un chapitre, médailles bronze, argent et or
   dans chaque jeu, ères, séries de jours, badges… et un booster par défi du jour. Code : `js/cartes.js`.
+- **Thèmes** : 32 fils rouges (18 pour la France, 14 pour le monde) rangés en quatre familles (sciences, arts, religions, société),
+  avec images, chronologie et quiz ; 80 % au quiz donne un booster argent. Ajouts dans `js/data/21-themes.js`.
 - **Images agrandissables** : chaque image s'ouvre en grand au toucher, avec sa légende (titre de l'œuvre) et son crédit.
 - **Progression** : points d'expérience, 16 rangs (de Serf à Légende), série quotidienne, 33 badges.
 ## Lancer en local

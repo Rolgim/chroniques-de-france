@@ -79,7 +79,7 @@
         ...col.periodes.flatMap((p) => [p.intro, ...p.lecons.map((l) => l[1]), ...p.ev.map((e) => e[1] + " " + e[2]), ...p.pers.map((x) => x[3]), ...(p.vie || []).map((v) => v[1])]),
         ...(col.citations || []).map((c) => c[1] + " " + c[3]),
       ].join(" \n ").toLowerCase();
-      const fils = new Set((col.themes || []).flatMap((t) => t.etapes.map((e) => `${e[3]}:${e[0]}`)));
+      const fils = new Set(col.filsCartes || []); // fils rouges d'origine : les ajouts ne changent pas les raretés
       const liens = new Set(Object.keys(col.liens || {}));
       const wikiEv = (col.wiki && col.wiki.ev) || {};
       const valeurs = V[col.id] || {};

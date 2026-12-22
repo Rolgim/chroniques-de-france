@@ -585,6 +585,15 @@
   }
   const coeurs = (n) => `<span class="vies" aria-label="${pluriel(Math.max(n, 0), "vie")}">${"<b>♥</b>".repeat(Math.max(n, 0))}${"<i>♥</i>".repeat(Math.max(3 - n, 0))}</span>`;
 
+  // Partage par le menu du téléphone, sinon copie du lien.
+  async function partager(texte) {
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) return await navigator.share({ title: "Chroniques", text: texte, url });
+      await navigator.clipboard.writeText(`${texte} ${url}`);
+      toast("Lien copié : colle-le dans un message.");
+    } catch (e) { if (e.name !== "AbortError") toast(url); }
+  }
   function fin({ titre, score, detail = "", xp, etoiles = null, rejouer, sceau = "", r = null, boosterDefi = false }) {
     const avant = niveau(S.xp);
     S.xp += xp;
@@ -613,10 +622,12 @@
           <button class="btn second" id="fin-retour">Terminer</button>
           <button class="btn" id="fin-rejouer">Rejouer</button>
         </div>
+        ${PARTIE.jeu === "defi" ? `<button class="btn second large" id="fin-partage">Défier un ami</button>` : ""}
         ${RATEES.length ? `<section class="a-revoir"><h3>À revoir</h3><dl>${RATEES.slice(-10).map((q) => `<div><dt>${esc(q.q)}</dt><dd>${esc(q.ch[q.rep])}</dd></div>`).join("")}</dl></section>` : ""}
       </div>`;
     $("#fin-retour").onclick = quitter;
     $("#fin-rejouer").onclick = rejouer;
+    if ($("#fin-partage")) $("#fin-partage").onclick = () => partager(`J'ai fait ${score.replace(/ /g, "")} au défi du jour (${COLL.marque}). Et toi ?`);
     if ($("#fin-boosters")) $("#fin-boosters").onclick = () => document.body.classList.remove("en-jeu");
     window.scrollTo(0, 0);
     if (apres > avant || badges.length || gains.length || etoiles === 3) { confettis(); sonFin(); }
@@ -1253,6 +1264,11 @@
         </div>
       </section>
 
+      <section class="themes-accueil">
+        <h2>Suivre un thème</h2>
+        <div>${COLL.familles.map(([f, nom, icone]) => `<a href="#/fils/${f}">${ico(icone)}<span>${nom}</span></a>`).join("")}</div>
+      </section>
+
       <article class="anecdote">
         <h2>Le saviez-vous ?</h2>
         <p>${esc(savez)}</p>
@@ -1309,16 +1325,38 @@
 
   function vueFils() {
     return `<header class="entete"><h1>Le parcours</h1><p>Des fils rouges qui traversent les époques, pour suivre une question de bout en bout.</p></header>${basculeParcours("theme")}
-      <div class="themes">${THEMES.map((t) => `<a class="theme" href="#/fil/${t.id}"><b>${esc(t.titre)}</b><span>${esc(t.intro)}</span><small>${pluriel(t.etapes.length, "étape")}, de ${an(t.etapes[0][0])} à ${an(t.etapes[t.etapes.length - 1][0])}</small></a>`).join("")}</div>`;
+      ${COLL.familles.map(([f, nom, icone]) => `<section class="famille" id="famille-${f}"><h2>${ico(icone)}${nom}</h2><div class="themes">${THEMES.filter((t) => t.famille === f).map((t) => { const m = meilleurFil(t.id); return `<a class="theme" href="#/fil/${t.id}"><b>${esc(t.titre)}</b><span>${esc(t.intro)}</span><small>${pluriel(t.etapes.length, "étape")}, de ${an(t.etapes[0][0])} à ${an(t.etapes[t.etapes.length - 1][0])}${m ? ` · quiz ${Math.round(m * 100)} %` : ""}</small></a>`; }).join("")}</div></section>`).join("")}`;
+  }
+  const meilleurFil = (id) => (S.res.fils || {})[id] || 0;
+  // Quiz d'un fil rouge, fabriqué à partir de ses étapes : retrouver l'étape décrite, ou sa date.
+  function quizFil(id) {
+    const t = THEME[id], E = t.etapes;
+    const qs = melange(E.slice()).slice(0, 10).map((e, k) => {
+      const autres = melange(E.filter((x) => x !== e));
+      const date = k % 3 === 2 && e[4] !== "a";
+      const lib = date ? (x) => an(x[0]) : (x) => x[1];
+      const choix = melange([e, ...uniques(autres.filter((x) => lib(x) !== lib(e)), lib).slice(0, 3)]);
+      return { tag: date ? "La bonne date" : "De quoi parle-t-on ?", q: date ? `${e[1]} : en quelle année ?` : e[2], ch: choix.map(lib), rep: choix.indexOf(e), cls: date ? "deux" : "",
+        expl: `${e[1]}, ${e[4] === "a" ? "vers " : ""}${an(e[0])}. ${date ? e[2] : ""}` };
+    });
+    quiz({
+      titre: t.titre, questions: qs,
+      terminer({ ok, total }) {
+        S.res.fils = S.res.fils || {};
+        S.res.fils[id] = Math.max(meilleurFil(id), ok / total);
+        fin({ titre: ok === total ? "Sans-faute" : t.titre, score: `${ok} / ${total}`, xp: ok * 8, r: ok / total, rejouer: () => quizFil(id) });
+      },
+    });
   }
   function vueFil(id) {
     const t = THEME[id];
     if (!t) { location.hash = "#/fils"; return ""; }
     return `<a class="retour" href="#/fils">‹ Fils rouges</a>
       <header class="entete"><h1>${esc(t.titre)}</h1><p>${esc(t.intro)}</p></header>
+      ${modeBtn("filquiz", "epreuve", "Le quiz du thème", `${Math.min(10, t.etapes.length)} questions. À 80 %, tu gagnes un booster argent.`, meilleurFil(id) ? `${Math.round(meilleurFil(id) * 100)} %` : "")}
       ${modeBtn("filchrono", "chrono", "Remets ce fil dans l'ordre", "Une chronologie avec les étapes de ce thème.")}
       ${id === "legendes" ? modeBtn("leg", "qui", "Légende ou histoire ?", "Dix récits : démêle le merveilleux des faits avérés.") : ""}
-      <ol class="fil fil-theme">${t.etapes.map((e) => `<li><a class="fil-ch" href="#/p/${e[3]}"><span class="fil-an">${e[4] === "a" && e[0] > 0 ? "~" : ""}${anCourt(e[0])}</span><span class="fil-point"></span><span class="fil-txt"><b>${esc(e[1])}</b><small>${esc(e[2])}</small><em>${esc(PAR_ID[e[3]].titre)}</em></span></a></li>`).join("")}</ol>`;
+      <ol class="fil fil-theme">${t.etapes.map((e) => `<li><a class="fil-ch" href="#/p/${e[3]}"><span class="fil-an">${e[4] === "a" && e[0] > 0 ? "~" : ""}${anCourt(e[0])}</span><span class="fil-point"></span><span class="fil-txt"><b>${esc(e[1])}</b><small>${esc(e[2])}</small><em>${esc(PAR_ID[e[3]].titre)}</em></span></a>${illu(e[5], e[1], "fil-image")}</li>`).join("")}</ol>`;
   }
 
   function vuePeriode(id, onglet = "lecon") {
@@ -1474,6 +1512,10 @@
       <h2 class="groupe">Badges <small>${Object.keys(S.badges).length} sur ${BADGES.length}</small></h2>
       <div class="badges">${BADGES.map((b) => `<div class="badge ${S.badges[b[0]] ? "" : "off"}"><span class="medaille">${ico(b[1])}</span><b>${b[2]}</b><small>${b[3]}</small></div>`).join("")}</div>
 
+      <h2 class="groupe">Jouer avec un ami</h2>
+      <p class="muted">Envoie-lui le lien : l'appli s'ouvre dans son navigateur, sans compte. Chacun a sa progression, et le défi du jour pose les mêmes questions à tous.</p>
+      <button class="btn large" id="partager">Partager l'appli</button>
+
       <h2 class="groupe">Histoire explorée</h2>
       ${basculeCollection()}
       <p class="muted"><small>Chaque histoire garde sa propre progression : étoiles, points, badges et cartes mémoire.</small></p>
@@ -1545,6 +1587,7 @@
       ou: () => ouCa(pids),
       leg: () => legendeOuHistoire(pid ? [pid] : a_fil === "legendes" ? P.map((p) => p.id) : pids),
       doc: () => serie("doc", "Documents d'époque", "doc", pids),
+      filquiz: () => quizFil(a_fil),
       filchrono: () => { const t = THEME[a_fil]; chronologie(null, t.etapes.map((e) => ({ y: e[0], t: e[1], d: e[2], approx: e[4] === "a" })), t.titre); },
     })[jeu]();
   }
@@ -1604,6 +1647,7 @@
     if (inst) inst.onclick = async () => { if (!invite) return; invite.prompt(); await invite.userChoice; invite = null; rendre(); };
 
     if (route === "profil") {
+      $("#partager").onclick = () => partager("Apprends l'histoire de France et du monde en jouant.");
       $("#o-son").onchange = (e) => { S.opt.son = e.target.checked; sauver(); if (S.opt.son) sonOk(); };
       $("#o-images").onchange = (e) => { S.opt.images = e.target.checked; sauver(); };
       $("#o-libre").onchange = (e) => { S.opt.libre = e.target.checked; sauver(); toast(S.opt.libre ? "Tous les chapitres sont ouverts." : "Progression par étapes rétablie."); };
@@ -1645,7 +1689,11 @@ const complete = d.format === 2 && d.histoires;
   $$("#nav a").forEach((l) => { const s = l.querySelector("span"); if (s) s.outerHTML = ico(l.dataset.tab); });
   document.title = COLL.marque;
 
-  window.addEventListener("hashchange", () => { document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => {
+    document.body.classList.remove("en-jeu"); rendre(); window.scrollTo(0, 0);
+    const f = location.hash.match(/^#\/fils\/(\w+)/), cible = f && document.getElementById(`famille-${f[1]}`);
+    if (cible) cible.scrollIntoView();
+  });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; rendre(); });
   window.addEventListener("appinstalled", () => { invite = null; rendre(); toast("Application installée."); });
 
@@ -1914,6 +1962,7 @@ const complete = d.format === 2 && d.histoires;
       add(`ere:${ere}:1`, "eres", `${ere} : 1 étoile à chaque chapitre`, "argent", null, () => ps.every((p) => S.etoiles[p.id] >= 1));
       add(`ere:${ere}:3`, "eres", `${ere} : 3 étoiles à chaque chapitre`, "or", null, () => ps.every((p) => S.etoiles[p.id] >= 3));
     });
+    THEMES.forEach((t) => add(`fil:${t.id}`, "fils", `${t.titre} : 80 % au quiz`, "argent", null, () => meilleurFil(t.id) >= 0.8 - 1e-9));
     add("grand:lecons", "grand", "Lire toutes les leçons", "argent", null, () => P.every((p) => S.lus[p.id]), () => [P.filter((p) => S.lus[p.id]).length, P.length]);
     add("grand:badges10", "grand", "Obtenir 10 badges", "argent", null, () => Object.keys(S.badges).length >= 10, () => [Math.min(10, Object.keys(S.badges).length), 10]);
     add("grand:badges20", "grand", "Obtenir 20 badges", "or", null, () => Object.keys(S.badges).length >= 20, () => [Math.min(20, Object.keys(S.badges).length), 20]);
@@ -1972,6 +2021,8 @@ const complete = d.format === 2 && d.histoires;
       <ul class="obj-chaps">${P.map((p) => { const os = L.filter((o) => o.groupe === `chap:${p.id}`); return `<li><a href="#/p/${p.id}/jouer"><b>${esc(p.titre)}</b><small>${os.filter(fait).length}/${os.length}</small></a><span class="obj-puces">${os.map(puce).join("")}</span></li>`; }).join("")}</ul>
       <p class="muted petit">Dans l'ordre : lire la leçon, 1 étoile, 3 étoiles, 80 % dans 3 jeux du chapitre, compléter l'album du chapitre.</p>
       <details class="obj-detail"><summary>Liste détaillée des objectifs de jeu</summary><ul class="obj-liste">${L.filter((o) => o.groupe.startsWith("jeu:")).map(ligne).join("")}</ul></details>
+      <h2 class="groupe">Thèmes</h2>
+      <ul class="obj-liste">${L.filter((o) => o.groupe === "fils").map(ligne).join("")}</ul>
       <h2 class="groupe">Grandes étapes</h2>
       <ul class="obj-liste">${L.filter((o) => o.groupe === "eres" || o.groupe === "grand").map(ligne).join("")}</ul>`;
   }
