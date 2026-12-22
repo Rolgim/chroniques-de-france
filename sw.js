@@ -1,6 +1,6 @@
 /* Service worker : met l'application en cache pour un usage hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour. */
-const VERSION = "chroniques-v19";
+const VERSION = "chroniques-v20";
 // Les images de Wikimedia déjà vues restent disponibles hors ligne, dans un cache à part.
 const IMAGES = "chroniques-images";
 const FICHIERS = [
@@ -79,7 +79,7 @@ self.addEventListener("activate", (e) => {
    par l'installation d'un nouveau service worker quand VERSION change. */
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method === "GET" && new URL(req.url).hostname === "upload.wikimedia.org") {
+  if (req.method === "GET" && ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(new URL(req.url).hostname)) {
     e.respondWith(
       caches.open(IMAGES).then(async (cache) => {
         const enCache = await cache.match(req);
