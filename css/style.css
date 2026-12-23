@@ -625,7 +625,11 @@ body:has(.ouverture) { overflow: hidden; }
 @keyframes frisson { 0%, 78%, 100% { transform: none; } 83% { transform: rotate(-2deg); } 88% { transform: rotate(2deg); } 93% { transform: rotate(-1.2deg); } }
 .paquet.dechire { pointer-events: none; }
 .paquet.dechire .pq-haut { transition: transform .6s cubic-bezier(.2, .7, .3, 1), opacity .5s .1s; transform: translate(55cqw, -70cqw) rotate(58deg); opacity: 0; }
-.paquet.dechire .pq-corps { transition: transform .6s .12s cubic-bezier(.5, 0, .9, .6), opacity .3s .42s; transform: translateY(95cqw) rotate(5deg); opacity: 0; }
+/* Le sachet glisse vers le bas et découvre les cartes, prises entre ses deux faces */
+.ouv-incline .paquet.dechire { transform: translateY(165%) rotate(3deg); animation: sachet-glisse 1s .22s cubic-bezier(.5, .02, .8, .55) backwards; }
+@keyframes sachet-glisse { from { transform: none; } }
+.ouv-incline .paquet.pq-arriere { translate: 0 0 -14px; pointer-events: none; } .pq-arriere::after { display: none; }
+.pq-arriere .pq-part { background: linear-gradient(90deg, rgba(0, 0, 0, .55), transparent 12%, transparent 88%, rgba(0, 0, 0, .55)), linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .62) 22%), var(--g1); }
 .paquet.dechire .dechirure, .paquet.dechire::after { opacity: 0; transition: opacity .15s; }
 .ouv-eclair, .ouv-rayons { position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; translate: -50% -50%; }
 .ouv-eclair { width: 100cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff, var(--g0) 18%, transparent 62%); }
@@ -637,13 +641,20 @@ body:has(.ouverture) { overflow: hidden; }
 
 /* La pile : chaque carte a sa profondeur, l'inclinaison la fait donc s'ouvrir */
 .pile { position: relative; width: min(80cqw, 66cqh, 380px); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
-.carte3d { --j: 0; position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; transform: translate3d(0, 6%, -60px) scale(.72); transition: transform .6s cubic-bezier(.2, .8, .25, 1.08), opacity .25s; transition-delay: calc(var(--j) * 55ms); pointer-events: none; outline: none; }
+/* Pas d'opacité sur .carte3d : elle aplatirait la 3D et montrerait le dos en miroir. */
+.carte3d { --j: 0; position: absolute; inset: 0; transform-style: preserve-3d; transform: translate3d(0, 4%, calc(-2px - var(--j) * 1.5px)) scale(.72); pointer-events: none; outline: none; }
+.pile.glisse .carte3d { transform: translate3d(0, calc(-9% - var(--j) * .5%), calc(-2px - var(--j) * 1.5px)) scale(.75); transition: transform .85s .2s cubic-bezier(.25, .7, .3, 1); }
 .ouv-incline, .pile { pointer-events: none; }
 .ouv-incline .paquet:not(.dechire) { pointer-events: auto; }
-.pile.sortie .carte3d { --d: calc(var(--j) - var(--k, 0)); opacity: 1; transform: translate3d(calc(var(--d) * 3px), calc(var(--d) * -7px), calc(var(--d) * -30px + 4px)) rotate(calc(var(--d) * 1.3deg)); }
+.pile.sortie .carte3d { --d: calc(var(--j) - var(--k, 0)); transition: transform .55s cubic-bezier(.2, .8, .25, 1.08); transition-delay: calc(var(--j) * 40ms); transform: translate3d(calc(var(--d) * 3px), calc(var(--d) * -7px), calc(var(--d) * -30px + 4px)) rotate(calc(var(--d) * 1.3deg)); }
 .pile .carte3d.dessus { pointer-events: auto; cursor: pointer; }
-.pile.sortie .carte3d.retournee { transform: translateZ(50px) rotateY(180deg); transition: transform .65s cubic-bezier(.3, .7, .2, 1.12); transition-delay: 0s; }
-.pile.sortie .carte3d.rangee-out { pointer-events: none; opacity: 0; transform: translate3d(-120%, -12%, 90px) rotateY(180deg) rotate(16deg) scale(.8); transition: transform .36s ease-in, opacity .3s .06s; transition-delay: 0s; }
+.pile.sortie .carte3d.retournee { transform: translateZ(50px) rotateY(180deg); transition: none; animation: retourne .6s cubic-bezier(.35, .1, .3, 1); }
+/* La carte s'avance en pivotant, sinon son bord passerait à travers la suivante */
+@keyframes retourne { 0% { transform: translateZ(4px) rotateY(0deg); } 50% { transform: translateZ(230px) rotateY(90deg) scale(.86); } 100% { transform: translateZ(50px) rotateY(180deg); } }
+.pile.sortie .carte3d.rangee-out { animation: part .36s ease-in; pointer-events: none; transform: translate3d(-150%, -12%, 90px) rotateY(180deg) rotate(16deg) scale(.8); }
+@keyframes part { from { transform: translateZ(50px) rotateY(180deg); } }
+.rangee-out .face-avant { opacity: 0; transition: opacity .16s .2s; }
+.carte3d.retournee .face-dos { visibility: hidden; transition: visibility 0s .35s; }
 .face-dos, .face-avant { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; }
 .face-avant { transform: rotateY(180deg); }
 .face-avant .carte-col { max-width: none; }
@@ -674,8 +685,8 @@ body:has(.ouverture) { overflow: hidden; }
 .recap .btn.second { color: #fff; border-color: rgba(255, 255, 255, .5); background: none; }
 @media (max-height: 620px) { .ouv-bas .revelation { -webkit-line-clamp: 2; height: 2.9em; } .ouv-haut { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) {
-  .paquet.vibre, .rayons .ouv-rayons, .ouvert .ouv-eclair, .face-avant::after { animation: none !important; }
-  .paquet *, .carte3d, .carte3d.retournee, .carte3d.rangee-out { transition: none !important; }
+  .paquet.vibre, .ouv-incline .paquet.dechire, .pile.sortie .carte3d.rangee-out, .rayons .ouv-rayons, .ouvert .ouv-eclair, .face-avant::after, .pile.sortie .carte3d.retournee { animation: none !important; }
+  .paquet, .paquet *, .carte3d, .carte3d.retournee, .carte3d.rangee-out, .carte3d * { transition: none !important; }
 }
 
 /* ============================================================
