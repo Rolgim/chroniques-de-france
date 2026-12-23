@@ -2548,7 +2548,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
       <div class="ouv-scene">
         <span class="ouv-rayons" aria-hidden="true"></span><span class="ouv-eclair" aria-hidden="true"></span>
         <div class="ouv-incline">
-          <div class="paquet pq-arriere b-${pal}${meilleure >= 4 ? " vibre" : ""}" aria-hidden="true"><span class="pq-part pq-corps"></span></div>
+          <div class="paquet pq-arriere entame b-${pal}${meilleure >= 4 ? " vibre" : ""}" aria-hidden="true"><span class="pq-part pq-corps"></span></div>
           <div class="pile" id="pile" inert>${r.tirees.map((t, j) => `
             <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
               <div class="face-dos b-${pal}">${dosCarte(pal)}</div>
@@ -2577,7 +2577,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
       if (navigator.vibrate && S.opt.son) navigator.vibrate(30);
       $$(".ouv-incline .paquet").forEach((x) => x.classList.add("dechire"));
       $("#pile").classList.add("glisse");
-      $("#consigne").textContent = "";
+      $("#consigne").style.opacity = 0; // sans vider la ligne : la scène changerait de hauteur et le sachet sursauterait
       scene.classList.add("ouvert");
       setTimeout(sortirCartes, calme ? 0 : 1050);
     };
@@ -2624,6 +2624,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
     function sortirCartes() {
       if (!scene.isConnected || !$("#pile")) return;
       $("#pile").inert = false;
+      $("#consigne").style.opacity = "";
       $("#pile").classList.add("sortie");
       setTimeout(() => $$(".ouv-incline .paquet").forEach((x) => x.remove()), calme ? 0 : 300);
       brancherCarte();

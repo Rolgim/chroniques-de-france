@@ -629,7 +629,8 @@ body:has(.ouverture) { overflow: hidden; }
 .ouv-incline .paquet.dechire { transform: translateY(165%) rotate(3deg); animation: sachet-glisse 1s .22s cubic-bezier(.5, .02, .8, .55) backwards; }
 @keyframes sachet-glisse { from { transform: none; } }
 .ouv-incline .paquet.pq-arriere { translate: 0 0 -14px; pointer-events: none; } .pq-arriere::after { display: none; }
-.pq-arriere .pq-part { background: linear-gradient(90deg, rgba(0, 0, 0, .55), transparent 12%, transparent 88%, rgba(0, 0, 0, .55)), linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .62) 22%), var(--g1); }
+/* L'arrière est déchiré lui aussi : seul un mince bord, un peu plus haut que l'avant, laisse voir l'intérieur */
+.pq-arriere .pq-part { transform: translateY(-1.5%) scaleX(-1); background: linear-gradient(90deg, rgba(0, 0, 0, .55), transparent 12%, transparent 88%, rgba(0, 0, 0, .55)), linear-gradient(rgba(0, 0, 0, .3) 11%, rgba(0, 0, 0, .7) 18%), var(--g1); }
 .paquet.dechire .dechirure, .paquet.dechire::after { opacity: 0; transition: opacity .15s; }
 .ouv-eclair, .ouv-rayons { position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; translate: -50% -50%; }
 .ouv-eclair { width: 100cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff, var(--g0) 18%, transparent 62%); }
