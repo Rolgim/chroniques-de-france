@@ -2530,7 +2530,7 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
 
   /* Ouverture d'un booster, en plein écran :
      1. on déchire le haut du paquet en glissant le doigt (ou d'un appui, au clavier) ;
-     2. les cartes sortent face cachée et on les retourne une à une ;
+     2. les cartes, rangées entre l'arrière et l'avant du sachet, en glissent face cachée ; on les retourne une à une ;
      3. un récapitulatif montre tout le tirage. */
   function ouvrirBooster(i) {
     const r = KC.ouvrirBooster(i);
@@ -2548,7 +2548,12 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
       <div class="ouv-scene">
         <span class="ouv-rayons" aria-hidden="true"></span><span class="ouv-eclair" aria-hidden="true"></span>
         <div class="ouv-incline">
-          <div class="pile" id="pile"></div>
+          <div class="paquet pq-arriere b-${pal}${meilleure >= 4 ? " vibre" : ""}" aria-hidden="true"><span class="pq-part pq-corps"></span></div>
+          <div class="pile" id="pile" inert>${r.tirees.map((t, j) => `
+            <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
+              <div class="face-dos b-${pal}">${dosCarte(pal)}</div>
+              <div class="face-avant" inert>${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
+            </div>`).join("")}</div>
           <div class="paquet b-${pal}${meilleure >= 4 ? " vibre" : ""}" id="paquet" role="button" tabindex="0" aria-label="Déchirer le paquet">${paquetHtml(r.booster, true)}<span class="dechirure" aria-hidden="true"></span></div>
         </div>
       </div>
@@ -2570,10 +2575,11 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
       regler(1);
       sonDechire(1.3);
       if (navigator.vibrate && S.opt.son) navigator.vibrate(30);
-      paquet.classList.add("dechire");
+      $$(".ouv-incline .paquet").forEach((x) => x.classList.add("dechire"));
+      $("#pile").classList.add("glisse");
       $("#consigne").textContent = "";
       scene.classList.add("ouvert");
-      setTimeout(sortirCartes, calme ? 0 : 260);
+      setTimeout(sortirCartes, calme ? 0 : 1050);
     };
     paquet.addEventListener("pointerdown", (e) => {
       if (ouvert || !surLeHaut(e)) return;
@@ -2617,16 +2623,9 @@ const face = `<span class="pq-art"${c && S.opt.images ? ` data-portrait="${attr(
     let k = 0;
     function sortirCartes() {
       if (!scene.isConnected || !$("#pile")) return;
-      $("#pile").innerHTML = r.tirees.map((t, j) => `
-        <div class="carte3d" data-k="${j}" style="--j:${j}" role="button" tabindex="-1" aria-label="Retourner la carte ${j + 1}">
-          <div class="face-dos b-${pal}">${dosCarte(pal)}</div>
-          <div class="face-avant" inert>${carteHtml(t.carte, { nouvelle: t.nouvelle })}</div>
-        </div>`).join("");
-      chargerPortraits();
-      $("#consigne").textContent = "Touche la carte pour la retourner.";
-      $("#pile").offsetWidth;
+      $("#pile").inert = false;
       $("#pile").classList.add("sortie");
-      setTimeout(() => $("#paquet") && $("#paquet").remove(), calme ? 0 : 800);
+      setTimeout(() => $$(".ouv-incline .paquet").forEach((x) => x.remove()), calme ? 0 : 300);
       brancherCarte();
     }
     function carteDuDessus() { return $(`.carte3d[data-k="${k}"]`); }
